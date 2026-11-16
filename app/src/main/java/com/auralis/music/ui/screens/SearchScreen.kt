@@ -1,0 +1,166 @@
+package com.auralis.music.ui.screens
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.auralis.music.MainViewModel
+import com.auralis.music.ui.components.AuralisErrorState
+import com.auralis.music.ui.components.AuralisSkeleton
+import com.auralis.music.ui.components.AuralisEmptyState
+import com.auralis.music.ui.components.AuralisSongRow
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SearchScreen(
+    viewModel: MainViewModel,
+    modifier: Modifier = Modifier
+) {
+    var query by remember { mutableStateOf("") }
+    var searchLocal by remember { mutableStateOf(false) }
+
+    val searchResults by viewModel.searchResults.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val error by viewModel.error.collectAsState()
+    val isOffline by viewModel.isEffectivelyOffline.collectAsState()
+    
+    // Force local search if offline
+    LaunchedEffect(isOffline) {
+        if (isOffline) {
+            searchLocal = true
+        }
+    }
+
+    Column(
+        modifier = modifier.fillMaxSize().padding(horizontal = 16.dp)
+    ) {
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = "Search",
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        
+        if (isOffline) {
+            Text(
+                text = "Offline Mode - Search restricted to local music",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
+            )
+        }
+        
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Polished Search Field
+        TextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("Search songs, artists, or albums") },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            singleLine = true,
+            shape = RoundedCornerShape(24.dp),
+            colors = TextFieldDefaults.colors(
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Source Selector
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            FilterChip(
+                selected = !searchLocal,
+                onClick = { if (!isOffline) searchLocal = false },
+                label = { Text("YouTube") },
+                enabled = !isOffline
+            )
+            FilterChip(
+                selected = searchLocal,
+                onClick = { searchLocal = true },
+                label = { Text("Local Music") }
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            Button(
+                onClick = { viewModel.search(query, searchLocal) },
+                enabled = query.isNotBlank() && !isLoading
+            ) {
+                Text("Search")
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Results area
+        Box(modifier = Modifier.fillMaxSize()) {
+            when {
+                isLoading -> {
+                    AuralisSkeleton()
+                }
+                error != null -> {
+                    AuralisErrorState(error = error!!)
+                }
+                searchResults.isEmpty() && query.isNotEmpty() && !isLoading -> {
+                    AuralisEmptyState(message = "No results found for \"$query\"")
+                }
+                searchResults.isNotEmpty() -> {
+                    val playlists by viewModel.playlists.collectAsState()
+                    val favorites by viewModel.favorites.collectAsState()
+                    var showCreateDialog by remember { mutableStateOf(false) }
+
+                    if (showCreateDialog) {
+                        com.auralis.music.ui.components.CreatePlaylistDialog(
+                            onDismiss = { showCreateDialog = false },
+                            onCreate = { name -> viewModel.createPlaylist(name) }
+                        )
+                    }
+
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = 96.dp)
+                    ) {
+                        items(searchResults) { song ->
+                            AuralisSongRow(
+                                song = song,
+                                onClick = { viewModel.playSong(song) },
+                                trailingIcon = {
+                                    com.auralis.music.ui.components.SongContextMenu(
+                                        song = song,
+                                        playlists = playlists,
+                                        favorites = favorites,
+                                        onPlayNext = { viewModel.playNext(song) },
+                                        onAddToQueue = { viewModel.enqueue(song) },
+                                        onAddToPlaylist = { playlistId -> viewModel.addSongToPlaylist(playlistId, song) },
+                                        onCreatePlaylist = { showCreateDialog = true },
+                                        onToggleFavorite = { viewModel.toggleFavorite(song) },
+                                        onDownload = if (viewModel.canDownload(song)) { { viewModel.downloadSong(song) } } else null
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
+                else -> {
+                    AuralisEmptyState(message = "What do you want to listen to?")
+                }
+            }
+        }
+    }
+}

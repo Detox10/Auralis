@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Auralis - Offline Search &amp; Library</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed-variant": "#653e00",
+            "on-primary-fixed": "#2a1700",
+            "secondary": "#ecbf89",
+            "on-primary": "#462a00",
+            "surface-container-lowest": "#0d0e10",
+            "surface-container-low": "#1b1c1e",
+            "inverse-surface": "#e3e2e5",
+            "on-error-container": "#ffdad6",
+            "on-primary-container": "#5a3700",
+            "outline": "#70737a",
+            "tertiary-fixed-dim": "#81cfff",
+            "surface-variant": "#343537",
+            "secondary-container": "#624318",
+            "on-surface": "#f5f5f5",
+            "primary-container": "#e89a24",
+            "tertiary-fixed": "#c6e7ff",
+            "on-surface-variant": "#a7a9af",
+            "surface": "#15171a",
+            "error-container": "#93000a",
+            "surface-dim": "#0c0d0f",
+            "tertiary-container": "#36b5f2",
+            "on-info": "#0c0d0f",
+            "background": "#121315",
+            "secondary-fixed": "#ffddb7",
+            "surface-container-highest": "#343537",
+            "surface-tint": "#ffb95d",
+            "primary": "#ffb95d",
+            "inverse-primary": "#855400",
+            "outline-variant": "#524435",
+            "surface-bright": "#38393b",
+            "secondary-fixed-dim": "#ecbf89",
+            "primary-fixed-dim": "#ffb95d",
+            "surface-container-high": "#1c1e22",
+            "error": "#ffb4ab",
+            "primary-fixed": "#ffddb7",
+            "on-secondary": "#462b02",
+            "on-secondary-container": "#ddb17c",
+            "on-tertiary": "#00344b",
+            "on-secondary-fixed": "#2a1700",
+            "on-tertiary-container": "#00445f",
+            "on-secondary-fixed-variant": "#5f4016",
+            "on-tertiary-fixed-variant": "#004c6b",
+            "inverse-on-surface": "#303033",
+            "on-tertiary-fixed": "#001e2d",
+            "info": "#38bdf8",
+            "tertiary": "#81cfff",
+            "on-background": "#e3e2e5",
+            "on-error": "#690005"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "margin": "1rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "title-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "display-lg": ["34px", { "lineHeight": "40px", "letterSpacing": "-0.5px", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.4px", "fontWeight": "700" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .material-symbols-outlined.fill {
+      font-variation-settings: 'FILL' 1;
+    }
+    /* Hide scrollbars while preserving touch scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body-md text-body-md antialiased min-h-screen pb-36 selection:bg-primary selection:text-on-primary">
+<!-- Top App Bar (Shared Anchor Component) -->
+<header class="sticky top-0 z-40 flex justify-between items-center w-full px-gutter bg-surface/80 dark:bg-surface/80 backdrop-blur-xl h-14">
+<div class="flex items-center space-x-3">
+<div aria-label="User Profile Avatar" class="w-8 h-8 rounded-full bg-surface-container-high border border-outline/20 flex items-center justify-center text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[18px]">account_circle</span>
+</div>
+<span class="text-headline-md font-headline-md font-bold text-on-surface dark:text-on-surface tracking-tight">Auralis</span>
+</div>
+<div class="flex items-center space-x-1">
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high border border-outline-variant/30 text-on-surface-variant font-label-sm text-label-sm mr-1">
+<span class="material-symbols-outlined text-secondary text-[14px]">cloud_off</span>
+<span class="text-[11px] font-medium tracking-wide">OFFLINE</span>
+</div>
+<button aria-label="Settings" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Search Container -->
+<main class="w-full max-w-lg mx-auto px-gutter pt-2 space-y-4">
+<!-- Active Search Bar -->
+<div class="relative w-full">
+<div class="relative flex items-center w-full h-12 rounded-xl bg-surface border border-primary/60 shadow-sm transition-all focus-within:border-primary">
+<span class="material-symbols-outlined absolute left-3.5 text-primary text-[20px]">search</span>
+<input class="w-full h-full bg-transparent pl-11 pr-11 text-on-surface font-title-md text-title-md placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-0 border-none" placeholder="Search downloaded tracks, albums, artists..." type="text" value="Solar Fields"/>
+<button aria-label="Clear search input" class="absolute right-1 w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-[18px]">cancel</span>
+</button>
+</div>
+<!-- Offline Status Banner Chip -->
+<div class="mt-2.5 flex items-start gap-2 px-3 py-2 rounded-lg bg-surface-container-high/90 border border-outline/10 text-on-surface-variant">
+<span class="material-symbols-outlined text-info text-[18px] shrink-0 mt-0.5">info</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant leading-tight">
+<span class="text-info font-medium">Offline Mode Active</span> • Searching 142 downloaded tracks &amp; local device storage only
+        </p>
+</div>
+</div>
+<!-- Filter Chips Row -->
+<div class="relative">
+<div class="flex items-center space-x-2 overflow-x-auto no-scrollbar py-1">
+<!-- Selected Pill -->
+<button class="shrink-0 h-8 px-3.5 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform">
+<span>All Local (8)</span>
+</button>
+<!-- Outlined Songs Filter -->
+<button class="shrink-0 h-8 px-3.5 rounded-full bg-surface-container-high border border-outline/30 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 active:scale-95 transition-transform">
+<span>Songs (6)</span>
+</button>
+<!-- Outlined Albums Filter -->
+<button class="shrink-0 h-8 px-3.5 rounded-full bg-surface-container-high border border-outline/30 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 active:scale-95 transition-transform">
+<span>Albums (2)</span>
+</button>
+<!-- Disabled Online Catalog Filter with Tooltip Anchor -->
+<button class="shrink-0 h-8 px-3 rounded-full bg-surface-container-low border border-outline/20 opacity-40 text-on-surface-variant font-label-sm text-label-sm flex items-center gap-1.5 line-through cursor-pointer" id="online-chip" onclick="toggleOnlineTooltip()" title="Online search unavailable">
+<span class="material-symbols-outlined text-[15px]">cloud_off</span>
+<span>Online Catalog</span>
+</button>
+</div>
+<!-- Explanatory Tooltip pointing down from Online Catalog -->
+<div class="mt-2 relative p-3 rounded-xl bg-surface-container-high border border-outline/30 shadow-xl shadow-black/60 transition-opacity duration-200" id="online-tooltip">
+<div class="absolute -top-1.5 right-12 w-3 h-3 bg-surface-container-high border-t border-l border-outline/30 rotate-45"></div>
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-secondary text-[18px] shrink-0 mt-0.5">wifi_off</span>
+<div class="space-y-1">
+<p class="font-label-sm text-label-sm text-on-surface font-medium">Online catalog search is unavailable while offline.</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Connect to Wi-Fi or cellular network to search and stream millions of tracks.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Section: TOP LOCAL MATCH (Hero Row) -->
+<section class="space-y-2 pt-2">
+<div class="flex items-center justify-between">
+<h2 class="font-label-sm text-label-sm tracking-wider font-semibold text-primary uppercase">Top Local Match</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Album</span>
+</div>
+<div class="group relative flex items-center p-3 rounded-xl bg-surface-container-high border border-outline/20 hover:border-outline/40 transition-colors">
+<!-- Album Artwork -->
+<div class="relative w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-surface-container-lowest border border-outline-variant/20">
+<img class="w-full h-full object-cover" data-alt="Deep ambient astronomical synth album cover featuring glowing golden celestial compass rings, orbital trajectory lines, and starlight over dark blue cosmic nebulae with a lone observer silhouette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBzrEUQV35cnzu-Boi_sOvMl1HMvrPsOy32SCLD8Bwudk0V-zDhP4w_30sihFP6oNWxSCcVV2k9stZPOgnMXV1o_jyVsxBaamQGnP4oyfdp5rp3h-M7KZW0M3FAp_tWyUkJL2Q1cSMNVgQzMVM0SCU7tMGitgkRJnng2Mabf6IkeYt6sdn3-mO8Iu31n47jTye5TkcEWDxLbKPNfbOrEkBpvKoJK4zDM6f-9xecP-YJYdgJA19k3Z4sJQ"/>
+<div class="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[11px] fill">check</span>
+</div>
+</div>
+<!-- Info -->
+<div class="ml-3.5 flex-1 min-w-0">
+<div class="flex items-center gap-1.5">
+<h3 class="font-title-md text-title-md font-semibold text-on-surface truncate">Movements</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">Solar Fields</p>
+<div class="mt-1 flex items-center gap-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-dim border border-outline/20 text-[11px] font-label-sm text-secondary">
+              Internal Storage • FLAC
+            </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant/70">11 tracks</span>
+</div>
+</div>
+<!-- Play Button Target -->
+<button aria-label="Play album Movements" class="w-12 h-12 flex items-center justify-center text-primary hover:text-secondary active:scale-95 transition-transform shrink-0">
+<div class="w-9 h-9 rounded-full bg-primary-container/20 border border-primary/40 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[20px] fill ml-0.5">play_arrow</span>
+</div>
+</button>
+</div>
+</section>
+<!-- Section: DOWNLOADED SONGS -->
+<section class="space-y-1 pt-3">
+<div class="flex items-center justify-between pb-1">
+<h2 class="font-label-sm text-label-sm tracking-wider font-semibold text-on-surface-variant uppercase">Downloaded Songs (6)</h2>
+<span class="font-label-sm text-label-sm text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">offline_pin</span> Ready
+        </span>
+</div>
+<!-- Compact 56dp Rows -->
+<div class="divide-y divide-outline/10 bg-surface rounded-xl border border-outline/15 overflow-hidden">
+<!-- Track Row 1 -->
+<div class="flex items-center justify-between px-3 h-14 hover:bg-surface-variant/20 transition-colors">
+<div class="flex items-center space-x-3 min-w-0 flex-1">
+<div class="w-10 h-10 rounded overflow-hidden shrink-0 bg-surface-container-low border border-outline-variant/20 relative">
+<img class="w-full h-full object-cover" data-alt="Dark ocean ambient soundscape cover with deep cyan luminescent currents flowing through abyssal midnight water, minimalist electronic texture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbRFC0BlrpyD6fbs-eQBa3cCouZm_r4cC6HiXyiYdgN6yxxv_pMQ9RpvH4oTs0kwnJF6Ju4lJztMEn7cfnoW3jbSGbZEWmubpG3tHoTcnRqQ-iH6c2__feWVy41eSFGZKHffEmCx5dVb36C38kEBSpE3rBUcdF115zHnSQPIRvaEJBn2iaLpofmPei2_RbbOij2riP7tvQZz4PC_nVk_ZBuA3yxJNIUDpfw2kqUKQAr0j_mj0op6KWFA"/>
+</div>
+<div class="min-w-0 flex-1 pr-2">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md font-medium text-on-surface truncate">Sol</span>
+<span class="material-symbols-outlined text-primary text-[14px] shrink-0 fill">download_done</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant text-[13px] truncate">Solar Fields • Movements</p>
+</div>
+</div>
+<div class="flex items-center space-x-1 shrink-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums mr-1">8:24</span>
+<button aria-label="Track options for Sol" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Track Row 2 -->
+<div class="flex items-center justify-between px-3 h-14 hover:bg-surface-variant/20 transition-colors">
+<div class="flex items-center space-x-3 min-w-0 flex-1">
+<div class="w-10 h-10 rounded overflow-hidden shrink-0 bg-surface-container-low border border-outline-variant/20">
+<img class="w-full h-full object-cover" data-alt="Luminescent circuit board cosmic geometry with amber lighting against deep charcoal modular synthesizer console background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwu9HooBvg7ktqfCQqgweYnY77ectQ8ebBmIUFjtQ48puTR2-IczdZjG0UutdvJLIGIFquFsBhltZ0L4BNWS0XaR0pK86FBY1L7J9gO6jPK-S1PO11cCD-aKNMam_OB6YWcJ_RjcEmRszxaClPbcHo2sNuh-ruHj753X3E5DwXJ9cLqDHobBqQz1au2YzGyRfM0iOhY1gO3-7vWC52e1ah3J511VsFeKV5zzXDHvAOia2lR9QYWbuU4A"/>
+</div>
+<div class="min-w-0 flex-1 pr-2">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md font-medium text-on-surface truncate">The Road to Nothingness</span>
+<span class="material-symbols-outlined text-primary text-[14px] shrink-0 fill">download_done</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant text-[13px] truncate">Solar Fields • Movements</p>
+</div>
+</div>
+<div class="flex items-center space-x-1 shrink-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums mr-1">6:42</span>
+<button aria-label="Track options" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Track Row 3 -->
+<div class="flex items-center justify-between px-3 h-14 hover:bg-surface-variant/20 transition-colors">
+<div class="flex items-center space-x-3 min-w-0 flex-1">
+<div class="w-10 h-10 rounded overflow-hidden shrink-0 bg-surface-container-low border border-outline-variant/20">
+<img class="w-full h-full object-cover" data-alt="Abstract dark minimalist wave frequency patterns with delicate orange and warm amber linear spectrogram echoes on black background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUovrPo81L4dg2kEaieTG_t3eJu4jpDZTPu2E-O62QYtNTsWLS2LjZ6zpIgs1pptMbIuXjzSv9ADDaIfA9JyCYgTQJ7eMK5oDY1SrT6HnhWKDVQDZ9cxY8jkFCxgcVTG2w0Db2GVm8HloHPzt66m0f2KMXRvPNLdRxBZsnyqqBBh7iq3OSDFxI4dhjJiZc4gT7-y8GVcFlzEDLwrp2T8av8Wj_rc4Nysg0iGh1q49MGFrew5bi5taYjQ"/>
+</div>
+<div class="min-w-0 flex-1 pr-2">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md font-medium text-on-surface truncate">Discovering</span>
+<span class="material-symbols-outlined text-primary text-[14px] shrink-0 fill">download_done</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant text-[13px] truncate">Solar Fields • Movements</p>
+</div>
+</div>
+<div class="flex items-center space-x-1 shrink-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums mr-1">10:51</span>
+<button aria-label="Track options" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Track Row 4 -->
+<div class="flex items-center justify-between px-3 h-14 hover:bg-surface-variant/20 transition-colors">
+<div class="flex items-center space-x-3 min-w-0 flex-1">
+<div class="w-10 h-10 rounded overflow-hidden shrink-0 bg-surface-container-low border border-outline-variant/20">
+<img class="w-full h-full object-cover" data-alt="Deep space astronomical audio waveform visualization glowing with subtle amber particles against pitch black vacuum." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXRhpESveKNC58IH7JuRBYqaoIbtPNYCu1IKlpCszwbjWIKgiqVG6qR9JeGMTdWoBhpPyAIj2kQ5XZoGlG9NfFiLXH805QlO-ce85-zyZwIbDVmdVNbh8aRt18h6U1EjSCCp0EUeuO3zCM18bZZWmU0mo33WuYaI8XD-m-AAtaTB22l2B3-zMjQ3T_TVct1WI3N72AlilOQ97Z3VAWtDVK7mNbQYX0bzA3XdI1c9-O9SfrNiRuJZZKeg"/>
+</div>
+<div class="min-w-0 flex-1 pr-2">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md font-medium text-on-surface truncate">Sky Trees</span>
+<span class="material-symbols-outlined text-primary text-[14px] shrink-0 fill">download_done</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant text-[13px] truncate">Solar Fields • Random Friday</p>
+</div>
+</div>
+<div class="flex items-center space-x-1 shrink-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums mr-1">7:18</span>
+<button aria-label="Track options" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section: UNAVAILABLE ONLINE MATCHES (3) -->
+<section class="space-y-2 pt-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline text-[18px]">cloud_off</span>
+<h2 class="font-label-sm text-label-sm tracking-wider font-semibold text-on-surface-variant/70 uppercase">Unavailable Online Matches (3)</h2>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Offline stream disabled</span>
+</div>
+<!-- Explanatory Banner -->
+<div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container-low border border-outline/10 text-on-surface-variant/80">
+<span class="material-symbols-outlined text-[16px] text-outline">wifi_off</span>
+<span class="font-label-sm text-label-sm">Connect to network to stream these tracks.</span>
+</div>
+<!-- Dimmed 38% Opacity Rows -->
+<div class="divide-y divide-outline/10 bg-surface/50 rounded-xl border border-outline/10 overflow-hidden opacity-[0.38] select-none">
+<div class="flex items-center justify-between px-3 h-14">
+<div class="flex items-center space-x-3 min-w-0 flex-1">
+<div class="w-10 h-10 rounded bg-surface-container-highest flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-[20px]">cloud_off</span>
+</div>
+<div class="min-w-0 flex-1 pr-2">
+<span class="font-title-md text-title-md font-medium text-on-surface truncate block">Re-Surge</span>
+<p class="font-body-md text-body-md text-on-surface-variant text-[13px] truncate">Solar Fields • Origin #02 (Online Only)</p>
+</div>
+</div>
+<div class="flex items-center space-x-1 shrink-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums mr-1">9:12</span>
+<div class="w-12 h-12 flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between px-3 h-14">
+<div class="flex items-center space-x-3 min-w-0 flex-1">
+<div class="w-10 h-10 rounded bg-surface-container-highest flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-[20px]">cloud_off</span>
+</div>
+<div class="min-w-0 flex-1 pr-2">
+<span class="font-title-md text-title-md font-medium text-on-surface truncate block">Pulse</span>
+<p class="font-body-md text-body-md text-on-surface-variant text-[13px] truncate">Solar Fields • Altered - Second Movement</p>
+</div>
+</div>
+<div class="flex items-center space-x-1 shrink-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums mr-1">8:04</span>
+<div class="w-12 h-12 flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between px-3 h-14">
+<div class="flex items-center space-x-3 min-w-0 flex-1">
+<div class="w-10 h-10 rounded bg-surface-container-highest flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-[20px]">cloud_off</span>
+</div>
+<div class="min-w-0 flex-1 pr-2">
+<span class="font-title-md text-title-md font-medium text-on-surface truncate block">Unite</span>
+<p class="font-body-md text-body-md text-on-surface-variant text-[13px] truncate">Solar Fields • Until We Meet the Sky</p>
+</div>
+</div>
+<div class="flex items-center space-x-1 shrink-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums mr-1">7:48</span>
+<div class="w-12 h-12 flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Persistent Glass Mini-Player (Docked above Bottom Bar) -->
+<div class="fixed bottom-16 left-0 right-0 z-40 px-3 pb-1">
+<div class="max-w-lg mx-auto bg-surface-container/90 backdrop-blur-2xl rounded-xl border border-white/10 shadow-2xl overflow-hidden">
+<!-- Amber Progress Line across top edge -->
+<div class="w-full bg-surface-container-highest h-0.5">
+<div class="bg-primary h-full w-[42%]"></div>
+</div>
+<div class="flex items-center justify-between p-2.5">
+<div class="flex items-center space-x-3 min-w-0 flex-1">
+<div class="w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-surface-container-low border border-outline-variant/20 relative">
+<img class="w-full h-full object-cover" data-alt="Minimalist dark abstract wave generative album visual in dark charcoal and subtle amber edge highlight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDJ3gnVYRF9WojAb-HUVEweekr060fiwerulsf7XUAZ9huTfXZnQ36voyAe4JqzhZ8OiDg0oYJkahuZ_5ZhFpwkdE69F8JR3I1PyYXqlSqvjs0IpkSM7K1dRB8LjDj5MauZIKknv4Vx32klH-LsiVnF3w-jbLTn-Ts2HcmJxMvZb9U2mgi6cqofCEqIi45oIZx8cUpw2S2K_1jn7B-Q9_HzBYJoVCTpxDVual9hg5x1nyKUZofV_ukFQ"/>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md font-medium text-on-surface text-[14px] truncate">Sol</span>
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant text-[12px] truncate">Playing from internal storage • FLAC</p>
+</div>
+</div>
+<!-- Mini-Player Controls -->
+<div class="flex items-center space-x-0.5 shrink-0">
+<button aria-label="Previous track" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">skip_previous</span>
+</button>
+<button aria-label="Pause playback" class="w-12 h-12 flex items-center justify-center text-on-primary active:scale-95 transition-transform">
+<div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center shadow-md shadow-primary/20">
+<span class="material-symbols-outlined text-on-primary text-[20px] fill">pause</span>
+</div>
+</button>
+<button aria-label="Next track" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">skip_next</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Navigation Bar (Shared Anchor Component: Search Active) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter pb-safe pt-2 h-16 bg-surface-container/70 dark:bg-surface-container/70 backdrop-blur-2xl border-t border-outline-variant/15 dark:border-outline-variant/15 shadow-lg shadow-black/40">
+<!-- Home (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150 ease-out min-w-[56px] h-12" href="#">
+<span class="material-symbols-outlined text-[22px]">home</span>
+<span class="text-label-sm font-label-sm text-[11px] mt-0.5">Home</span>
+</a>
+<!-- Explore (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150 ease-out min-w-[56px] h-12" href="#">
+<span class="material-symbols-outlined text-[22px]">explore</span>
+<span class="text-label-sm font-label-sm text-[11px] mt-0.5">Explore</span>
+</a>
+<!-- Library (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150 ease-out min-w-[56px] h-12" href="#">
+<span class="material-symbols-outlined text-[22px]">library_music</span>
+<span class="text-label-sm font-label-sm text-[11px] mt-0.5">Library</span>
+</a>
+<!-- Search (ACTIVE: Match current screen intent) -->
+<a class="flex flex-col items-center justify-center text-primary dark:text-primary relative after:content-[''] after:w-1 after:h-1 after:bg-primary after:rounded-full after:mt-1 active:scale-95 transition-transform duration-150 ease-out min-w-[56px] h-12 font-semibold" href="#">
+<span class="material-symbols-outlined text-[22px] fill">search</span>
+<span class="text-label-sm font-label-sm text-[11px] mt-0.5 text-primary">Search</span>
+</a>
+</nav>
+<!-- Interactive script for tooltip trigger & feedback -->
+<script>
+    function toggleOnlineTooltip() {
+      const tooltip = document.getElementById('online-tooltip');
+      if (tooltip.classList.contains('hidden')) {
+        tooltip.classList.remove('hidden');
+      } else {
+        tooltip.classList.add('hidden');
+      }
+    }
+  </script>
+</body></html>

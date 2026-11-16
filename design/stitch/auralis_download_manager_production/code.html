@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Auralis - Download Manager</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed-variant": "#653e00",
+            "on-primary-fixed": "#2a1700",
+            "secondary": "#ecbf89",
+            "on-primary": "#462a00",
+            "surface-container-lowest": "#0d0e10",
+            "surface-container-low": "#1b1c1e",
+            "inverse-surface": "#e3e2e5",
+            "on-error-container": "#ffdad6",
+            "on-primary-container": "#5a3700",
+            "outline": "#70737a",
+            "tertiary-fixed-dim": "#81cfff",
+            "surface-variant": "#343537",
+            "secondary-container": "#624318",
+            "on-surface": "#f5f5f5",
+            "primary-container": "#e89a24",
+            "tertiary-fixed": "#c6e7ff",
+            "on-surface-variant": "#a7a9af",
+            "surface": "#15171a",
+            "error-container": "#93000a",
+            "surface-dim": "#0c0d0f",
+            "tertiary-container": "#36b5f2",
+            "on-info": "#0c0d0f",
+            "background": "#121315",
+            "secondary-fixed": "#ffddb7",
+            "surface-container-highest": "#343537",
+            "surface-tint": "#ffb95d",
+            "primary": "#ffb95d",
+            "inverse-primary": "#855400",
+            "outline-variant": "#524435",
+            "surface-bright": "#38393b",
+            "secondary-fixed-dim": "#ecbf89",
+            "primary-fixed-dim": "#ffb95d",
+            "surface-container-high": "#1c1e22",
+            "error": "#ffb4ab",
+            "primary-fixed": "#ffddb7",
+            "on-secondary": "#462b02",
+            "on-secondary-container": "#ddb17c",
+            "on-tertiary": "#00344b",
+            "on-secondary-fixed": "#2a1700",
+            "on-tertiary-container": "#00445f",
+            "on-secondary-fixed-variant": "#5f4016",
+            "on-tertiary-fixed-variant": "#004c6b",
+            "inverse-on-surface": "#303033",
+            "on-tertiary-fixed": "#001e2d",
+            "info": "#38bdf8",
+            "tertiary": "#81cfff",
+            "on-background": "#e3e2e5",
+            "on-error": "#690005"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "margin": "1rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "title-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "display-lg": ["34px", { "lineHeight": "40px", "letterSpacing": "-0.5px", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.4px", "fontWeight": "700" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .material-symbols-outlined.fill-icon {
+      font-variation-settings: 'FILL' 1;
+    }
+    /* Hide scrollbars for crisp horizontal pill tab navigation */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface antialiased selection:bg-primary-container selection:text-surface-dim min-h-screen pb-36">
+<!-- TOP APP BAR -->
+<header class="sticky top-0 z-40 flex items-center justify-between px-gutter h-14 bg-surface/80 backdrop-blur-xl">
+<div class="flex items-center space-x-2">
+<button aria-label="Go Back" class="w-12 h-12 flex items-center justify-center rounded-full hover:bg-surface-variant/30 active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-on-surface">arrow_back</span>
+</button>
+<h1 class="text-headline-md font-headline-md font-bold text-on-surface tracking-tight">Download Manager</h1>
+</div>
+<div class="flex items-center space-x-1">
+<button class="h-12 px-3 flex items-center justify-center text-title-md font-title-md font-medium text-primary hover:bg-surface-variant/30 rounded-lg active:scale-95 transition-transform">
+        Pause all
+      </button>
+<button aria-label="More options" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/30 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</header>
+<main class="px-gutter pt-3 max-w-xl mx-auto space-y-5">
+<!-- STORAGE SUMMARY CARD -->
+<section class="bg-surface-container-high rounded-xl p-4 border border-white/5 space-y-3.5">
+<div class="flex justify-between items-baseline">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-primary text-title-md font-title-md">disc_full</span>
+<span class="text-title-md font-title-md text-on-surface font-medium">Device Storage</span>
+</div>
+<div class="text-label-sm font-label-sm tabular-nums text-on-surface-variant">
+<span class="text-primary font-semibold">14.2 GB</span> used of 128 GB
+        </div>
+</div>
+<!-- Segmented Bar -->
+<div class="w-full h-2.5 bg-surface-container-lowest rounded-full overflow-hidden flex">
+<!-- Used by Auralis (approx 11%) -->
+<div class="h-full bg-primary-container transition-all duration-500" style="width: 11.1%;"></div>
+<!-- Other Used Storage (approx 33.4%) -->
+<div class="h-full bg-surface-variant opacity-60" style="width: 33.4%;"></div>
+<!-- Free Storage takes remaining (55.5%) -->
+<div class="h-full bg-transparent flex-1"></div>
+</div>
+<!-- Legend -->
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant pt-0.5">
+<div class="flex items-center space-x-1.5">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span>Auralis (14.2 GB)</span>
+</div>
+<div class="flex items-center space-x-1.5">
+<span class="w-2 h-2 rounded-full bg-surface-variant"></span>
+<span>Other data (42.8 GB)</span>
+</div>
+<div class="flex items-center space-x-1.5">
+<span class="w-2 h-2 rounded-full bg-outline"></span>
+<span>Free (71.0 GB)</span>
+</div>
+</div>
+<!-- Global Controls Row -->
+<div class="pt-3 border-t border-white/5 flex flex-col gap-2.5">
+<!-- Wi-Fi Only Toggle -->
+<div class="flex items-center justify-between min-h-[48px]">
+<div class="flex items-center space-x-2.5">
+<span class="material-symbols-outlined text-on-surface-variant">wifi</span>
+<span class="text-body-md font-body-md text-on-surface">Wi-Fi only downloads</span>
+</div>
+<!-- Custom Native-like Android Switch -->
+<button aria-checked="true" class="w-12 h-7 bg-primary-container rounded-full p-0.5 relative transition-colors focus:outline-none flex items-center" role="switch">
+<div class="w-6 h-6 bg-surface-dim rounded-full shadow-md transform translate-x-5 transition-transform"></div>
+</button>
+</div>
+<!-- Storage Location Link -->
+<div class="flex items-center justify-between min-h-[48px] pt-1">
+<div class="flex items-center space-x-2.5">
+<span class="material-symbols-outlined text-on-surface-variant">folder_special</span>
+<span class="text-body-md font-body-md text-on-surface">Storage location</span>
+</div>
+<button class="flex items-center space-x-1 text-primary hover:text-secondary active:scale-95 transition-transform px-2 py-1.5 rounded-lg">
+<span class="text-label-sm font-label-sm font-medium">Internal (/Music)</span>
+<span class="material-symbols-outlined text-label-sm">chevron_right</span>
+</button>
+</div>
+</div>
+</section>
+<!-- HORIZONTAL SEGMENTED TABS -->
+<nav aria-label="Download Filters" class="flex items-center space-x-2 overflow-x-auto no-scrollbar py-1">
+<button class="flex items-center h-10 px-4 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface text-label-sm font-label-sm active:scale-95 transition-all">
+        Downloaded (142)
+      </button>
+<button class="flex items-center h-10 px-4 rounded-full bg-primary-container text-surface-dim font-semibold text-label-sm font-label-sm shadow-md active:scale-95 transition-all">
+        Downloading (2)
+      </button>
+<button class="flex items-center h-10 px-4 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface text-label-sm font-label-sm active:scale-95 transition-all">
+        Queued (3)
+      </button>
+<button class="flex items-center h-10 px-4 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface text-label-sm font-label-sm active:scale-95 transition-all">
+        Failed (1)
+      </button>
+</nav>
+<!-- 1. ACTIVE DOWNLOADS SECTION -->
+<section class="space-y-2">
+<div class="flex justify-between items-center py-1">
+<h2 class="text-label-sm font-label-sm text-on-surface-variant tracking-wider font-semibold">ACTIVE DOWNLOADS (2)</h2>
+<span class="text-label-sm font-label-sm tabular-nums text-primary font-medium">Total: 5.0 MB/s</span>
+</div>
+<div class="bg-surface rounded-xl overflow-hidden divide-y divide-white/5 border border-white/5">
+<!-- Active Row 1 -->
+<div class="p-3 flex flex-col space-y-2.5 hover:bg-surface-variant/20 transition-colors">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-3 min-w-0">
+<img alt="Midnight Cartography" class="w-12 h-12 rounded object-cover flex-shrink-0 shadow-sm" src="https://lh3.googleusercontent.com/aida/AEtjO1Xga7b0O12vpGAZtrVm7Ssl7TkylD2twfQBD4Hr6TZQ48I0BiKPJ6DQnOPPr7e03MY-YaudwduQfYfZ1xqTKLsV1e732RUVKnPJxvPPK1hsPlwwyyLLFtLqkwoH9fA1VmseJqKTIsGzzlB7Lz1o0N61nBq2V4AH4w4EtbiXRE1bdQW-Sn60xGQMCW7Ygy-CV4ojmo2zOzD84xMOyA_sZA0ACN5WfNdBQtklWLrz7elSoxum0vyVNo1PkRlc"/>
+<div class="truncate">
+<div class="text-title-md font-title-md text-on-surface truncate">Midnight Cartography</div>
+<div class="text-body-md font-body-md text-on-surface-variant truncate">Nova Kestrel</div>
+</div>
+</div>
+<!-- Trailing Action Targets (48dp min) -->
+<div class="flex items-center -mr-1 flex-shrink-0">
+<button aria-label="Pause Download" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined">pause_circle</span>
+</button>
+<button aria-label="Cancel Download" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-error active:scale-95 transition-transform">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+</div>
+<!-- Progress and Stats -->
+<div class="space-y-1.5 pl-15">
+<div class="w-full h-1 bg-surface-container-lowest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 44%;"></div>
+</div>
+<div class="flex justify-between text-label-sm font-label-sm tabular-nums text-on-surface-variant">
+<span>18.4 of 42.1 MB • 3.2 MB/s</span>
+<span class="text-primary font-medium">44%</span>
+</div>
+</div>
+</div>
+<!-- Active Row 2 -->
+<div class="p-3 flex flex-col space-y-2.5 hover:bg-surface-variant/20 transition-colors">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-3 min-w-0">
+<img alt="Slow Electric" class="w-12 h-12 rounded object-cover flex-shrink-0 shadow-sm" src="https://lh3.googleusercontent.com/aida/AEtjO1X4wrdJHEtKuE_wByc0GpBiVicoO6OwXF1giuMzIfVf_l0b_PmXOCWnJ4qZZ6SOOOa5RRlviB1FogtiZFdQLl2Sel8AdbWM-7Mln70tlIdrVyNfmXWyEdBEM94QFE627eCwRVOKBF9XTeRrIIDnwJU313VlSc-hhcQFd0-GDj6SfnOk2EPnxXIkrVM5BRpXkdKfGBN4KYTE5E5Ixm7dnSgMjAO4qmrYGLHkr8A34pgpgvt0UNSo0eIrwz8j"/>
+<div class="truncate">
+<div class="text-title-md font-title-md text-on-surface truncate">Cerulean Drift</div>
+<div class="text-body-md font-body-md text-on-surface-variant truncate">Mira Solenne</div>
+</div>
+</div>
+<!-- Trailing Action Targets (48dp min) -->
+<div class="flex items-center -mr-1 flex-shrink-0">
+<button aria-label="Pause Download" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined">pause_circle</span>
+</button>
+<button aria-label="Cancel Download" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-error active:scale-95 transition-transform">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+</div>
+<!-- Progress and Stats -->
+<div class="space-y-1.5 pl-15">
+<div class="w-full h-1 bg-surface-container-lowest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 18%;"></div>
+</div>
+<div class="flex justify-between text-label-sm font-label-sm tabular-nums text-on-surface-variant">
+<span>9.2 of 33.0 MB • 1.8 MB/s</span>
+<span class="text-primary font-medium">18%</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 2. QUEUED SECTION -->
+<section class="space-y-2">
+<div class="flex justify-between items-center py-1">
+<h2 class="text-label-sm font-label-sm text-on-surface-variant tracking-wider font-semibold">QUEUED (3)</h2>
+<button class="text-label-sm font-label-sm text-on-surface-variant hover:text-on-surface flex items-center space-x-1">
+<span class="material-symbols-outlined text-sm">reorder</span>
+<span>Hold to reorder</span>
+</button>
+</div>
+<div class="bg-surface rounded-xl overflow-hidden divide-y divide-white/5 border border-white/5">
+<!-- Queued Item 1 -->
+<div class="p-3 flex items-center justify-between hover:bg-surface-variant/20 transition-colors">
+<div class="flex items-center space-x-2.5 min-w-0">
+<!-- 6-dot reorder drag handle with 48dp hit area -->
+<button aria-label="Reorder row" class="w-8 h-12 flex items-center justify-center text-on-surface-variant/70 cursor-grab active:cursor-grabbing hover:text-on-surface">
+<span class="material-symbols-outlined">drag_indicator</span>
+</button>
+<img alt="Paper Lanterns" class="w-12 h-12 rounded object-cover flex-shrink-0 shadow-sm" src="https://lh3.googleusercontent.com/aida/AEtjO1VEf-VnJS72G4ayiYEu-8HirGcIBdZoX75WZ0Nu_hPxGDRA0b1vDqkAJAmIcH-xlmWMib99b5WKy4mbRCX2Up4uPFQdeg97gM0Www4Qj_-Guc9Z4-bCVEpKegiYB0a69GVpKz9HUZGMz9UVrqrntd0t71KwXzWdKhBnZ7kVpdrzFkN9DeKJz5e_r55JUf49tgC5KwKZfsaSiKFkc-NBwIqniMOb5Z-KW-rtVTRyrRXf_iF4VIX1_r2i63ht"/>
+<div class="truncate">
+<div class="text-title-md font-title-md text-on-surface truncate">Paper Lanterns</div>
+<div class="text-body-md font-body-md text-on-surface-variant truncate">The Velvet Hours</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant/80">Pending download • 28.4 MB</div>
+</div>
+</div>
+<button aria-label="Remove from Queue" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-error active:scale-95 transition-transform flex-shrink-0">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- Queued Item 2 (Collapsed placeholder for context) -->
+<div class="p-3 flex items-center justify-between hover:bg-surface-variant/20 transition-colors">
+<div class="flex items-center space-x-2.5 min-w-0">
+<button aria-label="Reorder row" class="w-8 h-12 flex items-center justify-center text-on-surface-variant/70 cursor-grab active:cursor-grabbing hover:text-on-surface">
+<span class="material-symbols-outlined">drag_indicator</span>
+</button>
+<div class="w-12 h-12 rounded bg-surface-container-high flex items-center justify-center flex-shrink-0 border border-white/5">
+<span class="material-symbols-outlined text-on-surface-variant">music_note</span>
+</div>
+<div class="truncate">
+<div class="text-title-md font-title-md text-on-surface truncate">Signal from Arcturus</div>
+<div class="text-body-md font-body-md text-on-surface-variant truncate">Astral Mechanics</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant/80">Pending download • 51.2 MB</div>
+</div>
+</div>
+<button aria-label="Remove from Queue" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-error active:scale-95 transition-transform flex-shrink-0">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+</div>
+</section>
+<!-- 3. FAILED SECTION -->
+<section class="space-y-2">
+<div class="flex justify-between items-center py-1">
+<h2 class="text-label-sm font-label-sm text-error tracking-wider font-semibold flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-sm">warning</span>
+<span>FAILED (1)</span>
+</h2>
+<button class="text-label-sm font-label-sm text-on-surface-variant hover:text-on-surface">Dismiss</button>
+</div>
+<div class="bg-surface rounded-xl overflow-hidden border border-error/20 p-3.5 space-y-3 bg-gradient-to-r from-error-container/10 to-transparent">
+<div class="flex items-start justify-between">
+<div class="flex items-center space-x-3 min-w-0">
+<div class="relative">
+<div class="w-12 h-12 rounded bg-surface-container-highest flex items-center justify-center flex-shrink-0 overflow-hidden">
+<span class="material-symbols-outlined text-error">broken_image</span>
+</div>
+<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-error-container text-on-error flex items-center justify-center text-[10px] font-bold">!</span>
+</div>
+<div class="truncate">
+<div class="text-title-md font-title-md text-on-surface truncate">Sub-Zero Pulse</div>
+<div class="text-body-md font-body-md text-on-surface-variant truncate">Helsinki Drone Unit</div>
+</div>
+</div>
+<button aria-label="Dismiss error" class="w-12 h-12 -mt-2 -mr-1 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- Plain error message -->
+<div class="text-body-md font-body-md text-error bg-error-container/20 rounded px-2.5 py-1.5 flex items-center space-x-2">
+<span class="material-symbols-outlined text-base">info</span>
+<span>Network timed out while fetching master FLAC</span>
+</div>
+<!-- Action Row -->
+<div class="flex items-center justify-end space-x-2 pt-1">
+<button class="h-12 px-5 flex items-center justify-center bg-primary-container text-surface-dim font-semibold rounded-lg text-title-md font-title-md active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-lg mr-1.5">refresh</span>
+            Retry
+          </button>
+</div>
+</div>
+</section>
+<!-- 4. EMPTY STATE VARIANT DISPLAY -->
+<section class="pt-2">
+<div class="text-label-sm font-label-sm text-on-surface-variant mb-2">OFFLINE STORAGE COMPLETED</div>
+<div class="bg-surface-container-high/40 rounded-xl p-6 border border-dashed border-outline-variant/30 flex flex-col items-center text-center space-y-2">
+<div class="w-12 h-12 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant mb-1">
+<span class="material-symbols-outlined text-2xl">cloud_done</span>
+</div>
+<div class="text-title-md font-title-md text-on-surface font-medium">No other queued downloads</div>
+<p class="text-body-md font-body-md text-on-surface-variant max-w-xs">
+          Tracks you mark for offline listening will appear here and download automatically in high fidelity.
+        </p>
+</div>
+</section>
+</main>
+<!-- DOCKED MINI-PLAYER CAPSULE (Positioned right above bottom navigation) -->
+<div class="fixed bottom-16 left-0 w-full z-40 px-3 pb-2">
+<div class="max-w-xl mx-auto bg-surface-container-high/85 backdrop-blur-2xl rounded-xl border border-white/10 shadow-2xl overflow-hidden">
+<!-- Mini Linear Amber Progress Edge -->
+<div class="w-full h-0.5 bg-surface-container-lowest">
+<div class="h-full bg-primary-container" style="width: 62%;"></div>
+</div>
+<div class="px-3.5 py-2.5 flex items-center justify-between">
+<div class="flex items-center space-x-3 min-w-0">
+<img alt="Current Playing Artwork" class="w-10 h-10 rounded object-cover flex-shrink-0 shadow-sm" src="https://lh3.googleusercontent.com/aida/AEtjO1Xga7b0O12vpGAZtrVm7Ssl7TkylD2twfQBD4Hr6TZQ48I0BiKPJ6DQnOPPr7e03MY-YaudwduQfYfZ1xqTKLsV1e732RUVKnPJxvPPK1hsPlwwyyLLFtLqkwoH9fA1VmseJqKTIsGzzlB7Lz1o0N61nBq2V4AH4w4EtbiXRE1bdQW-Sn60xGQMCW7Ygy-CV4ojmo2zOzD84xMOyA_sZA0ACN5WfNdBQtklWLrz7elSoxum0vyVNo1PkRlc"/>
+<div class="truncate">
+<div class="text-title-md font-title-md text-on-surface truncate">Midnight Cartography</div>
+<div class="text-label-sm font-label-sm text-primary truncate flex items-center space-x-1">
+<span class="material-symbols-outlined text-xs fill-icon">graphic_eq</span>
+<span>Nova Kestrel • FLAC 96kHz</span>
+</div>
+</div>
+</div>
+<div class="flex items-center space-x-1">
+<button aria-label="Playback control" class="w-12 h-12 flex items-center justify-center text-on-surface hover:text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-2xl fill-icon">pause</span>
+</button>
+<button aria-label="Next track" class="w-12 h-12 flex items-center justify-center text-on-surface hover:text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-2xl">skip_next</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- BOTTOM NAVBAR (Shared Component implementation with Library active for Downloads context) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter pb-safe pt-2 h-16 bg-surface-container/70 backdrop-blur-2xl shadow-lg shadow-black/40">
+<!-- Home Tab -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150 ease-out w-16 h-12" href="#">
+<span class="material-symbols-outlined text-2xl">home</span>
+<span class="text-label-sm font-label-sm">Home</span>
+</a>
+<!-- Explore Tab -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150 ease-out w-16 h-12" href="#">
+<span class="material-symbols-outlined text-2xl">explore</span>
+<span class="text-label-sm font-label-sm">Explore</span>
+</a>
+<!-- Library Tab (Active State: Closest matching category for Download Manager / Local Media) -->
+<a class="flex flex-col items-center justify-center text-primary relative after:content-[''] after:w-1 after:h-1 after:bg-primary after:rounded-full after:mt-1 active:scale-95 transition-transform duration-150 ease-out w-16 h-12" href="#">
+<span class="material-symbols-outlined text-2xl fill-icon">library_music</span>
+<span class="text-label-sm font-label-sm font-semibold">Library</span>
+</a>
+<!-- Search Tab -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150 ease-out w-16 h-12" href="#">
+<span class="material-symbols-outlined text-2xl">search</span>
+<span class="text-label-sm font-label-sm">Search</span>
+</a>
+</nav>
+</body></html>

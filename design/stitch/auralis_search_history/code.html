@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Auralis - Audio Precision Search</title>
+<!-- Material Symbols Outlined font -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Play CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Theme Configuration Verbatim -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed-variant": "#004c6b",
+            "on-primary": "#462a00",
+            "surface-container-lowest": "#0d0e10",
+            "surface-container": "#1f2022",
+            "surface-container-low": "#1b1c1e",
+            "surface-container-high": "#1c1e22",
+            "surface-dim": "#121315",
+            "inverse-on-surface": "#303033",
+            "on-surface-variant": "#d7c3af",
+            "on-primary-fixed": "#2a1700",
+            "on-secondary-fixed-variant": "#5f4016",
+            "on-surface": "#f5f5f5",
+            "surface-bright": "#38393b",
+            "inverse-primary": "#855400",
+            "on-primary-container": "#fbd38d",
+            "surface-variant": "#343537",
+            "on-error-container": "#ffdad6",
+            "tertiary-fixed-dim": "#81cfff",
+            "outline": "#70737a",
+            "on-background": "#e3e2e5",
+            "inverse-surface": "#e3e2e5",
+            "error-container": "#93000a",
+            "secondary-fixed-dim": "#ecbf89",
+            "on-secondary-fixed": "#2a1700",
+            "on-tertiary-fixed": "#001e2d",
+            "background": "#121315",
+            "surface-container-highest": "#343537",
+            "on-primary-fixed-variant": "#653e00",
+            "on-tertiary": "#00344b",
+            "on-error": "#690005",
+            "info": "#38bdf8",
+            "on-info": "#0c0d0f",
+            "surface-tint": "#ffb95d",
+            "primary-container": "#2a1e0c",
+            "primary-fixed-dim": "#ffb95d",
+            "tertiary-fixed": "#c6e7ff",
+            "primary": "#ffb95d",
+            "tertiary": "#81cfff",
+            "secondary": "#ecbf89",
+            "on-tertiary-container": "#00445f",
+            "secondary-container": "#624318",
+            "on-secondary": "#462b02",
+            "primary-fixed": "#ffddb7",
+            "outline-variant": "#524435",
+            "surface": "#15171a",
+            "tertiary-container": "#36b5f2",
+            "on-secondary-container": "#ddb17c",
+            "secondary-fixed": "#ffddb7",
+            "error": "#ffb4ab"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "margin": "1rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "label-sm": [
+              "Inter", "system-ui", "-apple-system", "sans-serif"
+            ],
+            "body-md": [
+              "Inter", "system-ui", "-apple-system", "sans-serif"
+            ],
+            "display-lg": [
+              "Inter", "system-ui", "-apple-system", "sans-serif"
+            ],
+            "display-lg-mobile": [
+              "Inter", "system-ui", "-apple-system", "sans-serif"
+            ],
+            "title-md": [
+              "Inter", "system-ui", "-apple-system", "sans-serif"
+            ],
+            "headline-md": [
+              "Inter", "system-ui", "-apple-system", "sans-serif"
+            ]
+          },
+          "fontSize": {
+            "label-sm": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "display-lg": [
+              "34px",
+              {
+                "lineHeight": "40px",
+                "letterSpacing": "-0.5px",
+                "fontWeight": "700"
+              }
+            ],
+            "display-lg-mobile": [
+              "28px",
+              {
+                "lineHeight": "34px",
+                "letterSpacing": "-0.4px",
+                "fontWeight": "700"
+              }
+            ],
+            "title-md": [
+              "16px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "500"
+              }
+            ],
+            "headline-md": [
+              "22px",
+              {
+                "lineHeight": "28px",
+                "fontWeight": "600"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 22px;
+      display: inline-block;
+      line-height: 1;
+    }
+    @keyframes cursor-blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .animate-blink {
+      animation: cursor-blink 1.05s infinite;
+    }
+    /* Touch Target Indicator Overlay Toggle */
+    .touch-target-active {
+      box-shadow: inset 0 0 0 1px rgba(255, 185, 93, 0.45);
+      background-color: rgba(255, 185, 93, 0.08);
+      position: relative;
+    }
+    .touch-target-badge::after {
+      content: '48dp';
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      font-size: 9px;
+      line-height: 1;
+      padding: 1px 3px;
+      border-radius: 2px;
+      background: rgba(255, 185, 93, 0.25);
+      color: #ffb95d;
+      font-family: monospace;
+      pointer-events: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-lowest text-on-surface antialiased min-h-screen flex flex-col justify-between selection:bg-primary-container selection:text-on-primary-container">
+<!-- TOP APP BAR (Shared Component Anchored) -->
+<header class="sticky top-0 z-40 flex justify-between items-center w-full px-gutter md:px-margin bg-surface/80 dark:bg-surface/80 backdrop-blur-xl h-16 transition-transform duration-150 ease-out">
+<div class="flex items-center space-x-3">
+<!-- 48dp Leading Touch Target with Profile Avatar -->
+<button aria-label="User Profile Avatar" class="w-12 h-12 flex items-center justify-center rounded-full hover:bg-surface-variant/30 active:scale-95 transition-transform duration-150 ease-out touch-target-badge touch-target-active">
+<div class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant/30 flex items-center justify-center overflow-hidden">
+<span class="material-symbols-outlined text-primary text-[18px]">account_circle</span>
+</div>
+</button>
+<span class="text-headline-md font-headline-md font-bold text-on-surface tracking-tight">Auralis</span>
+</div>
+<!-- Right utility & touch audit toggle -->
+<div class="flex items-center space-x-1">
+<button class="h-9 px-3 rounded-lg bg-surface-container border border-outline-variant/30 flex items-center space-x-1.5 text-on-surface-variant hover:text-primary transition-colors text-label-sm font-label-sm" id="toggle-targets-btn" title="Toggle 48dp Android Touch Target Overlays">
+<span class="material-symbols-outlined text-[16px]">touch_app</span>
+<span class="hidden sm:inline">48dp Audit</span>
+</button>
+<!-- 48dp Trailing Icon Target: Settings -->
+<button aria-label="settings" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-variant/30 active:scale-95 transition-transform duration-150 ease-out touch-target-badge touch-target-active">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<!-- MAIN SCROLLABLE CONTENT CANVAS -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-gutter py-4 pb-36 space-y-6">
+<!-- SEARCH BAR SECTION (Active Focused State with 2dp Amber Accent Ring) -->
+<section class="space-y-2">
+<div class="relative w-full rounded-xl bg-surface-dim border-2 border-primary shadow-[0_0_15px_rgba(255,185,93,0.18)] transition-all duration-200">
+<div class="flex items-center h-14 px-1">
+<!-- Leading Icon Target (48x48dp hit area) -->
+<div class="w-12 h-12 flex items-center justify-center text-primary rounded-lg touch-target-badge touch-target-active shrink-0">
+<span class="material-symbols-outlined">search</span>
+</div>
+<!-- Active Input Area with Blinking Amber Cursor -->
+<div class="flex-1 flex items-center h-full px-1 overflow-hidden">
+<input aria-label="Search audio catalogue, artists, master stems" class="w-auto bg-transparent border-0 p-0 text-title-md font-title-md text-on-surface focus:ring-0 focus:outline-none placeholder-outline tracking-tight" id="search-input" type="text" value="Nova Kestrel"/>
+<!-- Blinking Amber Precision Cursor -->
+<span class="w-[2px] h-6 bg-primary ml-0.5 animate-blink rounded-full inline-block shrink-0"></span>
+</div>
+<!-- Trailing 48dp Touch Targets: Clear current input & Voice Search -->
+<div class="flex items-center shrink-0">
+<button aria-label="Clear active query text" class="w-12 h-12 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface active:scale-95 transition-all touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+<button aria-label="Voice search" class="w-12 h-12 flex items-center justify-center rounded-lg text-primary hover:text-primary-fixed active:scale-95 transition-all touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[20px]">mic</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Focused Parameter Mode Selector (Sub-query filter chips) -->
+<div class="flex items-center space-x-2 pt-1 overflow-x-auto no-scrollbar">
+<button class="h-7 px-3 rounded-full bg-primary text-on-primary text-label-sm font-label-sm flex items-center space-x-1 shrink-0 font-semibold shadow-sm">
+<span>All Catalogs</span>
+</button>
+<button class="h-7 px-3 rounded-full bg-surface-container border border-outline-variant/30 text-on-surface-variant hover:text-on-surface text-label-sm font-label-sm shrink-0">
+<span>Master FLAC (96k)</span>
+</button>
+<button class="h-7 px-3 rounded-full bg-surface-container border border-outline-variant/30 text-on-surface-variant hover:text-on-surface text-label-sm font-label-sm shrink-0">
+<span>Stems &amp; Synthesizers</span>
+</button>
+</div>
+</section>
+<!-- RECENT SEARCHES SECTION (Continuous Utilitarian 52dp Rows, Not Cards) -->
+<section class="space-y-1">
+<!-- Section Header -->
+<div class="flex items-center justify-between h-12 px-1">
+<div class="flex items-center space-x-2">
+<span class="text-title-md font-title-md text-on-surface tracking-tight font-semibold">Recent searches</span>
+<span class="text-label-sm font-label-sm px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">5</span>
+</div>
+<!-- 48dp Touch Target Prominent Clear All Amber Button -->
+<button aria-label="Clear all recent searches" class="min-w-[48px] h-12 px-3 flex items-center justify-center text-primary hover:text-primary-fixed active:scale-95 transition-transform text-title-md font-title-md font-semibold touch-target-badge touch-target-active rounded-lg">
+          Clear all
+        </button>
+</div>
+<!-- List of Utilitarian Rows (OLED #0C0D0F substrate / #15171A row hover) -->
+<div class="divide-y divide-outline-variant/10 rounded-xl bg-surface-container-low overflow-hidden border border-outline-variant/15">
+<!-- Row 1: 'Nova Kestrel' (Exact match from visual anchor) -->
+<div class="flex items-center justify-between h-[52px] px-2 hover:bg-surface-variant/30 transition-colors group">
+<div class="flex items-center space-x-3 flex-1 min-w-0 pr-2">
+<!-- 48dp hit area for leading query invocation -->
+<button aria-label="Re-search Nova Kestrel" class="w-12 h-12 flex items-center justify-center rounded-lg text-outline group-hover:text-primary transition-colors shrink-0 touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[20px]">history</span>
+</button>
+<div class="flex items-center space-x-2 truncate">
+<span class="text-body-md font-body-md text-on-surface truncate font-medium">Nova Kestrel</span>
+<span class="text-label-sm font-label-sm px-1.5 py-0.5 rounded bg-primary-container text-primary text-[10px] uppercase font-bold shrink-0">Artist</span>
+</div>
+</div>
+<!-- 48dp Trailing Dismiss 'x' -->
+<button aria-label="Dismiss Nova Kestrel from history" class="w-12 h-12 flex items-center justify-center rounded-lg text-outline hover:text-on-surface hover:bg-surface-variant/40 active:scale-95 transition-all shrink-0 touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Row 2: 'Carbon Based Lifeforms' -->
+<div class="flex items-center justify-between h-[52px] px-2 hover:bg-surface-variant/30 transition-colors group">
+<div class="flex items-center space-x-3 flex-1 min-w-0 pr-2">
+<button aria-label="Re-search Carbon Based Lifeforms" class="w-12 h-12 flex items-center justify-center rounded-lg text-outline group-hover:text-primary transition-colors shrink-0 touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[20px]">history</span>
+</button>
+<span class="text-body-md font-body-md text-on-surface truncate">Carbon Based Lifeforms</span>
+</div>
+<button aria-label="Dismiss Carbon Based Lifeforms from history" class="w-12 h-12 flex items-center justify-center rounded-lg text-outline hover:text-on-surface hover:bg-surface-variant/40 active:scale-95 transition-all shrink-0 touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Row 3: 'Analog Synthesizer 96kHz' -->
+<div class="flex items-center justify-between h-[52px] px-2 hover:bg-surface-variant/30 transition-colors group">
+<div class="flex items-center space-x-3 flex-1 min-w-0 pr-2">
+<button aria-label="Re-search Analog Synthesizer 96kHz" class="w-12 h-12 flex items-center justify-center rounded-lg text-outline group-hover:text-primary transition-colors shrink-0 touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[20px]">history</span>
+</button>
+<div class="flex items-center space-x-2 truncate">
+<span class="text-body-md font-body-md text-on-surface truncate">Analog Synthesizer 96kHz</span>
+<span class="text-label-sm font-label-sm px-1.5 py-0.5 rounded bg-surface-container-highest text-secondary text-[10px] font-mono shrink-0">FLAC</span>
+</div>
+</div>
+<button aria-label="Dismiss Analog Synthesizer query from history" class="w-12 h-12 flex items-center justify-center rounded-lg text-outline hover:text-on-surface hover:bg-surface-variant/40 active:scale-95 transition-all shrink-0 touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Row 4: 'Solar Fields' -->
+<div class="flex items-center justify-between h-[52px] px-2 hover:bg-surface-variant/30 transition-colors group">
+<div class="flex items-center space-x-3 flex-1 min-w-0 pr-2">
+<button aria-label="Re-search Solar Fields" class="w-12 h-12 flex items-center justify-center rounded-lg text-outline group-hover:text-primary transition-colors shrink-0 touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[20px]">history</span>
+</button>
+<span class="text-body-md font-body-md text-on-surface truncate">Solar Fields</span>
+</div>
+<button aria-label="Dismiss Solar Fields from history" class="w-12 h-12 flex items-center justify-center rounded-lg text-outline hover:text-on-surface hover:bg-surface-variant/40 active:scale-95 transition-all shrink-0 touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Row 5: 'Bioluminescent ambient' -->
+<div class="flex items-center justify-between h-[52px] px-2 hover:bg-surface-variant/30 transition-colors group">
+<div class="flex items-center space-x-3 flex-1 min-w-0 pr-2">
+<button aria-label="Re-search Bioluminescent ambient" class="w-12 h-12 flex items-center justify-center rounded-lg text-outline group-hover:text-primary transition-colors shrink-0 touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[20px]">history</span>
+</button>
+<span class="text-body-md font-body-md text-on-surface truncate">Bioluminescent ambient</span>
+</div>
+<button aria-label="Dismiss Bioluminescent ambient from history" class="w-12 h-12 flex items-center justify-center rounded-lg text-outline hover:text-on-surface hover:bg-surface-variant/40 active:scale-95 transition-all shrink-0 touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+</section>
+<!-- TRENDING EXPLORATION PILLS SECTION -->
+<section class="space-y-3 pt-2">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-primary text-[20px]">trending_up</span>
+<span class="text-title-md font-title-md text-on-surface tracking-tight font-semibold">Trending sonic tags</span>
+</div>
+<span class="text-label-sm font-label-sm text-outline">Real-time telemetry</span>
+</div>
+<!-- Compact Chip Group with 48dp Minimum Enforcing Hit Containers -->
+<div class="flex flex-wrap gap-2">
+<!-- Tag 1: Cosmic Electronic -->
+<div class="h-12 flex items-center">
+<button class="h-9 px-4 rounded-full bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 text-on-surface active:scale-95 transition-all text-body-md font-body-md flex items-center space-x-1.5 shadow-sm touch-target-badge touch-target-active">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span>Cosmic Electronic</span>
+</button>
+</div>
+<!-- Tag 2: FLAC Masters -->
+<div class="h-12 flex items-center">
+<button class="h-9 px-4 rounded-full bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 text-on-surface active:scale-95 transition-all text-body-md font-body-md flex items-center space-x-1.5 shadow-sm touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-secondary text-[16px]">high_quality</span>
+<span>FLAC Masters</span>
+</button>
+</div>
+<!-- Tag 3: Lo-Fi Chill -->
+<div class="h-12 flex items-center">
+<button class="h-9 px-4 rounded-full bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 text-on-surface active:scale-95 transition-all text-body-md font-body-md flex items-center space-x-1.5 shadow-sm touch-target-badge touch-target-active">
+<span>Lo-Fi Chill</span>
+</button>
+</div>
+<!-- Tag 4: Modular Synth -->
+<div class="h-12 flex items-center">
+<button class="h-9 px-4 rounded-full bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 text-on-surface active:scale-95 transition-all text-body-md font-body-md flex items-center space-x-1.5 shadow-sm touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-outline text-[16px]">graphic_eq</span>
+<span>Modular Synth</span>
+</button>
+</div>
+<!-- Tag 5: Midnight Cartography (From User Hero Image Reference) -->
+<div class="h-12 flex items-center">
+<button class="h-9 px-4 rounded-full bg-primary-container border border-primary/40 text-primary-fixed hover:bg-primary-container/80 active:scale-95 transition-all text-body-md font-body-md flex items-center space-x-1.5 shadow-sm font-medium touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[16px]">explore</span>
+<span>Midnight Cartography</span>
+</button>
+</div>
+<!-- Tag 6: Spatial Audio -->
+<div class="h-12 flex items-center">
+<button class="h-9 px-4 rounded-full bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 text-on-surface active:scale-95 transition-all text-body-md font-body-md flex items-center space-x-1.5 shadow-sm touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-tertiary text-[16px]">surround_sound</span>
+<span>Spatial Audio</span>
+</button>
+</div>
+</div>
+</section>
+<!-- FEATURED EDITORIAL CARD (Nova Kestrel - Midnight Cartography Spot Spotlight) -->
+<section class="pt-2">
+<div class="rounded-xl p-4 bg-surface-container-high border border-outline-variant/30 relative overflow-hidden group">
+<div class="absolute -right-10 -bottom-10 w-44 h-44 bg-primary/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="flex items-center space-x-4">
+<!-- Album Art (Synthesized matching celestial map theme) -->
+<div class="w-16 h-16 rounded-lg bg-surface-container overflow-hidden border border-outline-variant/40 shrink-0 relative">
+<img class="w-full h-full object-cover" data-alt="An intricate celestial star map album artwork with glowing golden celestial cartography lines and deep cosmic nebula indigo hues. An explorer holds an antique glowing chronometer standing on a cliff edge under vast starry constellations. High detail analog dark mode aesthetic with rich warm amber light bursts." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNIVXV_sv-_KaKs1curfKZmwgDVI16_DA6zNSRcc4BDGsK6c1Exf9I56sVy2s9rWd7uwIlS95C6ZYmhFAQX3hW3UXZ2D6PiFYt9wegz9RToeiloHl5YXpyugc6XncwRZ51KuD1kjL9NXUvpN0_0ANRo3CitApcCw9nvMElCLjR2AMNFvF97GOcJhAGkFQLHbc_RNvUk8ozuk0fxrS9pTh-ssyjaeVD5tlu6C7lbqksIdZTPY2xhA2wEQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-dim/80 via-transparent to-transparent"></div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center space-x-2">
+<span class="text-label-sm font-label-sm text-primary uppercase tracking-wider font-semibold">Featured Master</span>
+<span class="text-label-sm font-label-sm text-outline">·</span>
+<span class="text-label-sm font-label-sm text-outline">Electronic Odyssey</span>
+</div>
+<h3 class="text-title-md font-title-md text-on-surface font-semibold truncate tracking-tight">Midnight Cartography</h3>
+<p class="text-body-md font-body-md text-on-surface-variant truncate">Nova Kestrel</p>
+</div>
+<!-- Play Action Trigger (48dp target) -->
+<button aria-label="Play Midnight Cartography by Nova Kestrel" class="w-12 h-12 rounded-full bg-primary hover:bg-primary-fixed text-on-primary flex items-center justify-center shrink-0 active:scale-95 transition-all shadow-md touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+<!-- PERSISTENT BOTTOM AUDIO DOCK: FLOATING MINI-PLAYER + GLASS BOTTOM NAV -->
+<div class="fixed bottom-0 left-0 w-full z-50">
+<!-- DOCKED MINI-PLAYER CAPSULE (Glassmorphic Audio HUD with hairline border & amber scrubber) -->
+<div class="mx-auto max-w-2xl px-gutter mb-1">
+<div class="relative rounded-lg bg-surface/90 backdrop-blur-2xl border border-white/10 shadow-2xl overflow-hidden">
+<!-- Integrated Amber Precision Linear Scrubber (35% played) -->
+<div class="w-full h-0.5 bg-surface-container-highest">
+<div class="h-full bg-primary w-[42%] shadow-[0_0_8px_rgba(255,185,93,0.8)]"></div>
+</div>
+<div class="flex items-center justify-between h-14 px-3">
+<!-- Track Info -->
+<div class="flex items-center space-x-3 min-w-0 flex-1">
+<div class="w-10 h-10 rounded bg-surface-container overflow-hidden shrink-0 border border-outline-variant/30">
+<img class="w-full h-full object-cover" data-alt="Square digital album artwork miniature featuring glowing warm amber celestial constellations on an obsidian night sky backdrop, matching utilitarian dark audio equipment interface aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDloPZuLOdpden4rXWdpXGxg-kte9zU7Bh1tBfr-kwaSfQOdkfoZOuCMqmBNhXPxcA9cbAZRDsDo33abiZcRAhZ1-7LNvdPAuQIk5YQ7L5xeHdcxVNbxNg3QkJnwzg_TSnLHvxObuNiJBD69ykGHsS-MKw2W0avavIoxEHJ1JLWXO7EAOdsThFwJuspfg0harqUZKWYABwzqYNYetNlxiZoWI99iVitL2G0PdFRw_TSwUBZSkyjCwrhNQ"/>
+</div>
+<div class="min-w-0 pr-2">
+<div class="flex items-center space-x-1.5">
+<p class="text-body-md font-body-md text-on-surface font-medium truncate">Solaris Navigation</p>
+<span class="text-label-sm font-label-sm text-primary text-[10px] bg-primary/10 px-1 rounded">24b</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant truncate">Nova Kestrel — Midnight Cartography</p>
+</div>
+</div>
+<!-- Playback Actions (Strict 48dp Android Touch targets) -->
+<div class="flex items-center space-x-1 shrink-0">
+<!-- Bluetooth / Output device -->
+<button aria-label="Audio output route" class="w-12 h-12 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface active:scale-95 transition-all touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[20px]">speaker_group</span>
+</button>
+<!-- Play/Pause Toggle -->
+<button aria-label="Pause playback" class="w-12 h-12 flex items-center justify-center rounded-lg text-primary hover:text-primary-fixed active:scale-95 transition-all touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">pause</span>
+</button>
+<!-- Next stem -->
+<button aria-label="Next track" class="w-12 h-12 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface active:scale-95 transition-all touch-target-badge touch-target-active">
+<span class="material-symbols-outlined text-[22px]">skip_next</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- SHARED BOTTOM NAVIGATION BAR (Exact tokens & casing from JSON blueprint) -->
+<!-- Destination count: 4, Labels: ["Home", "Explore", "Library", "Search"] -->
+<!-- 'Search' is autonomously resolved as ACTIVE based on page intent -->
+<nav class="bg-surface-container/70 dark:bg-surface-container/70 backdrop-blur-2xl shadow-lg shadow-black/40 flex justify-around items-center px-gutter pb-safe pt-2 h-16 w-full">
+<!-- Home Tab (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150 ease-out w-16 h-12 touch-target-badge touch-target-active" href="#">
+<span class="material-symbols-outlined text-[22px]">home</span>
+<span class="text-label-sm font-label-sm mt-0.5 tracking-tight">Home</span>
+</a>
+<!-- Explore Tab (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150 ease-out w-16 h-12 touch-target-badge touch-target-active" href="#">
+<span class="material-symbols-outlined text-[22px]">explore</span>
+<span class="text-label-sm font-label-sm mt-0.5 tracking-tight">Explore</span>
+</a>
+<!-- Library Tab (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150 ease-out w-16 h-12 touch-target-badge touch-target-active" href="#">
+<span class="material-symbols-outlined text-[22px]">library_music</span>
+<span class="text-label-sm font-label-sm mt-0.5 tracking-tight">Library</span>
+</a>
+<!-- Search Tab (ACTIVE with style_active_navigation) -->
+<a class="flex flex-col items-center justify-center text-primary dark:text-primary relative after:content-[''] after:w-1 after:h-1 after:bg-primary after:rounded-full after:mt-1 active:scale-95 transition-transform duration-150 ease-out w-16 h-12 touch-target-badge touch-target-active" href="#">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">search</span>
+<span class="text-label-sm font-label-sm mt-0.5 font-semibold tracking-tight">Search</span>
+</a>
+</nav>
+</div>
+<!-- Interactive Logic for Demonstration and Touch Target Overlay Inspection -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const toggleBtn = document.getElementById('toggle-targets-btn');
+      let highlightsActive = true;
+
+      // Allows developer/reviewer to toggle the 48dp touch highlight indicator boxes
+      toggleBtn.addEventListener('click', () => {
+        highlightsActive = !highlightsActive;
+        const targets = document.querySelectorAll('.touch-target-active, .touch-target-inactive');
+        targets.forEach(el => {
+          if (highlightsActive) {
+            el.classList.add('touch-target-active');
+            el.classList.remove('touch-target-inactive');
+          } else {
+            el.classList.remove('touch-target-active');
+            el.classList.add('touch-target-inactive');
+          }
+        });
+        toggleBtn.querySelector('span:last-child').textContent = highlightsActive ? '48dp Audit' : 'Audit Off';
+      });
+
+      // Simple click to dismiss recent search item
+      const dismissBtns = document.querySelectorAll('button[aria-label^="Dismiss"]');
+      dismissBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const row = btn.closest('.flex.items-center.justify-between');
+          if (row) {
+            row.style.opacity = '0';
+            row.style.transform = 'translateX(20px)';
+            row.style.transition = 'all 0.2s ease-out';
+            setTimeout(() => row.remove(), 200);
+          }
+        });
+      });
+
+      // Clear all action
+      const clearAllBtn = document.querySelector('button[aria-label="Clear all recent searches"]');
+      if (clearAllBtn) {
+        clearAllBtn.addEventListener('click', () => {
+          const listContainer = document.querySelector('.divide-y');
+          if (listContainer) {
+            listContainer.innerHTML = `
+              <div class="h-28 flex flex-col items-center justify-center text-outline space-y-1">
+                <span class="material-symbols-outlined text-[28px]">search_off</span>
+                <span class="text-body-md font-body-md text-on-surface-variant">Search history cleared</span>
+              </div>
+            `;
+            const countBadge = document.querySelector('span.px-2.py-0\\.5');
+            if (countBadge) countBadge.textContent = '0';
+          }
+        });
+      }
+    });
+  </script>
+</body></html>

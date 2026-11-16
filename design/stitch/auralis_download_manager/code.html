@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Auralis - Downloads</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container": "#1f2022",
+            "on-secondary-fixed": "#2a1700",
+            "on-background": "#e3e2e5",
+            "surface-container-low": "#1b1c1e",
+            "inverse-on-surface": "#303033",
+            "on-primary-container": "#5a3700",
+            "secondary-container": "#624318",
+            "tertiary-fixed": "#c6e7ff",
+            "inverse-primary": "#855400",
+            "surface-bright": "#38393b",
+            "primary-fixed": "#ffddb7",
+            "primary": "#ffb95d",
+            "surface": "#15171a",
+            "on-error-container": "#ffdad6",
+            "secondary": "#ecbf89",
+            "on-surface": "#e3e2e5",
+            "surface-container-lowest": "#08080a",
+            "on-info": "#0c0d0f",
+            "info": "#38bdf8",
+            "outline": "#70737a",
+            "surface-container-high": "#1c1e22",
+            "tertiary-fixed-dim": "#81cfff",
+            "error-container": "#93000a",
+            "on-secondary-container": "#ddb17c",
+            "primary-container": "#2a1e0c",
+            "on-primary": "#462a00",
+            "on-tertiary": "#00344b",
+            "surface-tint": "#ffb95d",
+            "on-error": "#690005",
+            "tertiary": "#81cfff",
+            "tertiary-container": "#36b5f2",
+            "on-surface-variant": "#a7a9af",
+            "on-primary-fixed": "#2a1700",
+            "surface-container-highest": "#24262b",
+            "background": "#121315",
+            "on-primary-fixed-variant": "#653e00",
+            "on-tertiary-fixed-variant": "#004c6b",
+            "surface-dim": "#121315",
+            "outline-variant": "#524435",
+            "secondary-fixed": "#ffddb7",
+            "primary-fixed-dim": "#ffb95d",
+            "secondary-fixed-dim": "#ecbf89",
+            "surface-variant": "#343537",
+            "on-tertiary-container": "#00445f",
+            "on-tertiary-fixed": "#001e2d",
+            "on-secondary": "#462b02",
+            "inverse-surface": "#e3e2e5",
+            "error": "#ffb4ab",
+            "on-secondary-fixed-variant": "#5f4016"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "margin": "1rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "display-lg": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.4px", "fontWeight": "700" }],
+            "display-lg": ["34px", { "lineHeight": "40px", "letterSpacing": "-0.5px", "fontWeight": "700" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .material-symbols-fill {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    @keyframes eqBar1 {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+    @keyframes eqBar2 {
+      0%, 100% { height: 14px; }
+      50% { height: 6px; }
+    }
+    @keyframes eqBar3 {
+      0%, 100% { height: 8px; }
+      50% { height: 16px; }
+    }
+    .animate-eq-1 { animation: eqBar1 0.8s ease-in-out infinite; }
+    .animate-eq-2 { animation: eqBar2 0.7s ease-in-out infinite 0.15s; }
+    .animate-eq-3 { animation: eqBar3 0.9s ease-in-out infinite 0.3s; }
+    
+    /* Hide native scrollbar for horizontal chip row */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md antialiased min-h-screen selection:bg-primary selection:text-on-primary flex justify-center">
+<!-- Mobile Viewport Shell (Constraint frame for preview & native Android fidelity) -->
+<div class="w-full max-w-md min-h-screen bg-surface-dim relative flex flex-col pb-36 shadow-2xl overflow-x-hidden">
+<!-- Edge-to-edge Android Status Bar -->
+<div class="w-full h-7 px-space-md flex items-center justify-between z-50 text-on-surface-variant font-label-sm text-label-sm select-none pt-1">
+<span class="font-medium tracking-tight text-on-surface">9:41</span>
+<div class="flex items-center gap-1.5 opacity-90">
+<span class="material-symbols-outlined text-[16px]">wifi</span>
+<span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[18px]">battery_full</span>
+</div>
+</div>
+<!-- Sticky Top Navigation Bar -->
+<header class="sticky top-0 z-40 bg-surface/80 backdrop-blur-xl flex items-center justify-between px-space-xs h-14 w-full">
+<button aria-label="Go back" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface active:scale-95 hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</button>
+<div class="flex-1 px-space-xs">
+<h1 class="font-headline-md text-headline-md font-semibold text-on-surface tracking-tight">Downloads</h1>
+</div>
+<div class="flex items-center">
+<button aria-label="Download settings" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:scale-95 hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-[22px]">tune</span>
+</button>
+<button aria-label="More options" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:scale-95 hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-[22px]">more_vert</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col gap-space-lg px-space-md pt-space-xs">
+<!-- Storage Breakdown Section -->
+<section class="bg-surface-container-high rounded-xl p-space-md flex flex-col gap-space-sm border border-outline-variant/30">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">sd_card</span>
+<span class="font-title-md text-title-md text-on-surface font-medium">Internal Storage</span>
+</div>
+<button class="text-primary font-label-sm text-label-sm hover:underline flex items-center gap-0.5">
+<span>Manage</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+<!-- Segmented Storage Bar -->
+<div class="w-full h-3 rounded-full bg-surface-container-lowest overflow-hidden flex p-0.5 gap-0.5">
+<!-- Audio: 14.2 GB (~11.1%) -->
+<div class="h-full rounded-l-full bg-primary" style="width: 11.1%;"></div>
+<!-- Other Apps: 42.8 GB (~33.4%) -->
+<div class="h-full bg-outline" style="width: 33.4%;"></div>
+<!-- Free Space: 71.0 GB (~55.5%) -->
+<div class="h-full rounded-r-full bg-surface-container-highest" style="width: 55.5%;"></div>
+</div>
+<!-- Storage Legend & Tabular Figures -->
+<div class="flex flex-wrap items-center justify-between gap-y-1 pt-space-xs font-label-sm text-label-sm">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+<span class="text-on-surface font-medium">Audio <span class="text-on-surface-variant font-normal font-mono">14.2 GB</span></span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-outline inline-block"></span>
+<span class="text-on-surface-variant">Other <span class="font-mono">42.8 GB</span></span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-surface-container-highest inline-block"></span>
+<span class="text-on-surface-variant">Free <span class="font-mono">71.0 GB</span></span>
+</div>
+</div>
+<div class="text-[11px] text-on-surface-variant flex items-center justify-between border-t border-outline-variant/20 pt-2 mt-1">
+<span>Overall: <strong class="text-on-surface font-mono">57.0 GB</strong> used of <strong class="text-on-surface font-mono">128.0 GB</strong></span>
+<span class="text-primary font-medium">Hi-Res Audio Enabled</span>
+</div>
+</section>
+<!-- Filter Chips Row (48dp Touch Standard Enforced) -->
+<section class="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-space-md px-space-md py-1">
+<!-- All Filter -->
+<button class="h-12 px-4 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-semibold flex items-center justify-center shrink-0 active:scale-95 transition-transform shadow-sm">
+          All (184)
+        </button>
+<!-- Downloaded Filter -->
+<button class="h-12 px-4 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-sm text-label-sm flex items-center justify-center shrink-0 border border-outline-variant/40 active:scale-95 transition-all">
+          Downloaded
+        </button>
+<!-- Downloading Filter with Counter Indicator -->
+<button class="h-12 px-4 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-sm text-label-sm flex items-center gap-2 shrink-0 border border-outline-variant/40 active:scale-95 transition-all">
+<span>Downloading</span>
+<span class="w-5 h-5 rounded-full bg-primary-container text-primary font-label-sm text-[11px] flex items-center justify-center font-bold">2</span>
+</button>
+<!-- Offline Only Toggle Chip -->
+<button class="h-12 px-4 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-sm text-label-sm flex items-center gap-2 shrink-0 border border-outline-variant/40 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[18px] text-primary">cloud_off</span>
+<span>Offline Only</span>
+</button>
+</section>
+<!-- Active Downloads Section -->
+<section class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">downloading</span>
+<h2 class="font-label-sm text-label-sm font-bold tracking-wider text-primary uppercase">DOWNLOADING (2)</h2>
+</div>
+<button class="h-8 px-2.5 rounded text-on-surface-variant hover:text-error hover:bg-surface-container-highest font-label-sm text-label-sm transition-colors">
+            Cancel all
+          </button>
+</div>
+<div class="flex flex-col gap-2.5">
+<!-- Active Download Row 1 -->
+<div class="bg-surface-container p-3 rounded-xl border border-outline-variant/20 flex flex-col gap-2.5">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-surface-container-highest overflow-hidden shrink-0 flex items-center justify-center relative">
+<img class="w-full h-full object-cover" data-alt="Dark abstract album cover featuring fluid waveforms, deep violet and charcoal tones illuminated by a single warm amber neon line, minimal modern aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZ-DFcjKTK2KMJStNYufQckVbEBvMAIPv_HWS5Qy_sX5_Zk-fRQdoWJZ-H2vuECCvk8sGn4LpeyM07dXwtFD-EBD89N8AMwFT2yG__mI38zjcqVqHzDXtbI-TOyKQmGvex9o7XLp5QYVszSsnWFwJcTnzWfcbayfn8DZ5q3iX0VSsom2qYtPpNOAlfbwyRGueg457qm2wGcverIRgfYdJsekPw3Ga2TG0altMChW7LafltJDnThkKHmg"/>
+<div class="absolute inset-0 bg-background/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[20px] animate-pulse">south</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<h3 class="font-title-md text-title-md font-medium text-on-surface truncate">Vapour Trail (Live Re-work)</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">Caelum Soundworks • FLAC 96kHz/24-bit</p>
+</div>
+<div class="flex items-center">
+<button aria-label="Pause download" class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]">pause</span>
+</button>
+<button aria-label="Cancel download" class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-error active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+</div>
+<!-- Progress Information -->
+<div class="flex flex-col gap-1 px-0.5">
+<div class="w-full bg-surface-container-lowest h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full transition-all duration-300" style="width: 64%;"></div>
+</div>
+<div class="flex items-center justify-between text-[11px] text-on-surface-variant font-mono pt-0.5">
+<span>18.4 MB of 42.1 MB • 64%</span>
+<span class="text-primary font-medium">3.2 MB/s</span>
+</div>
+</div>
+</div>
+<!-- Active Download Row 2 -->
+<div class="bg-surface-container p-3 rounded-xl border border-outline-variant/20 flex flex-col gap-2.5">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-surface-container-highest overflow-hidden shrink-0 flex items-center justify-center relative">
+<img class="w-full h-full object-cover" data-alt="Minimalist geometric acoustic studio photography with deep shadows, rich matte obsidian textures, subtle warm incandescent backlight highlighting wooden acoustic diffuser panels." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBo0DDHD3KZTuvoR4dco7NXdYIqtjrrLP90HjIeIjxmg34zQV6fiPgD77c9CmGWL0by0ABu92rrbQKfa5b515o1zvxFUOH6TMI-eL69efPzfdIS1mNXCB3OPsLcRScz0cwpBVFo8ZIYjMjIQpt2JFgD3Pu38UFcdC5foAHk2PC8kTRHvw0vxo0kWFlI9mnKg4UfDjxDm_yRrM5nQiuaE_9dtrfmEY_pDVUAtYrLSnHn8Cse64rwVAQziA"/>
+<div class="absolute inset-0 bg-background/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[20px] animate-pulse">south</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<h3 class="font-title-md text-title-md font-medium text-on-surface truncate">Cerulean Drift</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">Komorebi Ensemble • Studio Master</p>
+</div>
+<div class="flex items-center">
+<button aria-label="Pause download" class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]">pause</span>
+</button>
+<button aria-label="Cancel download" class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-error active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+</div>
+<!-- Progress Information -->
+<div class="flex flex-col gap-1 px-0.5">
+<div class="w-full bg-surface-container-lowest h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full transition-all duration-300" style="width: 28%;"></div>
+</div>
+<div class="flex items-center justify-between text-[11px] text-on-surface-variant font-mono pt-0.5">
+<span>9.2 MB of 33.0 MB • 28%</span>
+<span class="text-primary font-medium">1.8 MB/s</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Completed Downloads Section -->
+<section class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between pt-2 pb-1">
+<h2 class="font-label-sm text-label-sm font-bold tracking-wider text-on-surface-variant uppercase">RECENTLY DOWNLOADED</h2>
+<button class="flex items-center gap-1 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm">
+<span>Date added</span>
+<span class="material-symbols-outlined text-[16px]">swap_vert</span>
+</button>
+</div>
+<div class="flex flex-col divide-y divide-outline-variant/15">
+<!-- Item 1: Active Playing Row (Neon Meridian) -->
+<div class="h-16 flex items-center gap-3 px-2 rounded-lg bg-primary/10 border border-primary/20 -mx-2 transition-colors">
+<!-- Artwork Squircle with EQ badge -->
+<div class="w-11 h-11 rounded-lg overflow-hidden shrink-0 relative bg-surface-container-highest">
+<img class="w-full h-full object-cover" data-alt="Monochrome dark cyberpunk skyline with faint amber horizon glow and intricate architecture reflections, fine grain cinematic album art cover." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdDfz76IuOUlBmXi48ePIGEUo6dUHzdFlqPJ3MLImzbQ9y7tYrZpx_X32lx6LO4_BNUGy754yN7sf96j_77kq_mb5l21S8aOBywwRdGax1KQGWzSYMspBP1B_Vv1sC_FDHsvzRpdULjwsUs7txyoD7LYys6vr3qYILuK7y2v850QfbC0onWQ711LSYUemzQ9OuZhkIZDDN_az-dWS0uW_KIK1157YggtQFBjolc_LENw0wAB2E9ck8xg"/>
+<!-- Playing indicator overlay -->
+<div class="absolute inset-0 bg-background/60 backdrop-blur-[2px] flex items-center justify-center gap-0.5">
+<span class="w-0.5 bg-primary rounded-full animate-eq-1"></span>
+<span class="w-0.5 bg-primary rounded-full animate-eq-2"></span>
+<span class="w-0.5 bg-primary rounded-full animate-eq-3"></span>
+</div>
+</div>
+<!-- Meta -->
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5">
+<h3 class="font-title-md text-title-md font-medium text-primary truncate">Neon Meridian</h3>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md truncate">
+<span class="truncate">Nova Kestrel</span>
+<span class="text-[10px] text-outline font-mono">• FLAC 24-bit • 38.4 MB</span>
+</div>
+</div>
+<!-- Download Status Checkmark & Action Target -->
+<div class="flex items-center">
+<span class="material-symbols-outlined material-symbols-fill text-primary text-[18px] mr-1" title="Downloaded offline">check_circle</span>
+<button aria-label="Track actions" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Item 2: Lanterns at Low Tide -->
+<div class="h-16 flex items-center gap-3 px-1 transition-colors hover:bg-surface-container-high/40 rounded-lg">
+<div class="w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-surface-container-highest">
+<img class="w-full h-full object-cover" data-alt="Moody ocean coastline in twilight with subdued lanterns glowing softly on the wet dark sand, minimalist and deep tonal balance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfwOl5vqgbZh7hTQKEnBgfNcwHP0FR_mAKbDNGAHJexQXI9lYUIUJBNHGBn9EBKBmCDY6K0sB9Nqes40dAYnK62dBr7TBMIzaaeqljLFk_4Jk7TXeZHOCgZVEQOjcvi9NuDuue_5CMPJovn9cgGb_Va1_p9pUQLTaWs2spsI5fkLRuwwtZgySK077c7toERxRUpFUrd6so41iuWFmawx4WJWGD94KdCh_24AlcF97vYzrUZv_Gm__PaA"/>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-title-md text-title-md font-medium text-on-surface truncate">Lanterns at Low Tide</h3>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md truncate">
+<span class="truncate">The Velvet Hours</span>
+<span class="text-[10px] text-outline font-mono">• FLAC 24-bit • 45.1 MB</span>
+</div>
+</div>
+<div class="flex items-center">
+<span class="material-symbols-outlined material-symbols-fill text-primary text-[18px] mr-1" title="Downloaded offline">check_circle</span>
+<button aria-label="Track actions" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Item 3: Slow Electric -->
+<div class="h-16 flex items-center gap-3 px-1 transition-colors hover:bg-surface-container-high/40 rounded-lg">
+<div class="w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-surface-container-highest">
+<img class="w-full h-full object-cover" data-alt="Abstract electronic circuitry glowing under deep charcoal frosted glass with subtle amber lighting accents, contemporary audio aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMvhlihDN13_AE5SHm58i_q0PjLZ6ylWg6i9dL733B37mqJlRKktWnwUR6IQwggeN5DhVaiu1ebnIJtIgLLMRrQV8u2r7U4sGklVewY1cd4NCQAxf6sjBXlyLr9Z01clzqSFr8dV8zl6DUz2SBI88trQyoeqYYgdBiZfZhtsvb_eWUiPzk-xNF08H72evfRFTwj2UkIIbEMnE9ETzpCDasag0vRGmDmiWNQeO8DpzMwCizHu13OjZXSw"/>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-title-md text-title-md font-medium text-on-surface truncate">Slow Electric</h3>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md truncate">
+<span class="truncate">Mira Solenne</span>
+<span class="text-[10px] text-outline font-mono">• FLAC 24-bit • 29.8 MB</span>
+</div>
+</div>
+<div class="flex items-center">
+<span class="material-symbols-outlined material-symbols-fill text-primary text-[18px] mr-1" title="Downloaded offline">check_circle</span>
+<button aria-label="Track actions" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Item 4: Static Bloom -->
+<div class="h-16 flex items-center gap-3 px-1 transition-colors hover:bg-surface-container-high/40 rounded-lg">
+<div class="w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-surface-container-highest">
+<img class="w-full h-full object-cover" data-alt="Monochromatic botanical bloom covered in faint digital glitch scanlines and warm amber backlight against deep black studio background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuACXo0WtqnTJo817VgwNykE_dPOgOj0kryBoMFdg4JPYVM5rjWMvNgJRv5UiSVRxAH9C7M3WlRv2rwviGhioUmmbhC-viJ8Hp7tr60pl185vhkOVUo77N7KsSHdKA8sG3mG2sf1zTJ_iWIRo3ruBBE8mKWYP569gripCyfejJyO7OnR0YVsO4SeMb77va_7nFzsWX9aLjojurfyY97rpfciRiJQA-rqWFU3U-rhG3sGGMaeiT_ZrVfVHw"/>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-title-md text-title-md font-medium text-on-surface truncate">Static Bloom</h3>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md truncate">
+<span class="truncate">Mira Solenne</span>
+<span class="text-[10px] text-outline font-mono">• FLAC 24-bit • 34.2 MB</span>
+</div>
+</div>
+<div class="flex items-center">
+<span class="material-symbols-outlined material-symbols-fill text-primary text-[18px] mr-1" title="Downloaded offline">check_circle</span>
+<button aria-label="Track actions" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Docked Mini-Player Capsule (Floating over bottom bar) -->
+<div class="fixed bottom-16 left-0 right-0 max-w-md mx-auto px-3 z-30 pointer-events-none">
+<div class="pointer-events-auto bg-surface/90 backdrop-blur-2xl rounded-xl border border-white/10 shadow-xl overflow-hidden flex flex-col">
+<!-- Integrated top amber progress line -->
+<div class="w-full bg-surface-container-lowest h-0.5">
+<div class="bg-primary h-full" style="width: 48%;"></div>
+</div>
+<div class="h-14 px-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-2.5 min-w-0 flex-1">
+<div class="w-9 h-9 rounded-md overflow-hidden shrink-0 bg-surface-container-highest relative">
+<img class="w-full h-full object-cover" data-alt="Cyberpunk inspired album art thumbnail with dark shadows and sharp warm amber focal lines, minimalist composition." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBe119plaHyJqLfJvJvGtLHEP0CEv8HjfJo4s4NfdoUgjyYEVz9-v73-EEUacFBnNMbGgxLkGA4HCFnraPYXxUs9Dq-1DXV2kkpwnG5YD8mzhAHXADJ007nJSntZeZHUEqw7TUNUyhuDS3E44Zmvc3l9ncRE2c4X7XbDFr0sR8NuYBtXV6mqbpokpTxpxFroqtOL9259AfGbXDzjh87aKXIRMJkDZekStpJJC1ynSOx4BWWUvMSYp4uvw"/>
+</div>
+<div class="min-w-0 flex-1">
+<p class="font-title-md text-[13px] font-semibold text-primary truncate leading-tight">Neon Meridian</p>
+<p class="font-body-md text-[11px] text-on-surface-variant truncate leading-tight">Nova Kestrel</p>
+</div>
+</div>
+<div class="flex items-center gap-0.5">
+<button aria-label="Previous track" class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface hover:text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">skip_previous</span>
+</button>
+<button aria-label="Pause playback" class="w-10 h-10 flex items-center justify-center rounded-full bg-primary text-on-primary active:scale-90 transition-transform shadow-sm">
+<span class="material-symbols-outlined material-symbols-fill text-[20px]">pause</span>
+</button>
+<button aria-label="Next track" class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface hover:text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">skip_next</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Navigation Bar (Generated strictly from Shared Components JSON spec) -->
+<!-- JSON defines: labels: ["Listen", "Search", "Queue", "Downloads"], destination_count: 4 -->
+<!-- Page primary intent is Downloads -> Downloads is ACTIVE navigation -->
+<nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-40 bg-surface-container-high/90 backdrop-blur-2xl flex justify-around items-center px-space-sm pt-space-xs pb-5 shadow-2xl">
+<!-- Listen tab -->
+<button aria-label="Listen" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors font-label-sm text-label-sm py-1 active:scale-95 min-w-[64px]">
+<span class="material-symbols-outlined text-[24px]">headphones</span>
+<span class="mt-0.5">Listen</span>
+</button>
+<!-- Search tab -->
+<button aria-label="Search" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors font-label-sm text-label-sm py-1 active:scale-95 min-w-[64px]">
+<span class="material-symbols-outlined text-[24px]">search</span>
+<span class="mt-0.5">Search</span>
+</button>
+<!-- Queue tab -->
+<button aria-label="Queue" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors font-label-sm text-label-sm py-1 active:scale-95 min-w-[64px]">
+<span class="material-symbols-outlined text-[24px]">queue_music</span>
+<span class="mt-0.5">Queue</span>
+</button>
+<!-- Downloads tab (Active) -->
+<button aria-label="Downloads" class="flex flex-col items-center justify-center text-primary font-label-sm text-label-sm py-1 active:scale-95 min-w-[64px]">
+<span class="material-symbols-outlined material-symbols-fill text-[24px]">download_for_offline</span>
+<span class="mt-0.5 font-semibold">Downloads</span>
+</button>
+</nav>
+<!-- Native Android Gesture Pill Navigation Handle -->
+<div class="fixed bottom-1 left-0 right-0 max-w-md mx-auto flex justify-center pointer-events-none z-50">
+<div class="w-32 h-1 bg-white/30 rounded-full"></div>
+</div>
+</div>
+</body></html>

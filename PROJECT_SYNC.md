@@ -1,0 +1,275 @@
+# Auralis Project Sync
+
+> **Master Source of Truth:** This file is the primary authoritative snapshot of the Auralis Android project. Read this file before proposing architecture, changing core behavior, or evaluating progress.
+
+**Audit Date:** 2026-11-16  
+**Audit Sprint:** AUR-001 (Documentation Synchronization)  
+**Project:** Auralis  
+**Platform:** Native Android (Kotlin + Jetpack Compose + Material 3)  
+**Overall Core Implementation Estimate:** ~72%  
+**Measured Debug APK Size:** 34,766,672 bytes (~34.77 MB / 33.16 MiB)  
+**Storage Ceiling:** < 200 MB (Hard constraint) | **Target:** < 100 MB  
+
+---
+
+## 1. Approval Gate Protocol (Mandatory)
+
+All engineering tasks follow a strict step-and-wait gate:
+1. **Stop Condition:** Upon completing an assigned task, **STOP immediately**.
+2. **Never Auto-Advance:** Do not begin the next backlog task automatically.
+3. **Explicit Syntax:** Work may only begin on a task when the user provides explicit authorization in this exact format:
+   ```text
+   AURALIS_APPROVAL: AUR-XXX
+   ```
+4. **No Assumption:** Suggestions, roadmaps, planning prompts, or discussion do NOT constitute approval. If authorization is absent or ambiguous, wait without modifying application code.
+5. **External Review:** Each milestone report and code update is submitted for external user review before approval is granted.
+
+---
+
+## 2. Technical Stack & Environment Facts
+
+All technical configuration items have been directly verified against repository configuration:
+
+| Configuration Item | Verified Value | Source of Evidence |
+|---|---|---|
+| **Application ID** | `com.auralis.music` | `app/build.gradle.kts:12` |
+| **Compile SDK / Target SDK** | `35` / `35` | `app/build.gradle.kts:9, 14` |
+| **Minimum SDK** | `26` (Android 8.0) | `app/build.gradle.kts:13` |
+| **Java Specification** | Java 17 (`JavaVersion.VERSION_17`, `jvmTarget = "17"`) | `app/build.gradle.kts:32-37` |
+| **Build Tools / AGP** | Android Gradle Plugin `8.5.2`, Gradle `8.9` | `build.gradle.kts:2`, wrapper |
+| **Kotlin / KSP** | Kotlin `1.9.24`, KSP `1.9.24-1.0.20`, Compose Compiler `1.5.14` | `build.gradle.kts:3-4`, `app/build.gradle.kts:42` |
+| **Media3 / ExoPlayer** | `1.4.1` (`media3-exoplayer`, `session`, `workmanager`) | `app/build.gradle.kts:72-76` |
+| **Persistence (Room)** | `2.6.1` (`room-runtime`, `room-ktx`, `room-compiler`) | `app/build.gradle.kts:79-82` |
+| **Preferences DataStore** | `1.2.1` (`datastore-preferences`) | `app/build.gradle.kts:85` |
+| **Extractor Dependency** | NewPipeExtractor `v0.26.5` | `app/build.gradle.kts:87` |
+| **Image Loading / Nav** | Coil `2.6.0`, Navigation Compose `2.7.7` | `app/build.gradle.kts:90-91` |
+| **Compose BOM** | `2024.06.00` | `app/build.gradle.kts:55` |
+| **Core Desugaring** | `desugar_jdk_libs:2.1.5` | `app/build.gradle.kts:69` |
+
+---
+
+## 3. Current Verification State & Environment Diagnostics (2026-11-16)
+
+### Current Audit Environment Diagnostics
+- **Gradle Execution:** `.\gradlew.bat test` exited with code 1 (`Could not connect to the Gradle daemon`). Root cause: Gradle forks a daemon communicating via loopback TCP socket (`127.0.0.1`), which requires appropriate execution permissions or `--no-daemon` arguments. The test run is `BLOCKED` in this sandbox environment; this diagnostic reflects an environment loopback constraint and does not indicate application tests or code are failing.
+- **ADB Command Line:** `adb devices` exited with code 1 (`adb : The term 'adb' is not recognized`). Root cause: Android SDK `platform-tools` is not added to the default execution PATH. Current device verification is unavailable in this environment; this indicates missing PATH configuration, not that the installed application is broken.
+- **Verification Rule:** Code inspection alone supports `IMPLEMENTED`, not `VERIFIED`. Only direct successful test execution or captured physical device output qualifies as `VERIFIED`.
+- **Version Control:** Git repository initialized on branch `main` with verified `.gitignore` baseline (AUR-002). Baseline commit: `dc1fb3e1b660f0a23bf229462c1541024417f002`.
+- **Test Inventory:** Only [MockLyricsProvider.kt](file:///c:/Projects/Auralis/app/src/test/java/com/auralis/music/data/repository/MockLyricsProvider.kt) exists under `app/src/test`. No unit tests exist for PlayerManager, Repositories, or DAOs. No `app/src/androidTest/` directory exists.
+
+### Historical Physical Device Baseline (Recorded 2026-10-13)
+*Note: Recorded for baseline context; distinguished from current audit.*
+- **Device:** Motorola Edge 50 Neo (Android 16, serial `ZD222Q29LX`).
+- **Baseline Results:**
+  - `installDebug`: PASS (PID 16407).
+  - Playback: YouTube audio streaming via `AudioTrack` active (ExoPlayer state `READY(3)`).
+  - Background Playback: PASS (uninterrupted on home screen).
+  - MediaSession & Notifications: PASS (foreground service notification with transport controls).
+  - Media Keys: `KEYCODE_MEDIA_PAUSE` / `KEYCODE_MEDIA_PLAY` responsive.
+  - Hardware Equalizer: Caught OEM HAL error `-3` gracefully without crashing playback.
+
+---
+
+## 4. Comprehensive Feature Status Register
+
+Status Terminology:
+- **`VERIFIED`** — Verified via test execution or captured physical device output.
+- **`IMPLEMENTED`** — Code is written in repository, awaiting current test/device validation.
+- **`PARTIAL`** — Partial logic present; essential capabilities or connections missing.
+- **`STUB`** — Placeholder UI or no-op logic without backend connection.
+- **`NOT_IMPLEMENTED`** — Specified in requirements/designs, but no implementation exists.
+- **`BLOCKED`** — Impeded by technical, architectural, or hardware limitations.
+- **`UNKNOWN`** — Insufficient evidence.
+
+| Subsystem / Feature | Status | Notes & Evidence |
+|---|---|---|
+| **Audio Playback Engine** | | |
+| Foreground MediaSessionService | `VERIFIED` | `PlaybackService.kt`; MediaSession active in historical device test |
+| Just-in-Time Stream Resolution | `IMPLEMENTED` | `ResolvingDataSource` resolving `auralis://<source>/?id=...` |
+| Stream Caching | `IMPLEMENTED` | `CacheDataSource.Factory` + `DownloadCacheManager.kt` |
+| Transport Controls (Play/Pause/Seek) | `VERIFIED` | Full controls in `PlayerManager.kt` & `NowPlayingScreen.kt` |
+| Shuffle & Repeat Modes | `IMPLEMENTED` | `PlayerManager.kt` synced with DataStore |
+| Playback Speed Control | `IMPLEMENTED` | `PlayerManager.setPlaybackSpeed()` (0.5x–2.0x) |
+| Skip Silence | `IMPLEMENTED` | `player.skipSilenceEnabled` in `PlaybackService.kt` |
+| Stats for Nerds | `IMPLEMENTED` | Real-time audio format extraction (codec, bitrate, sample rate, channels) |
+| Crossfade | `BLOCKED` | Log placeholder in `PlaybackService.kt`; requires custom `AudioProcessor` |
+| Gapless Playback | `UNKNOWN` | Requires formal gapless transition test verification |
+| Hardware Equalizer | `PARTIAL` | `EqualizerUtil.kt` & `EqualizerScreen.kt`; OEM HAL -3 fallback verified |
+| Software Equalizer Fallback | `NOT_IMPLEMENTED` | No software DSP fallback if hardware HAL fails |
+| **Music Sources & Remote Extraction** | | |
+| Source Abstraction (`MusicSource`) | `IMPLEMENTED` | `MusicSource.kt`, `SourceRegistry.kt` multi-source manager |
+| YouTube Music Streaming | `VERIFIED` | `YouTubeMusicSource.kt` using NewPipeExtractor v0.26.5; device verified |
+| Local Music Search & Playback | `VERIFIED` | `LocalMusicSource.kt` querying `MediaStore.Audio.Media`; device verified |
+| Remote Source Failure Isolation | `VERIFIED` | YouTube errors caught; local playback operates independently |
+| Source Health Diagnostics | `IMPLEMENTED` | `SourceRegistry.healthCheck()` exposed in `DiagnosticsScreen.kt` |
+| Additional Sources (JioSaavn, SMB) | `STUB` | Labeled `CONFIGURATION_REQUIRED` in settings |
+| **Data Persistence & Settings** | | |
+| Room Database (v2, 7 entities) | `IMPLEMENTED` | `QueueItem`, `PlaybackHistory`, `Favorite`, `Playlist`, `PlaylistSong`, `DownloadRecord`, `SourceConfig` |
+| Persistent Queue & Restoration | `IMPLEMENTED` | `QueueDao` + `PlayerManager.restoreQueueFromRoom()` |
+| Listening History & Most Played | `IMPLEMENTED` | `PlaybackHistoryDao` with duplicate protection & count sorting |
+| Favorites CRUD & Play All | `IMPLEMENTED` | `FavoriteDao`, `FavoriteRepository`, UI integration |
+| Playlists CRUD & Reordering | `IMPLEMENTED` | `PlaylistDao`, `PlaylistRepository`, create dialog & detail sheet |
+| User Settings (DataStore) | `IMPLEMENTED` | `UserPreferences.kt` & `SettingsRepository.kt` |
+| **Lyrics** | | |
+| LRCLIB Provider Integration | `IMPLEMENTED` | `LrcLibLyricsProvider.kt` (HTTP GET to `lrclib.net/api/search`) |
+| Synced Timestamp Parsing | `IMPLEMENTED` | Millisecond-level regex matching for `[mm:ss.xx]` |
+| Live Synced Lyrics UI | `IMPLEMENTED` | `LyricsScreen.kt` auto-highlighting lines by `currentPosition` |
+| Lyrics Translation | `STUB` | Labeled `CONFIGURATION_REQUIRED` in settings |
+| **Offline Downloads** | | |
+| Media3 Download Manager & Service | `IMPLEMENTED` | `AuralisDownloadService.kt`, `DownloadRepository.kt` |
+| Downloads Management UI | `IMPLEMENTED` | `DownloadsScreen.kt` with progress bars, retry, and delete |
+| Source Download Capability | `BLOCKED` | `YouTubeMusicSource.canDownload = false`, `LocalMusicSource.canDownload = false` |
+| **UI & Visual Design System** | | |
+| Core Navigation (BottomBar/Scaffold) | `VERIFIED` | Compose Navigation with persistent mini-player |
+| Home Screen | `VERIFIED` | YouTube discovery, recent history, device songs, quick access |
+| Search Screen | `VERIFIED` | Query field, filter chips (YouTube/Local), skeleton loader |
+| Now Playing Surface | `VERIFIED` | Immersive gradient, album art, seek slider, controls |
+| Library Screen (7 Tabs) | `IMPLEMENTED` | Songs, Albums, Artists, Playlists, Favorites, History, Downloads |
+| Queue Modal Sheet | `IMPLEMENTED` | `QueueSheet.kt` with swipe-to-dismiss, reorder, clear played |
+| Dark Theme Tokens | `VERIFIED` | Charcoal (`#0C0D0F`) + Warm Amber (`#E89A24`) applied |
+| Light Theme | `NOT_IMPLEMENTED` | `Theme.kt` forces DarkColorScheme; Stitch light mode unbuilt |
+| Dynamic Artwork Palette | `NOT_IMPLEMENTED` | Album art palette extraction not driving theme colors |
+| Tablet Layouts (840dp+) | `NOT_IMPLEMENTED` | Stitch tablet 2-pane & 3-pane layouts unbuilt |
+| Landscape Phone Layout | `NOT_IMPLEMENTED` | Stitch landscape Now Playing unbuilt |
+| **Integrations & Miscellaneous** | | |
+| Scrobbling (Last.fm, ListenBrainz) | `STUB` | Labeled `CONFIGURATION_REQUIRED` in settings |
+| Discord RPC / Google Account | `STUB` | Labeled `CONFIGURATION_REQUIRED` in settings |
+| Listen Together | `STUB` | Labeled `CONFIGURATION_REQUIRED` in settings |
+| Storage Management Screen | `IMPLEMENTED` | Cache calculation and deletion in `StorageScreen.kt` |
+| About & Open Source Licenses Screen | `STUB` | No-op action in `SettingsScreen.kt` |
+
+---
+
+## 5. Prioritized Project Backlog
+
+The following backlog defines the strict sequence of development. No task may be executed without explicit approval (`AURALIS_APPROVAL: AUR-XXX`).
+
+```
+AUR-002 (Git & Baseline)
+   │
+   ▼
+AUR-003 (Build Recovery & Tests)
+   │
+   ├───────────────────────────────┐
+   ▼                               ▼
+AUR-004 (Offline Strategy)    AUR-005 (Quality & EQ)
+   │                               │
+   ▼                               ▼
+AUR-006 (Crossfade)           AUR-007 (Automix)
+   │                               │
+   └───────────────┬───────────────┘
+                   ▼
+              AUR-008 (Light Theme & Palette)
+                   │
+                   ▼
+              AUR-009 (Tablet & Landscape)
+                   │
+                   ▼
+              AUR-010 (Settings, Licenses, Privacy)
+                   │
+                   ▼
+              AUR-011 (External Integrations)
+                   │
+                   ▼
+              AUR-012 (API 36 & Release Readiness)
+```
+
+### AUR-002: Git and Reproducible Project Baseline
+- **Description:** Initialize Git version control, establish `.gitignore`, commit clean baseline state, and ensure reproducible CLI environment configuration.
+- **Dependencies:** None.
+- **Acceptance Criteria:**
+  - Git repository initialized with appropriate `.gitignore` (ignoring `.gradle`, `build/`, `.idea/`, `.hprof`, `.log`).
+  - Baseline commit created reflecting the verified codebase.
+  - PATH or script wrapper documented to invoke `adb` and `gradlew` reliably.
+- **Blockers:** None.
+
+### AUR-003: Build Recovery, Unit Tests and Instrumented Tests
+- **Description:** Resolve Gradle daemon execution constraints, implement unit test suite across repositories and managers, and establish instrumented test scaffold.
+- **Dependencies:** AUR-002.
+- **Acceptance Criteria:**
+  - `.\gradlew.bat test` executes cleanly with zero failures.
+  - Unit tests implemented for: `QueueRepository`, `SettingsRepository`, `PlaylistRepository`, `HistoryRepository`, `PlayerManager`, and `LrcLibLyricsProvider`.
+  - Basic Compose UI test verifying `HomeScreen` and `NowPlayingScreen` rendering.
+- **Blockers:** Sandbox daemon loopback permissions or Gradle flag tuning (`--no-daemon`).
+
+### AUR-004: Legitimate Offline-Download and Source Strategy
+- **Description:** Formulate and implement a safe, legitimate offline audio strategy without downloading temporary YouTube stream URLs. Distinguish transient stream caching from user-initiated offline media.
+- **Dependencies:** AUR-003.
+- **Acceptance Criteria:**
+  - Architectural boundary established: transient media caching vs permanent downloads.
+  - Explicit rule: Do not persist temporary YouTube streaming URLs directly to disk as raw files.
+  - Legitimate download sources (e.g. user-imported files, royalty-free audio, podcast/RSS enclosures, or cache persistence rules) defined and wired to `canDownload`.
+  - UI accurately reflects download capability per song source.
+- **Blockers:** Policy and technical resolution of remote audio storage constraints.
+
+### AUR-005: Quality Selection and Equalizer Completion
+- **Description:** Wire Wi-Fi and Mobile Data quality ceiling preferences to stream selection, and implement software equalizer fallback when hardware audio effects are unavailable.
+- **Dependencies:** AUR-003.
+- **Acceptance Criteria:**
+  - Network-aware stream selector chooses target bitrate according to `wifi_quality_ceiling` and `mobile_quality_ceiling`.
+  - Equalizer provides software DSP fallback or clean disabled state on devices where hardware HAL returns error codes (e.g. `-3`).
+- **Blockers:** Hardware dependency on specific OEM chips.
+
+### AUR-006: Crossfade
+- **Description:** Implement gapless audio crossfade between consecutive tracks.
+- **Dependencies:** AUR-003.
+- **Acceptance Criteria:**
+  - Seamless volume fade-out of current song and fade-in of next song over user-configured duration (1–12 seconds).
+  - Implemented via Media3 custom `AudioProcessor` or dual ExoPlayer instance setup.
+  - Zero clicks, pops, or audio underruns during transition.
+- **Blockers:** Custom Media3 audio processor complexity.
+
+### AUR-007: Automix
+- **Description:** Implement intelligent track transition / beat-matched automix heuristics.
+- **Dependencies:** AUR-006.
+- **Acceptance Criteria:**
+  - Song cue point detection and smooth transition triggering before track end.
+  - User toggle in settings properly engages automix behavior.
+  - Graceful fallback to standard crossfade when track tempo cannot be analyzed.
+- **Blockers:** Audio analysis constraints within Android memory and storage budget.
+
+### AUR-008: Light Theme and Dynamic Artwork Palette
+- **Description:** Implement Material 3 Light Color Scheme and dynamic color extraction from current album art.
+- **Dependencies:** AUR-003.
+- **Acceptance Criteria:**
+  - Full Light Theme implemented matching Stitch `auralis_now_playing_light_mode` and `auralis_queue_light_mode`.
+  - AndroidX Palette extracts dominant and accent tones from `artworkUrl`.
+  - Background atmosphere in `NowPlayingScreen` and mini-player tints smoothly according to album art when `dynamic_artwork` is enabled.
+- **Blockers:** None.
+
+### AUR-009: Tablet and Landscape Layouts
+- **Description:** Implement responsive two-pane and three-pane layouts for tablets (840dp+) and phone landscape mode.
+- **Dependencies:** AUR-008.
+- **Acceptance Criteria:**
+  - Adaptive layout switching based on `WindowWidthSizeClass`.
+  - Tablet Home expanded, Tablet Library master-detail, Tablet Now Playing three-pane matching Stitch reference specs.
+  - Phone landscape layout for Now Playing surface.
+- **Blockers:** None.
+
+### AUR-010: Settings, Licenses, Privacy and Backup/Restore
+- **Description:** Complete outstanding settings sub-screens: Open Source Licenses, Privacy Settings, and Room Database Backup/Restore.
+- **Dependencies:** AUR-003.
+- **Acceptance Criteria:**
+  - Open Source Licenses screen listing all third-party dependencies (NewPipeExtractor GPLv3, Media3 Apache 2.0, Coil, etc.) per `docs/SOURCE_AND_LICENSES.md`.
+  - Export and import database backup file (JSON/SQLite).
+  - Clear user data option.
+- **Blockers:** None.
+
+### AUR-011: External Integrations
+- **Description:** Implement optional external metadata and scrobbling integrations (Last.fm, ListenBrainz, Discord RPC).
+- **Dependencies:** AUR-003.
+- **Acceptance Criteria:**
+  - Secure credential storage for scrobbler credentials.
+  - Scrobble dispatch at 50% song duration or 4 minutes playback.
+  - Proper background failure isolation if scrobbler endpoints are unreachable.
+- **Blockers:** External API keys and developer accounts.
+
+### AUR-012: API 36 Migration and Release Readiness
+- **Description:** Validate future Android platform compatibility, ProGuard/R8 release optimization, and measure signed release artifact size.
+- **Dependencies:** AUR-004 through AUR-010.
+- **Acceptance Criteria:**
+  - Full release build: `.\gradlew.bat assembleRelease`.
+  - Measured release APK strictly < 120 MB (hard ceiling < 200 MB).
+  - R8 shrinking and obfuscation rules verified without crashing reflection/serialization (Room, NewPipe).
+  - Release signing configuration verified.
+- **Blockers:** Release keystore configuration.

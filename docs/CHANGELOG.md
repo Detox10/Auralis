@@ -1,0 +1,80 @@
+# Auralis Changelog
+
+## 2026-09-22
+
+- Imported the Stitch Auralis Android Music UX System reference archive.
+- Recorded the supplied design states and responsive variants.
+- Established a project-wide anti-hallucination rule.
+- Established Kotlin + Compose + Media3 + Room architecture constraints.
+- Established a hard 200 MB shipped-app ceiling.
+- Added source/license register and reference-repository notes.
+- Added phased implementation and physical-device acceptance criteria.
+
+## 2026-10-10 (Phase 1B Environment Repair)
+
+- Repaired local Java environment by relying on system-level `JAVA_HOME`.
+- Removed invalid `org.gradle.java.home` from `gradle.properties`.
+- Decreased Gradle Daemon heap size from `4096m` to `2048m` in `gradle.properties` to fix native memory allocation crashes.
+- Verified baseline build and unit tests with Eclipse Adoptium 17.0.20.1+1.
+- Debug APK successfully built and measured at 34,766,672 bytes (~34.77 MB).
+- Reason: Phase 1B environment repair and baseline validation.
+- Result: Build passes. Device test blocked (no physical device connected).
+
+## 2026-10-13 (Phase 1B Closeout & Live Device Verification)
+
+- Persistent Java Configuration: Pinned User-level `JAVA_HOME` to `C:\Program Files\Eclipse Adoptium\jdk-17.0.20.101-hotspot` (verified in independent fresh PowerShell sessions).
+- Machine-level `JAVA_HOME` confirmed at `C:\Program Files\Eclipse Adoptium\jdk-17.0.20.101-hotspot\`.
+- Build Baseline Verification:
+  - `java -version`: PASS (OpenJDK 17.0.20.1+1)
+  - `where.exe java`: PASS
+  - `.\gradlew.bat --version`: PASS (Gradle 8.9 running on Temurin-17)
+  - `.\gradlew.bat test`: PASS (52 tasks up to date / executed, 0 failures)
+  - `.\gradlew.bat assembleDebug`: PASS (40 tasks up to date / executed, exit code 0)
+  - Measured Debug APK: 34,766,672 bytes (33.16 MiB / ~34.77 MB).
+- Live Physical Device Testing (Motorola Edge 50 Neo / Android 16 / serial `ZD222Q29LX`):
+  - `installDebug` and app launch: PASS (`com.auralis.music/.MainActivity`, PID 16407).
+  - Compose UI: Home screen, Discover carousel with live network artwork, Mini Player, Bottom Navigation, and Now Playing surface verified via screencap.
+  - YouTube Audio Streaming: PASS (`AudioTrack` active, ExoPlayer state `PLAYING(3)`).
+  - Background Playback: PASS (tested via `KEYCODE_HOME`; uninterrupted playback in background at speed 1.0).
+  - MediaSession & Notifications: PASS (`FOREGROUND_SERVICE` media notification with transport actions).
+  - Media Button Controls: PASS (`KEYCODE_MEDIA_PAUSE` / `KEYCODE_MEDIA_PLAY`).
+  - OEM Audio Effect Diagnostic: Equalizer initialization failure (-3) caught gracefully without crashing playback.
+- Reason: Phase 1B baseline verification and live device acceptance.
+- Result: Build, test, and device playback tests PASS. Git initialization pending user review.
+
+## 2026-11-16 (AUR-001 Documentation Synchronization & Project-Wide Audit)
+
+- **Audit & Synchronization:** Conducted a comprehensive documentation-only audit of the entire repository. Verified implementation claims across all source files, resource definitions, Room database schemas, settings flows, and documentation files.
+- **Core Implementation Measured:** Approximately 72% of full product scope implemented.
+- **Technical Facts Confirmed:**
+  - Application ID: `com.auralis.music`, `minSdk: 26`, `compileSdk: 35`, `targetSdk: 35`.
+  - AndroidX Media3 `1.4.1`, Room `2.6.1` (v2 schema, 7 entities), DataStore `1.2.1`, NewPipeExtractor `v0.26.5`.
+  - Measured Debug APK: 34,766,672 bytes (~34.77 MB / 33.16 MiB), complying with < 200 MB hard ceiling.
+- **Diagnostics & Blockers Documented:**
+  - Captured current test command failure (`Could not connect to the Gradle daemon` due to sandbox daemon loopback restriction).
+  - Captured missing `adb` on current PATH (`adb : The term 'adb' is not recognized`).
+  - Confirmed Git repository is uninitialized (`fatal: not a git repository`).
+  - Identified offline download disconnect (`canDownload=false` on current sources).
+  - Confirmed unit test deficit (only `MockLyricsProvider.kt` present).
+- **Approval Gate Established:** Inserted strict approval-gate protocol (`AURALIS_APPROVAL: AUR-XXX`) in `AGENTS.md` and `docs/ANTIGRAVITY_EXECUTION.md`.
+- **Prioritized Backlog Established:** Formulated stable backlog sequence (AUR-002 through AUR-012) in `PROJECT_SYNC.md`.
+- **Files Affected:** All markdown documentation files updated (`AGENTS.md`, `PROJECT_SYNC.md`, `README.md`, `docs/*`). No Kotlin, Java, Gradle, XML, or database files modified.
+- **Result:** AUR-001 documentation audit complete. Awaiting user approval for AUR-002.
+
+## 2026-11-16 (AUR-002 Git and Reproducible Baseline)
+
+- **Git Version Control Initialized:** Initialized Git repository on branch `main` with verified Git identity (`Detox10`).
+- **Secret Scan Executed:** Scanned all candidate source and configuration files; verified zero API keys, private tokens, signing credentials, or passwords exist.
+- **Reproducible Baseline Filter:** Created comprehensive root `.gitignore` excluding build intermediates (`**/build/`), `.gradle/`, `.idea/`, memory dumps (`*.hprof`), JVM crash logs (`hs_err_pid*.log`, `replay_pid*.log`), loose log files, scratch test files (`TestUri.*`), and archives (`gradle.zip`).
+- **Baseline Commit Established:** Staged all verified source files, Stitch design assets, documentation, and Gradle build configurations. Created baseline commit with message `chore: establish Auralis project baseline` (hash: `dc1fb3e`).
+- **Result:** AUR-002 complete. Working tree clean. Baseline commit: `dc1fb3e`.
+
+## Future entries
+
+Every meaningful project change should add:
+
+- date
+- change
+- reason
+- files/subsystems affected
+- test result

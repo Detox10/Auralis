@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Auralis - Sleep Timer Active</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Inter font -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS with configuration -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-tint": "#ffb95d",
+            "on-primary-fixed": "#2a1700",
+            "surface-container-high": "#292a2c",
+            "primary-container": "#2a1e0c",
+            "on-primary": "#462a00",
+            "on-surface-variant": "#a7a9af",
+            "on-surface": "#e3e2e5",
+            "surface-container": "#1f2022",
+            "surface-bright": "#38393b",
+            "secondary-fixed-dim": "#ecbf89",
+            "on-primary-fixed-variant": "#653e00",
+            "surface-variant": "#343537",
+            "inverse-on-surface": "#303033",
+            "on-error": "#690005",
+            "on-secondary-container": "#ddb17c",
+            "tertiary-fixed": "#c6e7ff",
+            "error-container": "#93000a",
+            "inverse-primary": "#855400",
+            "on-tertiary-fixed-variant": "#004c6b",
+            "on-secondary-fixed": "#2a1700",
+            "outline-variant": "#282a2e",
+            "surface-container-low": "#121315",
+            "error": "#ffb4ab",
+            "surface-dim": "#121315",
+            "surface-container-highest": "#343537",
+            "surface-container-lowest": "#08080a",
+            "surface": "#15171a",
+            "background": "#121315",
+            "tertiary": "#81cfff",
+            "secondary": "#ecbf89",
+            "on-tertiary-fixed": "#001e2d",
+            "primary-fixed": "#ffddb7",
+            "secondary-fixed": "#ffddb7",
+            "outline": "#70737a",
+            "tertiary-fixed-dim": "#81cfff",
+            "on-secondary": "#462b02",
+            "on-background": "#e3e2e5",
+            "tertiary-container": "#36b5f2",
+            "on-primary-container": "#5a3700",
+            "on-error-container": "#ffdad6",
+            "on-tertiary": "#00344b",
+            "primary-fixed-dim": "#ffb95d",
+            "secondary-container": "#624318",
+            "info": "#38bdf8",
+            "inverse-surface": "#e3e2e5",
+            "on-secondary-fixed-variant": "#5f4016",
+            "on-info": "#0c0d0f",
+            "on-tertiary-container": "#00445f",
+            "primary": "#ffb95d"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "display-lg": ["Inter"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.4px", "fontWeight": "700" }],
+            "display-lg": ["34px", { "lineHeight": "40px", "letterSpacing": "-0.5px", "fontWeight": "700" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .circular-progress {
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface antialiased min-h-screen relative overflow-hidden flex flex-col justify-between selection:bg-primary-container selection:text-primary">
+<!-- BACKGROUND: NOW PLAYING SCREEN (Active Underlay) -->
+<div class="absolute inset-0 z-0 flex flex-col justify-between px-margin py-space-md opacity-40 blur-[1px] select-none pointer-events-none">
+<!-- Top Bar Mock -->
+<div class="w-full flex items-center justify-between min-h-[56px]">
+<button class="w-12 h-12 flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="expand_more">expand_more</span>
+</button>
+<div class="flex flex-col items-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Playing from Collection</span>
+<span class="font-title-md text-title-md text-on-surface">Cosmic Resonances</span>
+</div>
+<button class="w-12 h-12 flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+<!-- Active Timer Indicator Chip In Now Playing -->
+<div class="flex justify-center my-space-xs">
+<div class="inline-flex items-center gap-space-xs px-3 py-1 rounded-full bg-primary-container/80 border border-primary/40 shadow-[0_0_12px_rgba(255,185,93,0.25)]">
+<span class="material-symbols-outlined text-primary text-base" data-icon="bedtime" data-weight="fill" style="font-variation-settings: 'FILL' 1;">bedtime</span>
+<span class="font-label-sm text-label-sm text-primary font-medium tracking-wide">Sleeping in 24:10 • Fade out at track end</span>
+</div>
+</div>
+<!-- Album Art Presentation -->
+<div class="flex-1 flex flex-col items-center justify-center my-space-sm">
+<div class="w-64 h-64 sm:w-72 sm:h-72 rounded-xl overflow-hidden border border-outline-variant/60 shadow-2xl relative">
+<img class="w-full h-full object-cover" data-alt="An ethereal deep space cosmic cartography illustration featuring warm amber constellation lines, golden glowing astrolabe dials, and a silhouetted voyager gazing into a star-filled nebula over deep obsidian space, echoing utilitarian analog elegance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBiiDxizfJEpJ_kQVQhBfsD_N2rUFl6_kTD3h1-tL7jcL_HgTbshGZKEVSWtBWKMazBXZzgkba7wIsbnn4uEFZlH24d72-FoHS0Q4DXMlyubQa7lVOXiHd4nlNhqSCZ5r7W0Mn618YIBfbqVZOwXx8AVkW3-uFLCLc0oT0oYXgms0StUV8JqosPZSZoBrKNEYIYiGjSsIBM_rGKQvgDyKyg927JFd5YkCilOg48dqgAIFHIig7WGRRydw"/>
+</div>
+</div>
+<!-- Track Metadata & Timeline Background -->
+<div class="w-full max-w-md mx-auto space-y-space-md">
+<div class="flex justify-between items-end">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-semibold">Midnight Cartography</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Nova Kestrel • Electronic Odyssey</p>
+</div>
+<span class="material-symbols-outlined text-primary" data-icon="favorite" data-weight="fill" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</div>
+<!-- Scrubber -->
+<div class="space-y-space-xs">
+<div class="w-full bg-surface-container-high h-1 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[45%]"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant tabular-nums">
+<span>03:42</span>
+<span>08:14</span>
+</div>
+</div>
+<!-- Player Controls -->
+<div class="flex items-center justify-between pb-space-lg">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="shuffle">shuffle</span>
+<span class="material-symbols-outlined text-on-surface" data-icon="skip_previous">skip_previous</span>
+<div class="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined" data-icon="pause" data-weight="fill" style="font-variation-settings: 'FILL' 1;">pause</span>
+</div>
+<span class="material-symbols-outlined text-on-surface" data-icon="skip_next">skip_next</span>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="repeat">repeat</span>
+</div>
+</div>
+</div>
+<!-- MODAL SCRIM OVERLAY -->
+<div class="fixed inset-0 z-20 bg-surface-container-lowest/80 backdrop-blur-sm transition-opacity"></div>
+<!-- FOREGROUND: OPEN SLEEP TIMER MODAL BOTTOM SHEET -->
+<div class="fixed inset-x-0 bottom-0 z-30 flex flex-col justify-end max-w-lg mx-auto">
+<div class="bg-surface-container/95 border-t border-outline-variant/60 rounded-t-[28px] backdrop-blur-2xl shadow-2xl px-margin pt-3 pb-space-lg flex flex-col max-h-[92vh] overflow-y-auto">
+<!-- Drag Handle Pill -->
+<div class="flex justify-center mb-space-sm">
+<div class="w-10 h-1 rounded-full bg-outline-variant"></div>
+</div>
+<!-- Header Section -->
+<div class="text-center space-y-space-xs mb-space-md">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Sleep Timer</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Playback will gently fade out and stop</p>
+</div>
+<!-- Active Countdown Visualizer (Ring + Tabular Readout) -->
+<div class="relative flex flex-col items-center justify-center my-space-xs">
+<div class="relative w-48 h-48 flex items-center justify-center">
+<svg class="w-full h-full circular-progress" viewbox="0 0 160 160">
+<!-- Background Ring Track -->
+<circle class="text-surface-container-high fill-none" cx="80" cy="80" r="70" stroke="currentColor" stroke-width="5"></circle>
+<!-- Active Amber Progress Ring (~60% remaining) -->
+<circle class="text-primary fill-none transition-all duration-500" cx="80" cy="80" r="70" stroke="currentColor" stroke-dasharray="440" stroke-dashoffset="176" stroke-linecap="round" stroke-width="5"></circle>
+</svg>
+<div class="absolute flex flex-col items-center justify-center">
+<span class="font-display-lg text-display-lg-mobile md:text-display-lg font-bold text-on-surface tabular-nums tracking-tighter">24:10</span>
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-widest font-semibold flex items-center gap-1 mt-0.5">
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span> Remaining
+            </span>
+</div>
+</div>
+<!-- Quick Adjustment Actions -->
+<div class="flex items-center gap-space-sm mt-space-sm">
+<button class="min-h-[48px] px-5 py-2.5 rounded-full bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary/50 text-title-md font-medium inline-flex items-center gap-1.5 transition-colors active:scale-95 duration-150">
+<span class="material-symbols-outlined text-base" data-icon="add">add</span>
+<span>5 min</span>
+</button>
+<button class="min-h-[48px] px-5 py-2.5 rounded-full bg-primary-container text-primary border border-primary/40 hover:bg-primary-container/80 text-title-md font-medium inline-flex items-center gap-1.5 transition-colors active:scale-95 duration-150">
+<span class="material-symbols-outlined text-base" data-icon="add">add</span>
+<span>15 min</span>
+</button>
+</div>
+</div>
+<!-- Presets Horizontal Row -->
+<div class="my-space-md">
+<label class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-space-xs font-semibold">Preset Intervals</label>
+<div class="grid grid-cols-5 gap-space-xs">
+<button class="min-h-[48px] rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high border border-outline-variant flex items-center justify-center font-title-md transition-colors active:scale-95 duration-150">
+            15m
+          </button>
+<button class="min-h-[48px] rounded-lg bg-primary-container text-primary border border-primary/50 font-semibold flex items-center justify-center font-title-md transition-colors active:scale-95 duration-150">
+            30m
+          </button>
+<button class="min-h-[48px] rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high border border-outline-variant flex items-center justify-center font-title-md transition-colors active:scale-95 duration-150">
+            45m
+          </button>
+<button class="min-h-[48px] rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high border border-outline-variant flex items-center justify-center font-title-md transition-colors active:scale-95 duration-150">
+            60m
+          </button>
+<button class="min-h-[48px] rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high border border-outline-variant flex items-center justify-center font-label-sm text-center leading-tight transition-colors active:scale-95 duration-150 px-1">
+            End of track
+          </button>
+</div>
+</div>
+<!-- Option Toggles Section -->
+<div class="space-y-space-xs mb-space-lg">
+<!-- Toggle 1: Fade out smoothly -->
+<label class="min-h-[48px] px-3 py-2 rounded-lg bg-surface-container-low/70 border border-outline-variant/60 flex items-center justify-between cursor-pointer group hover:bg-surface-container-high/50 transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="graphic_eq">graphic_eq</span>
+<div>
+<div class="font-title-md text-title-md text-on-surface">Fade out smoothly over 30 seconds</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Prevents abrupt audio cutoff</div>
+</div>
+</div>
+<!-- Checked Switch Simulation -->
+<div class="w-12 h-6 rounded-full bg-primary p-0.5 flex items-center justify-end transition-colors">
+<div class="w-5 h-5 rounded-full bg-on-primary shadow-md"></div>
+</div>
+</label>
+<!-- Toggle 2: Finish current track -->
+<label class="min-h-[48px] px-3 py-2 rounded-lg bg-surface-container-low/70 border border-outline-variant/60 flex items-center justify-between cursor-pointer group hover:bg-surface-container-high/50 transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="queue_music">queue_music</span>
+<div>
+<div class="font-title-md text-title-md text-on-surface">Finish current track before stopping</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Allows active composition to conclude</div>
+</div>
+</div>
+<!-- Checked Switch Simulation -->
+<div class="w-12 h-6 rounded-full bg-primary p-0.5 flex items-center justify-end transition-colors">
+<div class="w-5 h-5 rounded-full bg-on-primary shadow-md"></div>
+</div>
+</label>
+</div>
+<!-- Bottom Actions -->
+<div class="grid grid-cols-2 gap-space-sm pt-space-xs border-t border-outline-variant/40">
+<button class="min-h-[48px] w-full rounded-md border border-error/30 hover:border-error/60 text-error hover:bg-error-container/20 font-title-md text-title-md font-medium transition-colors flex items-center justify-center gap-space-xs active:scale-95 duration-150">
+<span class="material-symbols-outlined text-lg" data-icon="timer_off">timer_off</span>
+<span>Cancel Timer</span>
+</button>
+<button class="min-h-[48px] w-full rounded-md bg-primary hover:bg-primary-fixed text-on-primary font-title-md text-title-md font-bold transition-colors flex items-center justify-center gap-space-xs shadow-lg active:scale-95 duration-150">
+<span class="material-symbols-outlined text-lg" data-icon="check">check</span>
+<span>Done</span>
+</button>
+</div>
+</div>
+</div>
+</body></html>

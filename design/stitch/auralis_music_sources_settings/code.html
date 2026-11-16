@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Auralis - Music Sources Settings</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Inter Google Font -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Theme Configuration Verbatim -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed-variant": "#653e00",
+            "on-primary-fixed": "#2a1700",
+            "secondary": "#ecbf89",
+            "on-primary": "#462a00",
+            "surface-container-lowest": "#0d0e10",
+            "surface-container-low": "#1b1c1e",
+            "inverse-surface": "#e3e2e5",
+            "on-error-container": "#ffdad6",
+            "on-primary-container": "#5a3700",
+            "outline": "#70737a",
+            "tertiary-fixed-dim": "#81cfff",
+            "surface-variant": "#343537",
+            "secondary-container": "#624318",
+            "on-surface": "#f5f5f5",
+            "primary-container": "#e89a24",
+            "tertiary-fixed": "#c6e7ff",
+            "on-surface-variant": "#a7a9af",
+            "surface": "#15171a",
+            "error-container": "#93000a",
+            "surface-dim": "#0c0d0f",
+            "tertiary-container": "#36b5f2",
+            "on-info": "#0c0d0f",
+            "background": "#121315",
+            "secondary-fixed": "#ffddb7",
+            "surface-container-highest": "#343537",
+            "surface-tint": "#ffb95d",
+            "primary": "#ffb95d",
+            "inverse-primary": "#855400",
+            "outline-variant": "#524435",
+            "surface-bright": "#38393b",
+            "secondary-fixed-dim": "#ecbf89",
+            "primary-fixed-dim": "#ffb95d",
+            "surface-container-high": "#1c1e22",
+            "error": "#ffb4ab",
+            "primary-fixed": "#ffddb7",
+            "on-secondary": "#462b02",
+            "on-secondary-container": "#ddb17c",
+            "on-tertiary": "#00344b",
+            "on-secondary-fixed": "#2a1700",
+            "on-tertiary-container": "#00445f",
+            "on-secondary-fixed-variant": "#5f4016",
+            "on-tertiary-fixed-variant": "#004c6b",
+            "inverse-on-surface": "#303033",
+            "on-tertiary-fixed": "#001e2d",
+            "info": "#38bdf8",
+            "tertiary": "#81cfff",
+            "on-background": "#e3e2e5",
+            "on-error": "#690005"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "margin": "1rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "title-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "display-lg": ["34px", { "lineHeight": "40px", "letterSpacing": "-0.5px", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.4px", "fontWeight": "700" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      display: inline-block;
+      text-transform: none;
+      letter-spacing: normal;
+      word-wrap: normal;
+      white-space: nowrap;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    /* Native switch aesthetic matching utilitarian android dark mode */
+    .switch-track {
+      transition: background-color 0.2s ease;
+    }
+    .switch-thumb {
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease;
+    }
+    .touch-target {
+      min-width: 48px;
+      min-height: 48px;
+    }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body-md text-body-md antialiased selection:bg-primary selection:text-surface-dim min-h-screen flex flex-col justify-between">
+<!-- Main Container Mobile Android Viewport -->
+<div class="w-full max-w-md mx-auto flex flex-col flex-1 bg-surface-dim relative shadow-2xl pb-24">
+<!-- Top App Bar (Task Sub-Screen Header) -->
+<header class="sticky top-0 z-40 bg-surface/80 backdrop-blur-xl border-b border-outline-variant/10 px-4 py-3 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<button aria-label="Navigate Back" class="touch-target flex items-center justify-center text-on-surface hover:bg-surface-variant/30 rounded-full active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-on-surface" data-icon="arrow_back">arrow_back</span>
+</button>
+<div class="flex flex-col">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Music Sources</h1>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Configure streaming endpoints and fallback order</span>
+</div>
+</div>
+<button aria-label="Help Documentation" class="touch-target flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/30 rounded-full active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="help_outline">help_outline</span>
+</button>
+</header>
+<!-- Content Canvas -->
+<main class="flex-1 px-4 py-4 space-y-5">
+<!-- Notice / Warning Banner -->
+<section class="bg-secondary-container/20 border border-primary-container/30 rounded-lg p-3.5 flex items-start gap-3 shadow-sm">
+<span class="material-symbols-outlined text-primary-container shrink-0 mt-0.5" data-icon="warning">warning</span>
+<p class="font-body-md text-body-md text-on-surface leading-snug">
+          Disabling the last online source will keep <span class="font-semibold text-primary">Local Music</span> active. Offline mode will automatically engage when disconnected.
+        </p>
+</section>
+<!-- Section Label -->
+<div class="flex items-center justify-between pt-1">
+<span class="font-label-sm text-label-sm font-semibold tracking-wider uppercase text-on-surface-variant">Fallback Hierarchy</span>
+<span class="font-label-sm text-label-sm text-outline">Hold &amp; Drag 6-dot handle</span>
+</div>
+<!-- Utilitarian Android Rows: Priority & Sources List -->
+<div class="space-y-1.5" id="source-list">
+<!-- 1. Online Streaming (Primary) -->
+<article class="bg-surface hover:bg-surface-container-high transition-colors rounded-lg flex items-center justify-between px-2 py-2 min-h-[64px] border border-outline-variant/10">
+<div class="flex items-center gap-1.5 flex-1 min-w-0 pr-2">
+<!-- 6-dot drag priority handle -->
+<button aria-label="Reorder priority for Online Streaming" class="touch-target flex items-center justify-center text-outline cursor-grab active:cursor-grabbing text-on-surface-variant">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="drag_indicator">drag_indicator</span>
+</button>
+<!-- Source Icon Badge -->
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center shrink-0 border border-outline-variant/20">
+<span class="material-symbols-outlined text-primary" data-icon="cloud_queue">cloud_queue</span>
+</div>
+<!-- Content -->
+<div class="flex flex-col min-w-0 ml-1.5">
+<div class="flex items-center gap-2">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Online Streaming (Primary)</h2>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">High-resolution master streams &amp; catalog</p>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+<span class="font-label-sm text-label-sm text-emerald-400">Working</span>
+</div>
+</div>
+</div>
+<!-- Switch (Amber ON) -->
+<button aria-checked="true" aria-label="Toggle Online Streaming" class="touch-target flex items-center justify-center focus:outline-none" role="switch">
+<div class="w-12 h-6 bg-primary-container rounded-full relative switch-track flex items-center p-0.5">
+<div class="w-5 h-5 bg-surface-dim rounded-full shadow switch-thumb translate-x-6"></div>
+</div>
+</button>
+</article>
+<!-- 2. SoundCloud -->
+<article class="bg-surface hover:bg-surface-container-high transition-colors rounded-lg flex items-center justify-between px-2 py-2 min-h-[64px] border border-outline-variant/10">
+<div class="flex items-center gap-1.5 flex-1 min-w-0 pr-2">
+<button aria-label="Reorder priority for SoundCloud" class="touch-target flex items-center justify-center text-outline cursor-grab active:cursor-grabbing text-on-surface-variant">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="drag_indicator">drag_indicator</span>
+</button>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center shrink-0 border border-outline-variant/20">
+<span class="material-symbols-outlined text-primary" data-icon="graphic_eq">graphic_eq</span>
+</div>
+<div class="flex flex-col min-w-0 ml-1.5">
+<h2 class="font-title-md text-title-md text-on-surface truncate">SoundCloud</h2>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">Indie mixes, live sets &amp; stems</p>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+<span class="font-label-sm text-label-sm text-emerald-400">Working</span>
+</div>
+</div>
+</div>
+<button aria-checked="true" aria-label="Toggle SoundCloud" class="touch-target flex items-center justify-center focus:outline-none" role="switch">
+<div class="w-12 h-6 bg-primary-container rounded-full relative switch-track flex items-center p-0.5">
+<div class="w-5 h-5 bg-surface-dim rounded-full shadow switch-thumb translate-x-6"></div>
+</div>
+</button>
+</article>
+<!-- 3. Bandcamp -->
+<article class="bg-surface hover:bg-surface-container-high transition-colors rounded-lg flex items-center justify-between px-2 py-2 min-h-[64px] border border-outline-variant/10">
+<div class="flex items-center gap-1.5 flex-1 min-w-0 pr-2">
+<button aria-label="Reorder priority for Bandcamp" class="touch-target flex items-center justify-center text-outline cursor-grab active:cursor-grabbing text-on-surface-variant">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="drag_indicator">drag_indicator</span>
+</button>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center shrink-0 border border-outline-variant/20">
+<span class="material-symbols-outlined text-primary" data-icon="album">album</span>
+</div>
+<div class="flex flex-col min-w-0 ml-1.5">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Bandcamp</h2>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">Direct artist discography &amp; purchased FLACs</p>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-secondary">Slow response (850ms)</span>
+</div>
+</div>
+</div>
+<button aria-checked="true" aria-label="Toggle Bandcamp" class="touch-target flex items-center justify-center focus:outline-none" role="switch">
+<div class="w-12 h-6 bg-primary-container rounded-full relative switch-track flex items-center p-0.5">
+<div class="w-5 h-5 bg-surface-dim rounded-full shadow switch-thumb translate-x-6"></div>
+</div>
+</button>
+</article>
+<!-- 4. PeerTube (Error / Disabled) -->
+<article class="bg-surface/50 opacity-60 hover:opacity-80 transition-opacity rounded-lg flex items-center justify-between px-2 py-2 min-h-[64px] border border-outline-variant/10">
+<div class="flex items-center gap-1.5 flex-1 min-w-0 pr-2">
+<button aria-label="Reorder priority for PeerTube" class="touch-target flex items-center justify-center text-outline/60 cursor-grab text-on-surface-variant">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="drag_indicator">drag_indicator</span>
+</button>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center shrink-0 border border-outline-variant/20">
+<span class="material-symbols-outlined text-outline" data-icon="dns">dns</span>
+</div>
+<div class="flex flex-col min-w-0 ml-1.5">
+<div class="flex items-center gap-2">
+<h2 class="font-title-md text-title-md text-on-surface-variant truncate">PeerTube</h2>
+<span class="font-label-sm text-label-sm bg-error-container/60 text-error px-1.5 py-0.2 rounded">Host unreachable</span>
+</div>
+<p class="font-body-md text-body-md text-outline truncate">Decentralized audio federations &amp; podcasts</p>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span class="font-label-sm text-label-sm text-error">Unavailable - 503 gateway</span>
+</div>
+</div>
+</div>
+<button aria-checked="false" aria-label="Toggle PeerTube" class="touch-target flex items-center justify-center focus:outline-none" role="switch">
+<div class="w-12 h-6 bg-surface-container-highest rounded-full relative switch-track flex items-center p-0.5">
+<div class="w-5 h-5 bg-outline rounded-full shadow switch-thumb translate-x-0"></div>
+</div>
+</button>
+</article>
+<!-- 5. Local Music (Locked Active) -->
+<article class="bg-surface hover:bg-surface-container-high transition-colors rounded-lg flex items-center justify-between px-2 py-2 min-h-[64px] border border-outline-variant/10">
+<div class="flex items-center gap-1.5 flex-1 min-w-0 pr-2">
+<button aria-label="Reorder priority for Local Music" class="touch-target flex items-center justify-center text-outline cursor-grab active:cursor-grabbing text-on-surface-variant">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="drag_indicator">drag_indicator</span>
+</button>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center shrink-0 border border-outline-variant/20">
+<span class="material-symbols-outlined text-primary" data-icon="folder">folder</span>
+</div>
+<div class="flex flex-col min-w-0 ml-1.5">
+<div class="flex items-center gap-2">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Local Music</h2>
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant px-1.5 py-0.2 rounded">Core Storage</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">On-device FLAC and MP3 audio files (/storage/emulated/0/Music)</p>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+<span class="font-label-sm text-label-sm text-emerald-400">1,248 tracks indexed</span>
+</div>
+</div>
+</div>
+<!-- Locked Switch with Padlock Indicator -->
+<div class="touch-target flex items-center justify-center" title="Core storage cannot be disabled">
+<div class="w-12 h-6 bg-primary-container/70 rounded-full relative switch-track flex items-center p-0.5 cursor-not-allowed">
+<div class="w-5 h-5 bg-surface-dim rounded-full shadow switch-thumb translate-x-6 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-xs" data-icon="lock" style="font-size: 13px;">lock</span>
+</div>
+</div>
+</div>
+</article>
+</div>
+<!-- Auxiliary / System Controls -->
+<section class="space-y-2 pt-3">
+<h3 class="font-label-sm text-label-sm font-semibold tracking-wider uppercase text-on-surface-variant px-1">Storage &amp; Network Delivery</h3>
+<div class="bg-surface rounded-lg border border-outline-variant/10 divide-y divide-outline-variant/10 overflow-hidden">
+<!-- Quality Row Selector -->
+<div class="flex items-center justify-between p-3.5 hover:bg-surface-container-high/40 transition-colors">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">Streaming Quality over Cellular</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Prioritize network stability over bit-depth</span>
+</div>
+<div class="flex items-center gap-1 text-primary cursor-pointer touch-target justify-end">
+<span class="font-title-md text-title-md font-medium">Auto (320kbps)</span>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- Scan Local Storage Trigger Button -->
+<div class="p-3.5 flex items-center justify-between hover:bg-surface-container-high/40 transition-colors">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">Device Library Cache</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Last complete index: Today, 14:28 UTC</span>
+</div>
+<button class="touch-target px-4 py-2 bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/30 text-on-surface rounded-lg font-title-md text-title-md active:scale-95 transition-transform flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="sync">sync</span>
+<span>Scan Now</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Contextual Album Art Preview (Using User Provided Design Assets) -->
+<section class="mt-4 bg-surface rounded-lg p-3.5 border border-outline-variant/10 flex items-center gap-3">
+<img class="w-12 h-12 rounded-lg object-cover border border-outline-variant/20 shrink-0" data-alt="A striking digital installation art piece featuring glowing, generative geometric shapes suspended in a vast, minimalist gallery space. The room is illuminated by high-key, soft white lighting that creates a bright, modern light-mode aesthetic. The artwork relies on a sophisticated palette of deep blacks and pristine whites, punctuated by intense accents of vibrant red. The mood is serene yet technologically advanced." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqSGj2qRvwI7wyuJ2Dqh4ytiPKgDgStT4v5jfCz7XDwMT8w3EvURLwIp1Nm_U1yFXZIxaLfwiZu0U5_hDl52ShKHc9RpBhSF68df8TvjQXZmIFRxFiVNpDX0d_xaBcbajGNXZK8no6x0YunBx5BGuDKVl2tCidvlXluuW47qKnRb7eDmsTgbSsFXq5s-QIq3pGbKuGNN32mPBdjwvYjXjmN77t283YiL1PxYPMVRMD9k6JN5lYvJ2Cew"/>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="font-label-sm text-label-sm text-primary uppercase font-semibold">Active Cache Stream</span>
+<span class="font-title-md text-title-md text-on-surface truncate">Midnight Cartography</span>
+<span class="font-body-md text-body-md text-on-surface-variant truncate">Nova Kestrel • Lossless FLAC</span>
+</div>
+<div class="flex items-center text-emerald-400 text-xs gap-1">
+<span class="material-symbols-outlined" data-icon="cloud_done">cloud_done</span>
+<span>Online</span>
+</div>
+</section>
+</main>
+<!-- Persistent Bottom Navigation Bar (Shared Component strictly executed) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter pb-safe pt-2 h-16 bg-surface-container/70 dark:bg-surface-container/70 backdrop-blur-2xl shadow-lg shadow-black/40">
+<!-- Home -->
+<a aria-label="Home" class="touch-target flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150 ease-out" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="text-label-sm font-label-sm">Home</span>
+</a>
+<!-- Explore -->
+<a aria-label="Explore" class="touch-target flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150 ease-out" href="#">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+<span class="text-label-sm font-label-sm">Explore</span>
+</a>
+<!-- Library (Closest match for sources / local music management context) -->
+<a aria-label="Library" class="touch-target flex flex-col items-center justify-center text-primary dark:text-primary relative after:content-[''] after:w-1 after:h-1 after:bg-primary after:rounded-full after:mt-1 active:scale-95 transition-transform duration-150 ease-out" href="#">
+<span class="material-symbols-outlined" data-icon="library_music" style="font-variation-settings: 'FILL' 1;">library_music</span>
+<span class="text-label-sm font-label-sm font-semibold">Library</span>
+</a>
+<!-- Search -->
+<a aria-label="Search" class="touch-target flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150 ease-out" href="#">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+<span class="text-label-sm font-label-sm">Search</span>
+</a>
+</nav>
+</div>
+<!-- Micro-interactions Script -->
+<script>
+    document.querySelectorAll('[role="switch"]').forEach(switchBtn => {
+      // Don't toggle locked switches
+      if (switchBtn.closest('article').querySelector('[data-icon="lock"]')) return;
+      
+      switchBtn.addEventListener('click', () => {
+        const isChecked = switchBtn.getAttribute('aria-checked') === 'true';
+        const newState = !isChecked;
+        switchBtn.setAttribute('aria-checked', String(newState));
+        
+        const track = switchBtn.querySelector('.switch-track');
+        const thumb = switchBtn.querySelector('.switch-thumb');
+        
+        if (newState) {
+          track.classList.remove('bg-surface-container-highest');
+          track.classList.add('bg-primary-container');
+          thumb.classList.remove('translate-x-0', 'bg-outline');
+          thumb.classList.add('translate-x-6', 'bg-surface-dim');
+        } else {
+          track.classList.remove('bg-primary-container');
+          track.classList.add('bg-surface-container-highest');
+          thumb.classList.remove('translate-x-6', 'bg-surface-dim');
+          thumb.classList.add('translate-x-0', 'bg-outline');
+        }
+      });
+    });
+  </script>
+</body></html>

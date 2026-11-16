@@ -1,0 +1,42 @@
+# Built-in Android / Gradle ignores
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Ensure Gradle wrapper binary is tracked
+!gradle/wrapper/gradle-wrapper.jar
+
+# JVM / Android Studio memory and crash dumps
+*.hprof
+hs_err_pid*.log
+replay_pid*.log
+
+# Debug log outputs
+*.log
+crash_log.txt
+logcat_*.txt
+post_fix_log.txt
+
+# Scratch / ad-hoc test files and archives
+TestUri.class
+TestUri.java
+test_uri.kts
+gradle.zip
+
+# Signing keys & keystores
+*.jks
+*.keystore
+*.key
+*.pem
+*.pkcs12
+*.p12
+
+# Environment & secrets
+.env*
+credentials*.json

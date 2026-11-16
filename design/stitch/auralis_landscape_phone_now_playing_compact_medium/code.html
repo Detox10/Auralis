@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Auralis Pro Audio - Now Playing</title>
+<!-- Material Symbols Outlined font -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Inter Google Font -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 with plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Theme Configuration -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed-dim": "#ecbf89",
+            "surface-dim": "#0c0d0f",
+            "primary-container": "#2a1e0c",
+            "surface-container-lowest": "#08080a",
+            "error-container": "#93000a",
+            "inverse-surface": "#e3e2e5",
+            "on-primary-container": "#fbd38d",
+            "inverse-on-surface": "#303033",
+            "surface-container": "#15171a",
+            "on-info": "#0c0d0f",
+            "on-secondary-container": "#ddb17c",
+            "on-surface": "#f5f5f5",
+            "tertiary-fixed-dim": "#81cfff",
+            "primary-fixed-dim": "#ffb95d",
+            "on-error": "#690005",
+            "primary": "#ffb95d",
+            "surface": "#15171a",
+            "on-secondary": "#462b02",
+            "on-surface-variant": "#d7c3af",
+            "secondary-fixed": "#ffddb7",
+            "outline-variant": "#524435",
+            "on-primary-fixed": "#2a1700",
+            "error": "#ffb4ab",
+            "on-tertiary-fixed-variant": "#004c6b",
+            "on-secondary-fixed-variant": "#5f4016",
+            "surface-variant": "#343537",
+            "on-primary": "#0c0d0f",
+            "surface-container-highest": "#343537",
+            "primary-fixed": "#ffddb7",
+            "on-background": "#e3e2e5",
+            "surface-container-low": "#121315",
+            "surface-container-high": "#1c1e22",
+            "on-primary-fixed-variant": "#653e00",
+            "tertiary": "#81cfff",
+            "tertiary-fixed": "#c6e7ff",
+            "surface-tint": "#ffb95d",
+            "background": "#121315",
+            "on-error-container": "#ffdad6",
+            "surface-bright": "#38393b",
+            "on-secondary-fixed": "#2a1700",
+            "inverse-primary": "#855400",
+            "secondary-container": "#624318",
+            "info": "#38bdf8",
+            "secondary": "#ecbf89",
+            "outline": "#70737a",
+            "on-tertiary": "#00344b",
+            "tertiary-container": "#36b5f2",
+            "on-tertiary-fixed": "#001e2d",
+            "on-tertiary-container": "#00445f"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "display-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-md": ["Inter"],
+            "display-lg-mobile": ["Inter"]
+          },
+          "fontSize": {
+            "display-lg": ["34px", { "lineHeight": "40px", "letterSpacing": "-0.5px", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.4px", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 22px;
+      line-height: 1;
+      display: inline-block;
+      user-select: none;
+    }
+    .material-symbols-outlined.fill {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Smooth custom scrollbars for mini views */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 185, 93, 0.2);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface antialiased overflow-hidden select-none font-body-md text-body-md min-h-screen flex flex-col justify-between">
+<!-- Top Annotation Pill / Breakpoint Badge (Task Mandate) -->
+<div class="fixed top-2 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
+<div class="px-3 py-0.5 rounded-full bg-surface-container-high/90 border border-outline-variant/30 backdrop-blur-md shadow-lg flex items-center gap-1.5 text-center">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span class="text-label-sm font-label-sm text-secondary-fixed text-[10px] tracking-wide uppercase font-semibold">
+        WindowSizeClass: LANDSCAPE COMPACT / MEDIUM (Height &lt;480dp or Width 600-840dp Landscape) • Horizontal Split-Screen Ergonomics
+      </span>
+</div>
+</div>
+<!-- 1. Top Compact Header Strip -->
+<header class="w-full h-12 px-4 flex items-center justify-between z-30 shrink-0 bg-surface-dim/80 backdrop-blur-md border-b border-white/[0.04]">
+<!-- Left: Dismiss / Minimize Action -->
+<button aria-label="Minimize player" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-all">
+<span class="material-symbols-outlined">keyboard_arrow_down</span>
+</button>
+<!-- Center Context: Track & Stream Source Metadata -->
+<div class="flex flex-col items-center justify-center text-center max-w-[50%] overflow-hidden">
+<span class="text-label-sm font-label-sm text-on-surface truncate font-semibold tracking-tight">
+        Midnight Cartography
+      </span>
+<div class="flex items-center gap-1.5 text-[11px] text-on-surface-variant/80">
+<span class="w-1.5 h-1.5 rounded-full bg-primary/70"></span>
+<span class="truncate">Streaming via online source • FLAC 24-bit / 96 kHz</span>
+</div>
+</div>
+<!-- Right Controls: Audio Routing + Overflow Options -->
+<div class="flex items-center gap-1">
+<button class="h-9 px-3 rounded-full bg-surface-container flex items-center gap-1.5 text-primary text-label-sm font-label-sm border border-outline-variant/20 hover:bg-surface-container-high active:scale-95 transition-all" title="Audio Device Routing">
+<span class="material-symbols-outlined text-[18px]">cast_connected</span>
+<span class="font-medium text-xs hidden sm:inline text-on-surface">Pixel Buds Pro</span>
+</button>
+<button aria-label="More options" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-all">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</header>
+<!-- 2. Horizontal Split Body (Landscape Ergonomics) -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-4 py-2 flex flex-row items-center gap-4 lg:gap-8 overflow-hidden relative">
+<!-- LEFT HALF (~48% width): Album Artwork Showcase -->
+<div class="w-[46%] lg:w-[48%] h-full flex flex-col items-center justify-center relative p-1">
+<div class="relative aspect-square max-h-[calc(100vh-5.5rem)] w-auto rounded-xl overflow-hidden shadow-2xl border border-white/[0.08] group bg-surface-container-low flex items-center justify-center">
+<!-- User Requested Image Asset -->
+<img alt="Midnight Cartography album cover featuring glowing celestial charts, constellation maps, and an explorer holding a luminous astrolabe on a cosmic precipice" class="w-full h-full object-cover object-center select-none pointer-events-none transform transition-transform duration-700 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida/AEtjO1Xga7b0O12vpGAZtrVm7Ssl7TkylD2twfQBD4Hr6TZQ48I0BiKPJ6DQnOPPr7e03MY-YaudwduQfYfZ1xqTKLsV1e732RUVKnPJxvPPK1hsPlwwyyLLFtLqkwoH9fA1VmseJqKTIsGzzlB7Lz1o0N61nBq2V4AH4w4EtbiXRE1bdQW-Sn60xGQMCW7Ygy-CV4ojmo2zOzD84xMOyA_sZA0ACN5WfNdBQtklWLrz7elSoxum0vyVNo1PkRlc"/>
+<!-- Double-Tap Edge Gesture Overlays (Left: -10s, Right: +10s) -->
+<button aria-label="Rewind 10 seconds" class="absolute left-0 top-0 bottom-0 w-1/3 flex items-center justify-start pl-3 bg-gradient-to-r from-black/50 via-black/10 to-transparent opacity-0 group-hover:opacity-100 hover:!opacity-100 focus:opacity-100 transition-opacity duration-200" id="rewindBtn">
+<div class="flex flex-col items-center justify-center w-10 h-10 rounded-full bg-surface-dim/80 backdrop-blur-md border border-white/10 text-on-surface shadow-md">
+<span class="material-symbols-outlined text-[20px]">replay_10</span>
+</div>
+</button>
+<button aria-label="Forward 10 seconds" class="absolute right-0 top-0 bottom-0 w-1/3 flex items-center justify-end pr-3 bg-gradient-to-l from-black/50 via-black/10 to-transparent opacity-0 group-hover:opacity-100 hover:!opacity-100 focus:opacity-100 transition-opacity duration-200" id="forwardBtn">
+<div class="flex flex-col items-center justify-center w-10 h-10 rounded-full bg-surface-dim/80 backdrop-blur-md border border-white/10 text-on-surface shadow-md">
+<span class="material-symbols-outlined text-[20px]">forward_10</span>
+</div>
+</button>
+<!-- Ambient Glow Backlight Inside Art Shell -->
+<div class="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-xl pointer-events-none"></div>
+</div>
+</div>
+<!-- RIGHT HALF (~54% width): Information, Scrubber, Transport & Tools -->
+<div class="w-[54%] lg:w-[52%] h-full flex flex-col justify-center px-2 lg:px-4 py-1 relative">
+<!-- Primary Track Info & Codec Chip -->
+<div class="flex items-start justify-between gap-3 mb-2">
+<div class="overflow-hidden">
+<div class="flex items-center gap-2 mb-0.5">
+<span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container text-[10px] font-label-sm font-semibold tracking-wider uppercase border border-primary/20">
+              FLAC 24-BIT / 96 KHZ • HI-RES AUDIO ⓘ
+            </span>
+</div>
+<h1 class="font-headline-md text-headline-md lg:text-[26px] lg:leading-[30px] font-bold text-on-surface truncate tracking-tight">
+            Neon Meridian
+          </h1>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">
+            Nova Kestrel • Electronic Odyssey
+          </p>
+</div>
+<!-- Quick Favorite Toggle -->
+<button aria-label="Favorite track" class="w-12 h-12 -mt-1 flex items-center justify-center text-on-surface-variant hover:text-primary active:scale-90 transition-all shrink-0" id="favBtn">
+<span class="material-symbols-outlined" id="favIcon">favorite</span>
+</button>
+</div>
+<!-- Scrubber Track & Timestamps -->
+<div class="w-full my-1.5 flex flex-col gap-1.5">
+<div class="relative w-full h-8 flex items-center group cursor-pointer" id="scrubber">
+<!-- Track Base -->
+<div class="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<!-- Active Amber Fill -->
+<div class="h-full bg-primary rounded-full relative" style="width: 44.5%;"></div>
+</div>
+<!-- Scrubber Thumb (Smooth Hover Scale) -->
+<div class="absolute left-[44.5%] -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-primary border-2 border-surface-dim shadow-md transition-transform duration-100 group-hover:scale-125"></div>
+</div>
+<div class="flex justify-between items-center text-label-sm font-label-sm text-on-surface-variant/90 -mt-1 px-0.5">
+<span>2:14</span>
+<span>-2:47</span>
+</div>
+</div>
+<!-- Simplified Primary Playback Controls Area -->
+<div class="flex items-center justify-center gap-6 lg:gap-8 my-2">
+<!-- Shuffle -->
+<button class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" title="Shuffle">
+<span class="material-symbols-outlined text-[20px]">shuffle</span>
+</button>
+<!-- Previous Track Button -->
+<button class="w-12 h-12 flex items-center justify-center text-on-surface hover:text-primary active:scale-95 transition-transform" title="Previous Track">
+<span class="material-symbols-outlined text-[30px] fill">skip_previous</span>
+</button>
+<!-- Dominant 64dp Amber Play/Pause Anchor Button -->
+<button class="w-16 h-16 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all duration-150" id="playPauseBtn" title="Play / Pause">
+<span class="material-symbols-outlined text-[34px] fill" id="playIcon">pause</span>
+</button>
+<!-- Next Track Button -->
+<button class="w-12 h-12 flex items-center justify-center text-on-surface hover:text-primary active:scale-95 transition-transform" title="Next Track">
+<span class="material-symbols-outlined text-[30px] fill">skip_next</span>
+</button>
+<!-- Repeat -->
+<button class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" title="Repeat Mode">
+<span class="material-symbols-outlined text-[20px]">repeat</span>
+</button>
+</div>
+<!-- Quiet Utility Bar: Lyrics Toggle, Queue, Sleep Timer, Output -->
+<div class="flex items-center justify-between pt-2 border-t border-white/[0.06] mt-1">
+<!-- Lyrics Toggle Button (Active highlighted state) -->
+<button class="h-10 px-3.5 rounded-full bg-secondary-container/60 text-primary border border-primary/30 flex items-center gap-1.5 font-label-sm text-label-sm active:scale-95 transition-all" id="lyricsToggleBtn" title="Toggle Synchronized Lyrics">
+<span class="material-symbols-outlined text-[18px]">lyrics</span>
+<span class="font-semibold text-xs tracking-wide">Lyrics</span>
+</button>
+<div class="flex items-center gap-1">
+<!-- Queue Button -->
+<button class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" title="Playing Queue">
+<span class="material-symbols-outlined">queue_music</span>
+</button>
+<!-- Sleep Timer ("24m") -->
+<button class="h-10 px-2.5 rounded-lg flex items-center gap-1 text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" title="Sleep Timer Active">
+<span class="material-symbols-outlined text-[18px]">bedtime</span>
+<span class="text-xs font-mono font-medium text-secondary-fixed">24m</span>
+</button>
+<!-- Audio Equalizer / Studio Tuning -->
+<button class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" title="Acoustic Profile">
+<span class="material-symbols-outlined">equalizer</span>
+</button>
+</div>
+</div>
+<!-- 3. Floating Slide-Over Pane for Synchronized Lyrics -->
+<div class="absolute inset-0 rounded-2xl bg-surface-dim/95 backdrop-blur-2xl border border-white/10 p-4 flex flex-col justify-between z-20 shadow-2xl transition-all duration-300 transform translate-y-0 opacity-100" id="lyricsOverlay">
+<!-- Pane Header with Close Drag Handle -->
+<div class="flex items-center justify-between pb-2 border-b border-white/[0.08]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">graphic_eq</span>
+<span class="font-label-sm text-label-sm font-semibold text-on-surface tracking-wide uppercase text-xs">Synchronized Studio Lyrics</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-90 transition-all" id="closeLyricsBtn" title="Close Lyrics View">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Synchronized Lyric Lines Stream -->
+<div class="flex-1 overflow-y-auto py-3 space-y-4 pr-1">
+<!-- Prior Line -->
+<p class="text-body-md font-body-md text-on-surface-variant/40 transition-colors">
+            Tracing orbital coordinates in silence
+          </p>
+<!-- Active Singing Line (Highlighted with Warm White & Amber Bar) -->
+<div class="relative pl-3 border-l-2 border-primary py-0.5">
+<p class="font-title-md text-title-md font-bold text-on-surface tracking-tight text-[17px] leading-snug">
+              Mapping constellations through the midnight fog
+            </p>
+<p class="text-label-sm font-label-sm text-secondary-fixed/90 mt-0.5 italic">
+              Traçant les constellations à travers la brume de minuit
+            </p>
+</div>
+<!-- Subsequent Lines -->
+<p class="text-body-md font-body-md text-on-surface-variant/60 hover:text-on-surface-variant transition-colors cursor-pointer">
+            Every frequency aligned to the guiding needle
+          </p>
+<p class="text-body-md font-body-md text-on-surface-variant/30">
+            Lost across neon meridians of synthetic sound
+          </p>
+</div>
+<!-- Bottom Status in Overlay -->
+<div class="pt-2 flex items-center justify-between text-[11px] text-on-surface-variant/70 border-t border-white/[0.04]">
+<span class="flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span> Live translation active
+          </span>
+<span class="font-mono">Time Sync: ±0.02s</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Interactive JavaScript for micro-interactions -->
+<script>
+    // Lyrics overlay toggle logic
+    const lyricsToggleBtn = document.getElementById('lyricsToggleBtn');
+    const closeLyricsBtn = document.getElementById('closeLyricsBtn');
+    const lyricsOverlay = document.getElementById('lyricsOverlay');
+
+    let lyricsOpen = true;
+
+    function setLyricsState(open) {
+      lyricsOpen = open;
+      if (open) {
+        lyricsOverlay.classList.remove('translate-y-8', 'opacity-0', 'pointer-events-none');
+        lyricsOverlay.classList.add('translate-y-0', 'opacity-100');
+        lyricsToggleBtn.classList.add('bg-secondary-container/60', 'border-primary/30', 'text-primary');
+        lyricsToggleBtn.classList.remove('bg-surface-container', 'text-on-surface-variant');
+      } else {
+        lyricsOverlay.classList.add('translate-y-8', 'opacity-0', 'pointer-events-none');
+        lyricsOverlay.classList.remove('translate-y-0', 'opacity-100');
+        lyricsToggleBtn.classList.remove('bg-secondary-container/60', 'border-primary/30', 'text-primary');
+        lyricsToggleBtn.classList.add('bg-surface-container', 'text-on-surface-variant');
+      }
+    }
+
+    lyricsToggleBtn.addEventListener('click', () => setLyricsState(!lyricsOpen));
+    closeLyricsBtn.addEventListener('click', () => setLyricsState(false));
+
+    // Play / Pause micro-interaction
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playIcon = document.getElementById('playIcon');
+    let isPlaying = true;
+
+    playPauseBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      playIcon.textContent = isPlaying ? 'pause' : 'play_arrow';
+    });
+
+    // Favorite heart toggle
+    const favBtn = document.getElementById('favBtn');
+    const favIcon = document.getElementById('favIcon');
+    let isFav = false;
+    favBtn.addEventListener('click', () => {
+      isFav = !isFav;
+      if (isFav) {
+        favIcon.classList.add('fill', 'text-primary');
+      } else {
+        favIcon.classList.remove('fill', 'text-primary');
+      }
+    });
+
+    // Edge Double-tap simulation
+    const rewindBtn = document.getElementById('rewindBtn');
+    const forwardBtn = document.getElementById('forwardBtn');
+    [rewindBtn, forwardBtn].forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        btn.classList.add('scale-95');
+        setTimeout(() => btn.classList.remove('scale-95'), 120);
+      });
+    });
+  </script>
+</body></html>

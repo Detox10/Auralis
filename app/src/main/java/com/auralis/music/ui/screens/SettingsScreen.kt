@@ -1,0 +1,183 @@
+package com.auralis.music.ui.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.auralis.music.MainViewModel
+
+@Composable
+fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modifier: Modifier = Modifier) {
+    val theme by viewModel.theme.collectAsState()
+    val dynamicArtwork by viewModel.dynamicArtwork.collectAsState()
+    val skipSilence by viewModel.skipSilence.collectAsState()
+    val youtubeEnabled by viewModel.youtubeEnabled.collectAsState()
+    val localEnabled by viewModel.localEnabled.collectAsState()
+    val playbackSpeed by viewModel.playbackSpeed.collectAsState()
+    val isOffline by viewModel.isOfflineMode.collectAsState()
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(top = 32.dp, bottom = 96.dp)
+    ) {
+        item {
+            Text(
+                text = "Settings",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp)
+            )
+        }
+
+        item { SettingsSectionTitle("Playback") }
+        item { SettingsActionRow("Equalizer", ">", onClick = { onNavigate("Equalizer") }) }
+        item { SettingsActionRow("Playback Speed", "${playbackSpeed}x >") }
+        item { 
+            SettingsSwitchRow(
+                title = "Skip Silence", 
+                checked = skipSilence, 
+                onCheckedChange = { viewModel.setSkipSilence(it) }
+            ) 
+        }
+        item { SettingsSwitchRow("Sleep Timer", false, enabled = false, subtitle = "NOT_IMPLEMENTED") }
+
+        item { SettingsSectionTitle("Audio Quality") }
+        item { SettingsActionRow("Wi-Fi Quality", "AUTO (NOT_IMPLEMENTED)", onClick = null) }
+        item { SettingsActionRow("Mobile Data Quality", "AUTO (NOT_IMPLEMENTED)", onClick = null) }
+
+        item { SettingsSectionTitle("Lyrics") }
+        item { SettingsSwitchRow("Lyrics Provider", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
+        item { SettingsSwitchRow("Lyrics Translation", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
+
+        item { SettingsSectionTitle("Sources") }
+        item { 
+            SettingsSwitchRow(
+                title = "Enable YouTube Streaming", 
+                checked = youtubeEnabled, 
+                onCheckedChange = { viewModel.setYoutubeEnabled(it) }
+            ) 
+        }
+        item { 
+            SettingsSwitchRow(
+                title = "Enable Local Music", 
+                checked = localEnabled, 
+                onCheckedChange = { viewModel.setLocalEnabled(it) }
+            ) 
+        }
+        item { SettingsSwitchRow("JioSaavn", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
+        item { SettingsSwitchRow("Network/SMB", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
+        item { SettingsSwitchRow("Module/Addon Sources", false, enabled = false, subtitle = "NOT_IMPLEMENTED") }
+
+        item { SettingsSectionTitle("Downloads & Offline") }
+        item { SettingsActionRow("Downloads", ">", onClick = { onNavigate("Downloads") }) }
+        item { SettingsSwitchRow("Offline Mode", checked = isOffline, onCheckedChange = { viewModel.setOfflineMode(it) }) }
+        item { SettingsActionRow("Manage Storage", ">", onClick = { onNavigate("Storage") }) }
+
+        item { SettingsSectionTitle("Appearance") }
+        item { 
+            SettingsActionRow("Theme", "${theme.replaceFirstChar { it.uppercase() }} >") 
+        }
+        item { 
+            SettingsSwitchRow(
+                title = "Dynamic Colors", 
+                checked = dynamicArtwork, 
+                onCheckedChange = { viewModel.setDynamicArtwork(it) }
+            ) 
+        }
+        item { SettingsSwitchRow("Canvas / Animated Artwork", false, enabled = false, subtitle = "NOT_IMPLEMENTED") }
+
+        item { SettingsSectionTitle("Library & Stats") }
+        item { SettingsActionRow("Listening Statistics", "NOT_IMPLEMENTED", onClick = null) }
+        item { SettingsActionRow("History", "NOT_IMPLEMENTED", onClick = null) }
+        item { SettingsActionRow("Smart Playlists", "NOT_IMPLEMENTED", onClick = null) }
+        item { SettingsSwitchRow("Automix", false, enabled = false, subtitle = "NOT_IMPLEMENTED") }
+        
+        item { SettingsSectionTitle("Integrations") }
+        item { SettingsSwitchRow("Last.fm Scrobbling", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
+        item { SettingsSwitchRow("ListenBrainz Scrobbling", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
+        item { SettingsSwitchRow("Discord Rich Presence", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
+        item { SettingsSwitchRow("Google Account", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
+        item { SettingsSwitchRow("Listen Together", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
+
+        item { SettingsSectionTitle("Data & Privacy") }
+        item { SettingsActionRow("Backup/Restore", "NOT_IMPLEMENTED", onClick = null) }
+        item { SettingsActionRow("Privacy Settings", "NOT_IMPLEMENTED", onClick = null) }
+
+        item { SettingsSectionTitle("System") }
+        item { SettingsActionRow("Version", "1.0.0 (Alpha)") }
+        item { SettingsActionRow("Check for Updates", ">", onClick = {}) }
+        item { SettingsActionRow("Diagnostics (Dev)", ">", onClick = { onNavigate("Diagnostics") }) }
+        item { SettingsActionRow("About & Open Source", ">", onClick = {}) }
+    }
+}
+
+@Composable
+fun SettingsSectionTitle(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+    )
+}
+
+@Composable
+fun SettingsSwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)? = null,
+    enabled: Boolean = true,
+    subtitle: String? = null
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled) {}
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground)
+            if (subtitle != null) {
+                Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = MaterialTheme.colorScheme.primary,
+                checkedTrackColor = MaterialTheme.colorScheme.primaryContainer,
+                uncheckedThumbColor = MaterialTheme.colorScheme.outline,
+                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                disabledCheckedThumbColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                disabledCheckedTrackColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                disabledUncheckedThumbColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+                disabledUncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            )
+        )
+    }
+}
+
+@Composable
+fun SettingsActionRow(title: String, actionText: String, onClick: (() -> Unit)? = null) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick?.invoke() }
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(text = title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground)
+        Text(text = actionText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

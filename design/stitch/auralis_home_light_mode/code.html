@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Auralis — Audiophile Music Player</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Manrope, Epilogue, JetBrains Mono -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS with CDN plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed-variant": "#6b3b00",
+            "primary-container": "#a35c00",
+            "surface-container": "#efeeeb",
+            "secondary-fixed": "#ffddb7",
+            "tertiary-fixed": "#e8e1da",
+            "on-primary-fixed": "#2d1600",
+            "surface": "#fbf9f6",
+            "error-container": "#ffdad6",
+            "inverse-primary": "#ffb876",
+            "surface-container-low": "#f5f3f0",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#8d4f00",
+            "on-secondary-fixed-variant": "#653e00",
+            "secondary": "#855400",
+            "secondary-container": "#ffad38",
+            "on-tertiary-fixed": "#1e1b17",
+            "on-secondary-fixed": "#2a1700",
+            "surface-container-lowest": "#ffffff",
+            "outline": "#867465",
+            "tertiary-fixed-dim": "#ccc6be",
+            "tertiary-container": "#716d67",
+            "secondary-fixed-dim": "#ffb95d",
+            "on-background": "#1b1c1a",
+            "error": "#ba1a1a",
+            "surface-container-high": "#eae8e5",
+            "surface-dim": "#dbdad7",
+            "background": "#fbf9f6",
+            "primary-fixed-dim": "#ffb876",
+            "primary": "#804700",
+            "inverse-surface": "#30312f",
+            "on-tertiary-fixed-variant": "#4a4641",
+            "surface-variant": "#e4e2df",
+            "surface-bright": "#fbf9f6",
+            "tertiary": "#58554f",
+            "on-primary": "#ffffff",
+            "outline-variant": "#d9c2b2",
+            "on-surface-variant": "#534437",
+            "on-primary-container": "#ffeee2",
+            "surface-container-highest": "#e4e2df",
+            "primary-fixed": "#ffdcc0",
+            "on-error-container": "#93000a",
+            "on-tertiary-container": "#f7f0e8",
+            "on-secondary-container": "#6d4400",
+            "on-error": "#ffffff",
+            "on-surface": "#1b1c1a",
+            "inverse-on-surface": "#f2f0ed",
+            "on-secondary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin-desktop": "2.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "margin-tablet": "1.5rem",
+            "margin": "1rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "space-2xl": "3rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "label-technical": ["JetBrains Mono"],
+            "headline-xl-mobile": ["Epilogue"],
+            "title-lg": ["Manrope"],
+            "headline-xl": ["Epilogue"],
+            "label-lg": ["Manrope"],
+            "headline-md": ["Epilogue"],
+            "headline-lg": ["Epilogue"],
+            "title-md": ["Manrope"],
+            "caption": ["Manrope"],
+            "body-md": ["Manrope"],
+            "body-lg": ["Manrope"]
+          },
+          "fontSize": {
+            "label-technical": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "headline-xl-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "700" }],
+            "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-lg": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "caption": ["11px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      line-height: 1;
+      text-transform: none;
+      letter-spacing: normal;
+      word-wrap: normal;
+      white-space: nowrap;
+      direction: ltr;
+    }
+    /* Subtle equalizer pulse animation */
+    @keyframes eq1 { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+    @keyframes eq2 { 0%, 100% { height: 14px; } 50% { height: 6px; } }
+    @keyframes eq3 { 0%, 100% { height: 8px; } 50% { height: 16px; } }
+    .eq-bar-1 { animation: eq1 0.8s ease-in-out infinite; }
+    .eq-bar-2 { animation: eq2 0.7s ease-in-out infinite 0.15s; }
+    .eq-bar-3 { animation: eq3 0.9s ease-in-out infinite 0.3s; }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased font-body-md selection:bg-primary selection:text-on-primary min-h-screen relative flex flex-col justify-between">
+<!-- TOP APP BAR (Shared Components JSON Anchor) -->
+<header class="fixed top-0 left-0 w-full z-40 flex justify-between items-center px-space-md h-14 bg-surface/80 backdrop-blur-xl shadow-sm">
+<div class="flex items-center space-x-3">
+<!-- Leading Avatar with 48dp touch floor -->
+<button aria-label="User Profile Avatar" class="w-12 h-12 flex items-center justify-center rounded-full hover:bg-surface-container active:scale-95 transition-all duration-150">
+<div class="w-8 h-8 rounded-full overflow-hidden ring-1 ring-outline-variant/40 bg-surface-container-high flex items-center justify-center shadow-inner">
+<img class="w-full h-full object-cover" data-alt="A distinguished minimalist profile portrait of a music curator in natural warm studio light with soft neutral tones and muted amber accents, shot with 85mm lens editorial aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsVJe27bVKK0vVsUo5mSmMRHbBgChqHJX7h8JK6620IQkZLPaX93nYO4ytHRunN8xYsWcoZj36w9xLRhMtys5obl9uk5jB4x_r2A_keDAWZjnTwk9RmfT1ub-LxqY6rfCbyXGKIH4uVOm_vZGceyu5mCgfjQ7ycYFSeUAmuwrF2IxutzX8Wo_ro2WJCKOJpSMHLZM5_6r8ocRuJ8oWejcu3Czg7VE8SwbHnbaxbutjLRu-OCkw3LEv5w"/>
+</div>
+</button>
+<div>
+<span class="block font-label-technical text-label-technical text-tertiary">Good Evening</span>
+<h1 class="font-title-lg text-title-lg font-bold text-on-surface tracking-tight leading-none">Auralis</h1>
+</div>
+</div>
+<!-- Trailing Action Icons (48dp Touch Targets) -->
+<div class="flex items-center space-x-1">
+<button aria-label="Cast to Audio Device" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150">
+<span class="material-symbols-outlined text-[22px] text-tertiary hover:text-on-surface">cast</span>
+</button>
+<button aria-label="Open Settings" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150">
+<span class="material-symbols-outlined text-[22px] text-tertiary hover:text-on-surface">settings</span>
+</button>
+</div>
+</header>
+<!-- MAIN SCROLLABLE CANVAS -->
+<main class="w-full max-w-4xl mx-auto pt-20 pb-44 px-space-md md:px-margin space-y-7">
+<!-- HERO SECTION: 'Listen Now' Feature Card -->
+<section class="relative">
+<div class="flex items-center justify-between mb-3 px-1">
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<h2 class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">Listen Now</h2>
+</div>
+<span class="font-label-technical text-label-technical text-primary-container px-2 py-0.5 rounded-full bg-surface-container border border-outline-variant/40">
+          STUDIO MASTER
+        </span>
+</div>
+<!-- Feature Card with Atmospheric Ambient Wash -->
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-lowest border border-outline-variant/30 shadow-[0_4px_20px_-2px_rgba(26,24,22,0.06),0_1px_3px_0_rgba(26,24,22,0.03)] p-4 md:p-6 transition-all duration-300">
+<!-- Soft watercolor radiant aura bloom -->
+<div class="absolute -top-16 -left-16 w-72 h-72 bg-gradient-to-br from-amber-400/20 via-sky-600/15 to-transparent rounded-full filter blur-[56px] pointer-events-none"></div>
+<div class="absolute -bottom-16 -right-16 w-80 h-80 bg-gradient-to-tl from-amber-500/15 via-indigo-600/10 to-transparent rounded-full filter blur-[64px] pointer-events-none"></div>
+<div class="relative z-10 flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
+<!-- Album Artwork Artwork (https://lh3.googleusercontent.com/aida/AEtjO1Xga7b0O12vpGAZtrVm7Ssl7TkylD2twfQBD4Hr6TZQ48I0BiKPJ6DQnOPPr7e03MY-YaudwduQfYfZ1xqTKLsV1e732RUVKnPJxvPPK1hsPlwwyyLLFtLqkwoH9fA1VmseJqKTIsGzzlB7Lz1o0N61nBq2V4AH4w4EtbiXRE1bdQW-Sn60xGQMCW7Ygy-CV4ojmo2zOzD84xMOyA_sZA0ACN5WfNdBQtklWLrz7elSoxum0vyVNo1PkRlc) with Squircle Elevation -->
+<div class="relative w-44 h-44 sm:w-48 sm:h-48 flex-shrink-0 rounded-xl overflow-hidden shadow-[0_8px_24px_rgba(26,24,22,0.12)] ring-1 ring-outline-variant/30">
+<img alt="Midnight Cartography by Nova Kestrel" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1Xga7b0O12vpGAZtrVm7Ssl7TkylD2twfQBD4Hr6TZQ48I0BiKPJ6DQnOPPr7e03MY-YaudwduQfYfZ1xqTKLsV1e732RUVKnPJxvPPK1hsPlwwyyLLFtLqkwoH9fA1VmseJqKTIsGzzlB7Lz1o0N61nBq2V4AH4w4EtbiXRE1bdQW-Sn60xGQMCW7Ygy-CV4ojmo2zOzD84xMOyA_sZA0ACN5WfNdBQtklWLrz7elSoxum0vyVNo1PkRlc"/>
+<!-- Dynamic Hi-Res Format Badge on Artwork -->
+<div class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-surface/90 backdrop-blur-md border border-white/50 text-[10px] font-label-technical text-primary-container font-semibold shadow-sm">
+              FLAC 96/24
+            </div>
+</div>
+<!-- Metadata & Primary Playback CTA -->
+<div class="flex-1 flex flex-col justify-between items-center sm:items-start text-center sm:text-left space-y-3 w-full">
+<div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container border border-outline-variant/20 mb-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
+<span class="font-label-technical text-label-technical text-primary-container font-medium">RECOMMENDED TODAY</span>
+</div>
+<h3 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-semibold tracking-tight">Midnight Cartography</h3>
+<p class="font-body-md text-body-md text-tertiary mt-1">Nova Kestrel • Electronic Odyssey</p>
+<p class="font-label-technical text-label-technical text-outline mt-0.5">24-BIT / 96KHZ • DUAL-CHANNEL STEREO</p>
+</div>
+<!-- Primary FAB & Action Row -->
+<div class="flex items-center gap-4 pt-2">
+<!-- Primary Play FAB (Amber Fill #E89A24) -->
+<button aria-label="Play Midnight Cartography" class="w-14 h-14 rounded-full bg-[#E89A24] text-on-surface flex items-center justify-center shadow-[0_4px_16px_rgba(232,154,36,0.35)] active:scale-95 transition-all duration-150 group">
+<span class="material-symbols-outlined text-2xl text-[#1A1816] translate-x-0.5 group-hover:scale-110 transition-transform" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<!-- Tertiary Actions (48dp Touch Bounds) -->
+<div class="flex items-center">
+<button aria-label="Add to Queue" class="w-12 h-12 flex items-center justify-center rounded-full text-tertiary hover:bg-surface-container active:scale-95 transition-all">
+<span class="material-symbols-outlined text-xl">playlist_add</span>
+</button>
+<button aria-label="Add to Favorites" class="w-12 h-12 flex items-center justify-center rounded-full text-tertiary hover:bg-surface-container active:scale-95 transition-all">
+<span class="material-symbols-outlined text-xl">favorite</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- QUICK PICKS SECTION (Compact 56dp Song Rows on White Surface) -->
+<section>
+<div class="flex items-center justify-between mb-3 px-1">
+<h2 class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">Quick Picks</h2>
+<button class="font-label-technical text-label-technical text-primary-container hover:underline min-h-[48px] px-2 flex items-center">
+          VIEW HISTORY
+        </button>
+</div>
+<div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 shadow-[0_4px_20px_-2px_rgba(26,24,22,0.04)] divide-y divide-outline-variant/20 overflow-hidden">
+<!-- Row 1: Afterglow Avenue -->
+<div class="h-14 px-3 sm:px-4 flex items-center justify-between hover:bg-surface-container-low transition-colors duration-150 cursor-pointer group">
+<div class="flex items-center space-x-3 min-w-0">
+<div class="w-10 h-10 rounded-lg overflow-hidden bg-surface-container flex-shrink-0 border border-outline-variant/30">
+<img class="w-full h-full object-cover" data-alt="Album cover for Afterglow Avenue by Kaelen Voss showing an abstract warm neon street reflection at dusk with amber and champagne hues, minimal typographic design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbcgmiEec7zAvpL9PcInfigWqtvmdrnwNxZn3Zi-Hrz39uaCwwJSoJigbDwnMqpy9CiJvKmSsB7DDJiZ3DJLEKFKAL1wrBgUaQwGp0tqcs-zVhwgP-2VUBm3XKPYirSu8TQsbXAzaZ1GyuL1yUoJ2aj74kefkV-cQiv1qmVlgkObC9YNpQ4cCMIF4lHebUq7ONiw7KQ1642O29nmOmBGJr66Pw6b4vAaxSYGKL1XFMdswCPZuNvPq2SA"/>
+</div>
+<div class="truncate">
+<span class="block font-title-md text-title-md text-on-surface truncate group-hover:text-primary transition-colors">Afterglow Avenue</span>
+<span class="block font-body-md text-[13px] text-tertiary truncate">Kaelen Voss</span>
+</div>
+</div>
+<div class="flex items-center space-x-3 flex-shrink-0">
+<span class="font-label-technical text-[10px] text-primary-container px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/30">FLAC 24/96</span>
+<span class="font-label-technical text-label-technical text-tertiary">4:12</span>
+<button aria-label="More options" class="w-12 h-12 flex items-center justify-center text-tertiary hover:text-on-surface">
+<span class="material-symbols-outlined text-lg">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Row 2: Lanterns at Low Tide (PLAYING STATE: 8% Amber Tint, Darkened Amber #A35C00, Animated EQ Glyph) -->
+<div class="h-14 px-3 sm:px-4 flex items-center justify-between bg-primary-fixed/20 border-l-4 border-l-primary-container transition-colors duration-150 cursor-pointer">
+<div class="flex items-center space-x-3 min-w-0">
+<div class="relative w-10 h-10 rounded-lg overflow-hidden bg-primary-fixed/40 flex-shrink-0 border border-primary-container/30">
+<img class="w-full h-full object-cover opacity-90" data-alt="Album cover for Lanterns at Low Tide by The Velvet Hours depicting subtle floating sea lanterns reflecting deep bronze and amber light on calm coastal shores." src="https://lh3.googleusercontent.com/aida-public/AB6AXuApcK-t_BZe0-j0cAfIAlEd6eWirbF_-9W7eQQCH5SozATfklPElKVFStFV9iYO2TlsMWI8WUnB0Gt-fdCEzmn9D2mpuAAQqjmWPWLQRVqyrXr8KId1ZBZ-C9vQQpSE1ch4NKz3bKhcp3toLvRnrAln14B31uaT64E2FI_z_aZJ1E6EdmKCF6GV-Tnpq4j-UE72xbhSk0NxeX3i3_nqF2yZXWsVM7xM1a3BhLr_lJYBkFqAepxYk6kabQ"/>
+<!-- Animated Active Equalizer Overlay -->
+<div class="absolute inset-0 bg-primary-container/20 flex items-center justify-center gap-[2px]">
+<div class="w-[3px] bg-primary-container rounded-full eq-bar-1"></div>
+<div class="w-[3px] bg-primary-container rounded-full eq-bar-2"></div>
+<div class="w-[3px] bg-primary-container rounded-full eq-bar-3"></div>
+</div>
+</div>
+<div class="truncate">
+<!-- Darkened Amber #A35C00 (Passing 4.8:1 Contrast WCAG AA) -->
+<span class="block font-title-md text-title-md text-primary-container font-bold truncate">Lanterns at Low Tide</span>
+<span class="block font-body-md text-[13px] text-on-primary-fixed-variant truncate">The Velvet Hours • Now Playing</span>
+</div>
+</div>
+<div class="flex items-center space-x-3 flex-shrink-0">
+<span class="font-label-technical text-[10px] text-primary-container font-semibold px-1.5 py-0.5 rounded bg-surface-container-lowest border border-primary-container/30">NOW PLAYING</span>
+<span class="font-label-technical text-label-technical text-primary-container font-bold">3:18</span>
+<button aria-label="Track Playing Options" class="w-12 h-12 flex items-center justify-center text-primary-container hover:text-on-surface">
+<span class="material-symbols-outlined text-lg">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Row 3: Static Bloom -->
+<div class="h-14 px-3 sm:px-4 flex items-center justify-between hover:bg-surface-container-low transition-colors duration-150 cursor-pointer group">
+<div class="flex items-center space-x-3 min-w-0">
+<div class="w-10 h-10 rounded-lg overflow-hidden bg-surface-container flex-shrink-0 border border-outline-variant/30">
+<img class="w-full h-full object-cover" data-alt="Cover artwork for Static Bloom by Mira Solenne featuring textured botanical micro-photography with warm grain, unbleached linen tones, and soft amber light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAS2QVzlO2Q8Q2CYFqnDN6xmu1OHt-RWhiP0RWGiNAY_w0hTXun1ENdc-WbmJf5EM5uoL3bF4bJLvYpF7jFPwmprL2e_v98SoGYMIUO3bvdOi87lJ7_c4WKrR3GPKO-_zcl5sWO9lgWTThfO4jPV7G8LnF5Kv2XJAPwbZMNvbGan4CEwtTitOQtNlSz68_LuyYpunEaMIIvu0OMqxKjJP28ANbVvJC_4fde1PgC2AJ94NiIgl_BcY_RDA"/>
+</div>
+<div class="truncate">
+<span class="block font-title-md text-title-md text-on-surface truncate group-hover:text-primary transition-colors">Static Bloom</span>
+<span class="block font-body-md text-[13px] text-tertiary truncate">Mira Solenne</span>
+</div>
+</div>
+<div class="flex items-center space-x-3 flex-shrink-0">
+<span class="font-label-technical text-[10px] text-tertiary px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/20">ALAC 24/48</span>
+<span class="font-label-technical text-label-technical text-tertiary">5:04</span>
+<button aria-label="More options" class="w-12 h-12 flex items-center justify-center text-tertiary hover:text-on-surface">
+<span class="material-symbols-outlined text-lg">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Row 4: Salt & Satellites -->
+<div class="h-14 px-3 sm:px-4 flex items-center justify-between hover:bg-surface-container-low transition-colors duration-150 cursor-pointer group">
+<div class="flex items-center space-x-3 min-w-0">
+<div class="w-10 h-10 rounded-lg overflow-hidden bg-surface-container flex-shrink-0 border border-outline-variant/30">
+<img class="w-full h-full object-cover" data-alt="Cover artwork for Salt and Satellites by Hollow Meridian displaying an ethereal seaside antenna grid under twilight skies with subtle golden ambient light trails." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-guo5ls9aDX8LVAPhp9IPqBOnv9QTEBGh70GS2abpq9M81Z4uUivKGUHVZWnVz2umeUm1oHzBNP7oac4OAyi04GZfjoe6izZlpMDeydAj821Ml-QZxx50Jhm1n-VSLaKw87_RVmS_RVPjKUUu7Sm-Rftp9L0CfSwSW9na-F5lUdwFdHi9bTUw3CSEJfXbnEcLqSm8ks-qdMIvw-7tMGLGL5HjHhgXfd6-sRHsXARcFh-DJBRM70AZSQ"/>
+</div>
+<div class="truncate">
+<span class="block font-title-md text-title-md text-on-surface truncate group-hover:text-primary transition-colors">Salt &amp; Satellites</span>
+<span class="block font-body-md text-[13px] text-tertiary truncate">Hollow Meridian</span>
+</div>
+</div>
+<div class="flex items-center space-x-3 flex-shrink-0">
+<span class="font-label-technical text-[10px] text-tertiary px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/20">FLAC 16/44</span>
+<span class="font-label-technical text-label-technical text-tertiary">2:54</span>
+<button aria-label="More options" class="w-12 h-12 flex items-center justify-center text-tertiary hover:text-on-surface">
+<span class="material-symbols-outlined text-lg">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- ATMOSPHERES & MOODS SECTION: Asymmetric Shelf Layout -->
+<section>
+<div class="flex items-center justify-between mb-3 px-1">
+<h2 class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">Atmospheres &amp; Moods</h2>
+<span class="font-label-technical text-label-technical text-tertiary">SPATIAL SCENES</span>
+</div>
+<!-- Asymmetric Bento Shelf: 1 Wide Landscape Tile + 2 Stacked Compact Tiles -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Wide Landscape Tile: Late Night Drift -->
+<div class="md:col-span-2 relative min-h-[190px] rounded-2xl overflow-hidden p-5 flex flex-col justify-between bg-surface-container-lowest border border-outline-variant/30 shadow-[0_4px_20px_-2px_rgba(26,24,22,0.05)] group cursor-pointer">
+<!-- Soft Pastel Dusk Mountain Gradient Wash Background -->
+<div class="absolute inset-0 bg-gradient-to-tr from-amber-700/25 via-indigo-950/20 to-sky-300/10 pointer-events-none transition-transform duration-500 group-hover:scale-105"></div>
+<div class="absolute inset-0 bg-cover bg-center mix-blend-multiply opacity-30" data-alt="A serene wide panoramic landscape of dusk mountain silhouettes with soft pastel ambient twilight, foggy valleys, and warm amber atmospheric glow in high resolution." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBZixqHlhrgNfZOJQuMhOg685arwXBkIc5OcLo2yA8aLsRXRodlp25TrueE85ThNCsaTmF7vR_eqRKjytpSdwoN8fd48I3IlrP7rh4i_BIUN4WfNONBOX7zfqQvA5rUsPCO2TavzDpPJIggRXkvtaSWp_ki6_oBbo8Y4jQRFvnGj1kEyGrUsnH7UXMj1_RcyGN8ySbyiBE_1OVaVWxXIBYYT3czlwYobyrLoU0bYPPxq2RHYHz2oMemYA')"></div>
+<!-- Top Badge & Indicators -->
+<div class="relative z-10 flex items-center justify-between">
+<span class="px-2.5 py-0.5 rounded-full bg-surface/90 backdrop-blur-md border border-white/60 font-label-technical text-label-technical text-primary-container font-semibold flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-xs">spatial_audio</span>
+              SPATIAL AUDIO
+            </span>
+<span class="w-10 h-10 rounded-full bg-surface-container-lowest/80 backdrop-blur-md flex items-center justify-center text-on-surface shadow-sm group-hover:bg-primary-container group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</span>
+</div>
+<!-- Bottom Text Meta -->
+<div class="relative z-10">
+<h3 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">Late Night Drift</h3>
+<p class="font-body-md text-body-md text-on-surface/80">Warm downtempo, twilight synths &amp; acoustic tape decay</p>
+<span class="font-label-technical text-[10px] text-primary-container font-medium mt-1 inline-block">32 TRACKS • 2 HR 14 MIN</span>
+</div>
+</div>
+<!-- Stacked 2 Compact Tiles -->
+<div class="grid grid-cols-1 gap-4">
+<!-- Stacked Tile 1: Deep Focus -->
+<div class="relative h-[88px] rounded-2xl overflow-hidden p-3.5 flex items-center justify-between bg-surface-container-lowest border border-outline-variant/30 shadow-sm hover:border-primary-container/40 transition-all cursor-pointer group">
+<div class="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-transparent pointer-events-none"></div>
+<div class="flex items-center space-x-3 z-10 min-w-0">
+<div class="w-12 h-12 rounded-xl overflow-hidden bg-surface-container flex-shrink-0 border border-outline-variant/20">
+<img class="w-full h-full object-cover" data-alt="Abstract architectural composition of warm cedar wood louvers and soft morning sunlight for a deep focus study mood album." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBWYsxr1tjEujUO4fTB1vO3DicTEN7oUQjj21ZTcP-0-CaRDkRSUgmt-Xu6xarHEKPr2IhPEZlgjBt8jEc3qhMShmhCfrHiqJNjxsJZfccVQZXt9YQSe2sVIwZeFwQkALWtgtRqCq3fl4kwYq4jRUyRjSuNoC5RxZ_zo3lbVVGqxaneySsr1LfkSH9-K9K9oTl_O1vOx_H4Peozl5-YYUi0VTgKOpYcNxDIIGGPOSoChBNiK5hatoOMhw"/>
+</div>
+<div class="truncate">
+<h4 class="font-title-md text-title-md text-on-surface font-semibold truncate group-hover:text-primary transition-colors">Deep Focus</h4>
+<p class="font-label-technical text-label-technical text-tertiary truncate">Binaural • 432 Hz</p>
+</div>
+</div>
+<div class="w-12 h-12 flex items-center justify-center text-tertiary group-hover:text-primary transition-colors z-10 flex-shrink-0">
+<span class="material-symbols-outlined text-xl">play_circle</span>
+</div>
+</div>
+<!-- Stacked Tile 2: Monsoon Calm -->
+<div class="relative h-[88px] rounded-2xl overflow-hidden p-3.5 flex items-center justify-between bg-surface-container-lowest border border-outline-variant/30 shadow-sm hover:border-primary-container/40 transition-all cursor-pointer group">
+<div class="absolute inset-0 bg-gradient-to-r from-sky-500/10 to-transparent pointer-events-none"></div>
+<div class="flex items-center space-x-3 z-10 min-w-0">
+<div class="w-12 h-12 rounded-xl overflow-hidden bg-surface-container flex-shrink-0 border border-outline-variant/20">
+<img class="w-full h-full object-cover" data-alt="Raindrops resting on a warm tinted glass windowpane with atmospheric garden reflections in soft focus, representing monsoon calm soundscapes." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCydyUFfaoGCIZ1ioqw5cG7ZeOhb9n01OAd8yvZSH1_MvDMIINQX5Pj2ltK6v2bdmruj0ccNpMM4GPvYhgrbrJLs4gZxt_IyjihIFPCrjQEuX7v-0kTU34CMPuTkg9rHuNoSTsf8HfwZwEKZ6YSKKAHv5IGJf3ml9aPjzVPEeN1G7LjJ1RFJVpiDA-1amyWPUrAYZdCXnUGosgc4KOVKbI9t0GWTKfMbCy_Xprfg_Y-B9c5GtBL-UTVVA"/>
+</div>
+<div class="truncate">
+<h4 class="font-title-md text-title-md text-on-surface font-semibold truncate group-hover:text-primary transition-colors">Monsoon Calm</h4>
+<p class="font-label-technical text-label-technical text-tertiary truncate">Hydrophonic field audio</p>
+</div>
+</div>
+<div class="w-12 h-12 flex items-center justify-center text-tertiary group-hover:text-primary transition-colors z-10 flex-shrink-0">
+<span class="material-symbols-outlined text-xl">play_circle</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Horizontal Scrollable Atmosphere Chips -->
+<div class="flex items-center gap-2.5 overflow-x-auto pt-3 pb-1 no-scrollbar">
+<button class="px-4 py-2 rounded-full bg-surface-container border border-outline-variant/30 text-on-surface hover:border-primary-container/50 flex items-center gap-2 whitespace-nowrap min-h-[48px] active:scale-95 transition-all">
+<span class="material-symbols-outlined text-sm text-primary-container">waves</span>
+<span class="font-label-lg text-label-lg">Oceanic Chill</span>
+</button>
+<button class="px-4 py-2 rounded-full bg-surface-container border border-outline-variant/30 text-on-surface hover:border-primary-container/50 flex items-center gap-2 whitespace-nowrap min-h-[48px] active:scale-95 transition-all">
+<span class="material-symbols-outlined text-sm text-primary-container">graphic_eq</span>
+<span class="font-label-lg text-label-lg">Analog Tape Warmth</span>
+</button>
+<button class="px-4 py-2 rounded-full bg-surface-container border border-outline-variant/30 text-on-surface hover:border-primary-container/50 flex items-center gap-2 whitespace-nowrap min-h-[48px] active:scale-95 transition-all">
+<span class="material-symbols-outlined text-sm text-primary-container">wb_twilight</span>
+<span class="font-label-lg text-label-lg">Nordic Solitude</span>
+</button>
+<button class="px-4 py-2 rounded-full bg-surface-container border border-outline-variant/30 text-on-surface hover:border-primary-container/50 flex items-center gap-2 whitespace-nowrap min-h-[48px] active:scale-95 transition-all">
+<span class="material-symbols-outlined text-sm text-primary-container">equalizer</span>
+<span class="font-label-lg text-label-lg">Tube Amp Harmonics</span>
+</button>
+</div>
+</section>
+<!-- ACCESSIBILITY & DESIGN SYSTEM VERIFICATION BADGES (Annotative Banner) -->
+<section class="pt-2">
+<div class="p-3.5 rounded-xl bg-surface-container/60 border border-outline-variant/30 flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-primary-container text-base">verified_user</span>
+<span class="font-label-technical text-label-technical text-on-surface-variant">DESIGN SYSTEM VERIFIED</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant/30 font-label-technical text-[10px] text-primary-container">
+            Darkened Amber (#A35C00) • 4.8:1 WCAG AA
+          </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant/30 font-label-technical text-[10px] text-tertiary">
+            Touch Target Floor: 48dp Strict
+          </span>
+</div>
+</div>
+</section>
+</main>
+<!-- PERSISTENT DOCKED MINI-PLAYER (Floats 16dp above Bottom Navigation) -->
+<div class="fixed bottom-18 left-0 w-full z-40 px-space-md pointer-events-none">
+<div class="max-w-xl mx-auto pointer-events-auto">
+<div class="relative h-16 rounded-2xl bg-white/85 backdrop-blur-xl border border-white/80 shadow-[0_8px_32px_rgba(26,24,22,0.08),0_1px_3px_rgba(26,24,22,0.05)] px-3 flex items-center justify-between overflow-hidden">
+<!-- 2dp Accent Hairline Audio Progress Bar at the top -->
+<div class="absolute top-0 left-0 w-full h-[2.5px] bg-surface-container">
+<div class="h-full bg-primary-container w-[62%] rounded-r-full"></div>
+</div>
+<!-- Track Info & Thumbnail (https://lh3.googleusercontent.com/aida/AEtjO1Xga7b0O12vpGAZtrVm7Ssl7TkylD2twfQBD4Hr6TZQ48I0BiKPJ6DQnOPPr7e03MY-YaudwduQfYfZ1xqTKLsV1e732RUVKnPJxvPPK1hsPlwwyyLLFtLqkwoH9fA1VmseJqKTIsGzzlB7Lz1o0N61nBq2V4AH4w4EtbiXRE1bdQW-Sn60xGQMCW7Ygy-CV4ojmo2zOzD84xMOyA_sZA0ACN5WfNdBQtklWLrz7elSoxum0vyVNo1PkRlc) -->
+<div class="flex items-center space-x-3 min-w-0">
+<div class="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 shadow-sm border border-outline-variant/30">
+<img alt="Now Playing: Neon Meridian" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1Xga7b0O12vpGAZtrVm7Ssl7TkylD2twfQBD4Hr6TZQ48I0BiKPJ6DQnOPPr7e03MY-YaudwduQfYfZ1xqTKLsV1e732RUVKnPJxvPPK1hsPlwwyyLLFtLqkwoH9fA1VmseJqKTIsGzzlB7Lz1o0N61nBq2V4AH4w4EtbiXRE1bdQW-Sn60xGQMCW7Ygy-CV4ojmo2zOzD84xMOyA_sZA0ACN5WfNdBQtklWLrz7elSoxum0vyVNo1PkRlc"/>
+</div>
+<div class="truncate">
+<span class="block font-title-md text-[14px] text-on-surface font-semibold truncate leading-tight">Neon Meridian</span>
+<span class="block font-body-md text-[12px] text-tertiary truncate leading-tight">Nova Kestrel • FLAC 24/96</span>
+</div>
+</div>
+<!-- Transport Controls (48dp Touch Targets) -->
+<div class="flex items-center space-x-1 flex-shrink-0">
+<!-- Cast Icon -->
+<button aria-label="Cast Output" class="w-12 h-12 flex items-center justify-center text-tertiary hover:text-on-surface active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]">cast</span>
+</button>
+<!-- Play / Pause Button -->
+<button aria-label="Pause Track" class="w-12 h-12 flex items-center justify-center text-on-surface hover:text-primary-container active:scale-95 transition-all">
+<div class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface shadow-xs">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">pause</span>
+</div>
+</button>
+<!-- Next Button -->
+<button aria-label="Skip to Next Track" class="w-12 h-12 flex items-center justify-center text-on-surface hover:text-primary-container active:scale-95 transition-all">
+<span class="material-symbols-outlined text-xl">skip_next</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- BOTTOM NAVIGATION BAR (Shared Components JSON Anchor) -->
+<!-- Contextual State: 'Listen' / 'Home' destination mapped directly with style_active_navigation -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-md pt-space-xs pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] h-16 bg-surface/80 backdrop-blur-xl shadow-[0_-4px_20px_-2px_rgba(26,24,22,0.05)]">
+<!-- Destination 1: Listen (Active Tab with style_active_navigation) -->
+<a aria-label="Listen Tab Active" class="flex flex-col items-center justify-center text-primary relative min-w-[48px] min-h-[48px] after:content-[''] after:w-1 after:h-1 after:bg-primary after:rounded-full after:mt-1 active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">headphones</span>
+<span class="font-label-technical text-label-technical mt-0.5">Listen</span>
+</a>
+<!-- Destination 2: Search -->
+<a aria-label="Search" class="flex flex-col items-center justify-center text-tertiary hover:text-primary transition-colors duration-150 min-w-[48px] min-h-[48px] active:scale-95" href="#">
+<span class="material-symbols-outlined text-[22px]">search</span>
+<span class="font-label-technical text-label-technical mt-0.5">Search</span>
+</a>
+<!-- Destination 3: Library -->
+<a aria-label="Library" class="flex flex-col items-center justify-center text-tertiary hover:text-primary transition-colors duration-150 min-w-[48px] min-h-[48px] active:scale-95" href="#">
+<span class="material-symbols-outlined text-[22px]">library_music</span>
+<span class="font-label-technical text-label-technical mt-0.5">Library</span>
+</a>
+<!-- Destination 4: Queue -->
+<a aria-label="Queue" class="flex flex-col items-center justify-center text-tertiary hover:text-primary transition-colors duration-150 min-w-[48px] min-h-[48px] active:scale-95" href="#">
+<span class="material-symbols-outlined text-[22px]">queue_music</span>
+<span class="font-label-technical text-label-technical mt-0.5">Queue</span>
+</a>
+</nav>
+</body></html>

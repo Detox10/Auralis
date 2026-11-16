@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Auralis System States &amp; Error Handlers</title>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed-variant": "#653e00",
+            "on-primary-fixed": "#2a1700",
+            "secondary": "#ecbf89",
+            "on-primary": "#462a00",
+            "surface-container-lowest": "#0d0e10",
+            "surface-container-low": "#1b1c1e",
+            "inverse-surface": "#e3e2e5",
+            "on-error-container": "#ffdad6",
+            "on-primary-container": "#5a3700",
+            "outline": "#70737a",
+            "tertiary-fixed-dim": "#81cfff",
+            "surface-variant": "#343537",
+            "secondary-container": "#624318",
+            "on-surface": "#f5f5f5",
+            "primary-container": "#e89a24",
+            "tertiary-fixed": "#c6e7ff",
+            "on-surface-variant": "#a7a9af",
+            "surface": "#15171a",
+            "error-container": "#93000a",
+            "surface-dim": "#0c0d0f",
+            "tertiary-container": "#36b5f2",
+            "on-info": "#0c0d0f",
+            "background": "#121315",
+            "secondary-fixed": "#ffddb7",
+            "surface-container-highest": "#343537",
+            "surface-tint": "#ffb95d",
+            "primary": "#ffb95d",
+            "inverse-primary": "#855400",
+            "outline-variant": "#524435",
+            "surface-bright": "#38393b",
+            "secondary-fixed-dim": "#ecbf89",
+            "primary-fixed-dim": "#ffb95d",
+            "surface-container-high": "#1c1e22",
+            "error": "#ffb4ab",
+            "primary-fixed": "#ffddb7",
+            "on-secondary": "#462b02",
+            "on-secondary-container": "#ddb17c",
+            "on-tertiary": "#00344b",
+            "on-secondary-fixed": "#2a1700",
+            "on-tertiary-container": "#00445f",
+            "on-secondary-fixed-variant": "#5f4016",
+            "on-tertiary-fixed-variant": "#004c6b",
+            "inverse-on-surface": "#303033",
+            "on-tertiary-fixed": "#001e2d",
+            "info": "#38bdf8",
+            "tertiary": "#81cfff",
+            "on-background": "#e3e2e5",
+            "on-error": "#690005"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "margin": "1rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "title-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "display-lg": ["34px", { "lineHeight": "40px", "letterSpacing": "-0.5px", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.4px", "fontWeight": "700" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: 'liga';
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Touch target debugging helper badge */
+    .touch-target-indicator {
+      min-height: 48px;
+      min-width: 48px;
+    }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface antialiased selection:bg-primary selection:text-on-primary-fixed min-h-screen flex flex-col justify-between">
+<!-- TopAppBar Anchor from Shared Components JSON -->
+<header class="sticky top-0 z-40 flex justify-between items-center w-full px-gutter md:px-margin-tablet bg-surface/80 dark:bg-surface/80 backdrop-blur-xl border-b border-outline-variant/10 dark:border-outline-variant/10 h-16">
+<div class="flex items-center gap-space-sm">
+<div aria-label="User Profile Avatar" class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center border border-outline-variant/20 overflow-hidden">
+<span class="material-symbols-outlined text-primary text-xl">account_circle</span>
+</div>
+<span class="text-headline-md font-headline-md font-bold text-on-surface dark:text-on-surface tracking-tight">Auralis</span>
+</div>
+<!-- Responsive Desktop Nav / Title Anchor -->
+<div class="hidden md:flex items-center gap-space-lg">
+<span class="text-label-sm font-label-sm uppercase tracking-wider text-primary border border-primary/30 px-2.5 py-1 rounded-full bg-primary/10">Design System V2.4</span>
+<span class="text-body-md font-body-md text-on-surface-variant">OLED Dark Substrate (#0C0D0F)</span>
+</div>
+<button aria-label="System Settings" class="touch-target-indicator flex items-center justify-center rounded-full hover:bg-surface-variant/30 dark:hover:bg-surface-variant/30 active:scale-95 transition-transform duration-150 ease-out text-on-surface-variant" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</header>
+<!-- Main Technical Spec Canvas -->
+<main class="flex-1 w-full max-w-3xl mx-auto px-gutter py-space-lg space-y-space-xl pb-28">
+<!-- Header Section -->
+<section class="space-y-space-xs">
+<div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-surface-container-high border border-outline-variant/30 text-primary text-label-sm font-label-sm">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+        Production Spec Sheet
+      </div>
+<h1 class="text-display-lg-mobile md:text-display-lg font-display-lg-mobile md:font-display-lg text-on-surface">Auralis System States &amp; Error Handlers</h1>
+<p class="text-body-md font-body-md text-on-surface-variant">Standardized modal sheets, snackbars, and empty states for fault tolerance.</p>
+</section>
+<!-- SPEC MODULE 2: NETWORK DISCONNECTED (Toast / Inline Banner) -->
+<section class="space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="text-label-sm font-label-sm text-secondary uppercase tracking-wider font-semibold">01 / Connectivity Loss Banner</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Auto-recovering Buffer</span>
+</div>
+<!-- Toast / Inline Banner Component -->
+<div class="relative bg-surface-container-high/90 backdrop-blur-md rounded-xl p-3 border border-outline-variant/40 flex items-center justify-between gap-space-sm shadow-lg">
+<div class="flex items-center gap-3">
+<div class="touch-target-indicator w-10 h-10 rounded-lg bg-surface-dim flex items-center justify-center text-primary-container border border-outline-variant/30 flex-shrink-0">
+<span class="material-symbols-outlined text-xl">wifi_off</span>
+</div>
+<div>
+<p class="text-body-md font-body-md font-medium text-on-surface leading-tight">Network connection lost</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">Seamlessly switched playback to offline cached buffer.</p>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<span class="text-label-sm font-label-sm text-primary px-2 py-1 rounded bg-primary/10 border border-primary/20">CACHED</span>
+<button aria-label="Dismiss toast" class="touch-target-indicator flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-sm">close</span>
+</button>
+</div>
+</div>
+</section>
+<!-- SPEC MODULE 1: TRACK FAILED TO LOAD (Dialog / Bottom Sheet Card) -->
+<section class="space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="text-label-sm font-label-sm text-secondary uppercase tracking-wider font-semibold">02 / Critical Playback Fault Handler</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">WCAG AAA Enforced</span>
+</div>
+<!-- Dialog / Bottom Sheet Card Component -->
+<div class="bg-surface-container-high rounded-xl p-space-lg border border-outline-variant/40 relative shadow-2xl overflow-hidden">
+<!-- Top amber hairline indicator -->
+<div class="absolute top-0 left-0 right-0 h-1 bg-primary-container"></div>
+<!-- Header & Icon -->
+<div class="flex items-start gap-space-md mt-1">
+<div class="w-12 h-12 rounded-xl bg-primary-container/15 border border-primary-container/30 flex items-center justify-center text-primary-container flex-shrink-0">
+<span class="material-symbols-outlined text-2xl">warning</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<h3 class="text-headline-md font-headline-md text-on-surface">Unable to load audio track</h3>
+<span class="text-label-sm font-label-sm px-2 py-0.5 rounded bg-error-container/40 text-error border border-error/30">Error 504</span>
+</div>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1.5">Stream connection to remote node timed out after 3 retries (Error 504 Gateway Timeout).</p>
+</div>
+</div>
+<!-- Spec Diagnostics Micro-badge -->
+<div class="my-space-md p-3 rounded-lg bg-surface-dim/80 border border-outline-variant/20 flex flex-wrap items-center justify-between gap-2 text-label-sm font-label-sm text-on-surface-variant">
+<span>Target Node: <strong class="text-on-surface font-mono">stream-eu-fra.auralis.io</strong></span>
+<span>Buffer: <strong class="text-on-surface">0 / 128 MB</strong></span>
+<span>Latency: <strong class="text-error">TIMEOUT</strong></span>
+</div>
+<!-- 3 Clear Action Buttons with strict 48dp touch targets -->
+<div class="flex flex-col sm:flex-row items-center gap-space-sm pt-2">
+<!-- Retry Stream: Primary Amber -->
+<button class="touch-target-indicator w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-primary-container hover:bg-primary text-surface-dim font-title-md text-title-md font-semibold transition-transform active:scale-95 shadow-md" type="button">
+<span class="material-symbols-outlined text-lg">refresh</span>
+            Retry Stream
+          </button>
+<!-- Play Local Version: Secondary Outlined -->
+<button class="touch-target-indicator w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-surface-variant/40 hover:bg-surface-variant text-on-surface font-title-md text-title-md font-medium border border-outline-variant transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-lg">folder</span>
+            Play Local Version (FLAC)
+          </button>
+<!-- Dismiss: Tertiary text button -->
+<button class="touch-target-indicator w-full sm:w-auto px-5 py-3 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface font-title-md text-title-md transition-colors active:scale-95" type="button">
+            Dismiss
+          </button>
+</div>
+<!-- Annotation Label -->
+<div class="mt-4 pt-3 border-t border-outline-variant/20 flex items-center justify-between text-label-sm font-label-sm text-outline">
+<span>Strict 48dp minimum hit bounding box</span>
+<span>Amber #E89A24 · Surface #1C1E22</span>
+</div>
+</div>
+</section>
+<!-- SPEC MODULE 3: PERMISSION DENIED (Storage Permission Card) -->
+<section class="space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="text-label-sm font-label-sm text-secondary uppercase tracking-wider font-semibold">03 / Android Storage Permission Card</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">System Access State</span>
+</div>
+<div class="bg-surface-container rounded-xl p-space-lg border border-outline-variant/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-space-lg">
+<div class="flex items-start gap-space-md">
+<div class="touch-target-indicator w-12 h-12 rounded-xl bg-surface-dim border border-outline-variant/40 flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-2xl">folder_off</span>
+</div>
+<div>
+<h3 class="text-title-md font-title-md text-on-surface">Storage permission required</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1 max-w-lg">Auralis needs access to read audio files from your device storage to index your local FLAC library.</p>
+</div>
+</div>
+<button class="touch-target-indicator w-full md:w-auto flex-shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary-container text-surface-dim font-title-md text-title-md font-semibold hover:bg-primary transition-transform active:scale-95 shadow-md" type="button">
+<span class="material-symbols-outlined text-lg">settings_applications</span>
+          Open Android Settings
+        </button>
+</div>
+</section>
+<!-- SPEC MODULE 4: EMPTY STATES SPECIFICATION (4 compact visual tiles / cards) -->
+<section class="space-y-space-md">
+<div class="flex items-center justify-between">
+<div>
+<span class="text-label-sm font-label-sm text-secondary uppercase tracking-wider font-semibold">04 / Zero Data Specifications</span>
+<h2 class="text-headline-md font-headline-md text-on-surface">Empty States Architecture</h2>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">4 Standard Archetypes</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Tile A: No Downloads -->
+<div class="bg-surface-container-high rounded-xl p-space-md border border-outline-variant/30 flex flex-col justify-between hover:border-outline-variant/70 transition-colors">
+<div class="space-y-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-dim flex items-center justify-center text-primary border border-outline-variant/20">
+<span class="material-symbols-outlined">download</span>
+</div>
+<div>
+<h4 class="text-title-md font-title-md text-on-surface font-semibold">No Downloads</h4>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1">Nothing downloaded yet. Tap the download icon on any album or track to listen offline.</p>
+</div>
+</div>
+<div class="pt-space-md mt-space-md border-t border-outline-variant/15 flex items-center justify-between">
+<span class="text-label-sm font-label-sm text-outline">Offline Storage: 0 MB</span>
+<span class="text-label-sm font-label-sm text-primary font-medium flex items-center gap-1">
+              Browse Tracks
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</span>
+</div>
+</div>
+<!-- Tile B: No Favorites -->
+<div class="bg-surface-container-high rounded-xl p-space-md border border-outline-variant/30 flex flex-col justify-between hover:border-outline-variant/70 transition-colors">
+<div class="space-y-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-dim flex items-center justify-center text-primary border border-outline-variant/20">
+<span class="material-symbols-outlined">favorite_border</span>
+</div>
+<div>
+<h4 class="text-title-md font-title-md text-on-surface font-semibold">No Favorites</h4>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1">Your loved tracks will appear here. Heart songs during playback.</p>
+</div>
+</div>
+<div class="pt-space-md mt-space-md border-t border-outline-variant/15 flex items-center justify-between">
+<span class="text-label-sm font-label-sm text-outline">0 Track Signatures</span>
+<span class="text-label-sm font-label-sm text-primary font-medium flex items-center gap-1">
+              Explore Charts
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</span>
+</div>
+</div>
+<!-- Tile C: No Search History -->
+<div class="bg-surface-container-high rounded-xl p-space-md border border-outline-variant/30 flex flex-col justify-between hover:border-outline-variant/70 transition-colors">
+<div class="space-y-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-dim flex items-center justify-center text-primary border border-outline-variant/20">
+<span class="material-symbols-outlined">history</span>
+</div>
+<div>
+<h4 class="text-title-md font-title-md text-on-surface font-semibold">No Search History</h4>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1">No recent searches. Try searching for an artist, track, or synth preset.</p>
+</div>
+</div>
+<div class="pt-space-md mt-space-md border-t border-outline-variant/15 flex items-center justify-between">
+<span class="text-label-sm font-label-sm text-outline">Indexed: 142k Files</span>
+<span class="text-label-sm font-label-sm text-primary font-medium flex items-center gap-1">
+              Quick Filter
+              <span class="material-symbols-outlined text-sm">tune</span>
+</span>
+</div>
+</div>
+<!-- Tile D: No Playlists -->
+<div class="bg-surface-container-high rounded-xl p-space-md border border-outline-variant/30 flex flex-col justify-between hover:border-outline-variant/70 transition-colors">
+<div class="space-y-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-dim flex items-center justify-center text-primary border border-outline-variant/20">
+<span class="material-symbols-outlined">queue_music</span>
+</div>
+<div>
+<h4 class="text-title-md font-title-md text-on-surface font-semibold">No Playlists</h4>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1">Create your first mix. Group tracks by atmosphere or listening session.</p>
+</div>
+</div>
+<div class="pt-space-md mt-space-md border-t border-outline-variant/15 flex items-center justify-between">
+<button class="touch-target-indicator w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary-container text-surface-dim font-title-md text-title-md font-semibold hover:bg-primary transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-base">add</span>
+              Create Playlist
+            </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Contextual Mini Audio Card showcasing Active Fallback context -->
+<section class="p-4 rounded-xl bg-surface-container border border-outline-variant/20 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-12 h-12 rounded-md bg-surface-dim border border-outline-variant/30 flex items-center justify-center overflow-hidden flex-shrink-0">
+<span class="material-symbols-outlined text-secondary text-2xl">graphic_eq</span>
+</div>
+<div class="truncate">
+<p class="text-title-md font-title-md text-on-surface truncate">Midnight Cartography · Nova Kestrel</p>
+<p class="text-body-md font-body-md text-on-surface-variant truncate">Offline Backup Active • 96kHz / 24bit FLAC</p>
+</div>
+</div>
+<div class="flex items-center gap-1 flex-shrink-0">
+<button aria-label="Toggle Playback" class="touch-target-indicator flex items-center justify-center text-primary hover:text-on-surface">
+<span class="material-symbols-outlined text-2xl">pause</span>
+</button>
+</div>
+</section>
+</main>
+<!-- BottomNavBar Anchor from Shared Components JSON -->
+<!-- Active state autonomously set to "Library" as this is system states/storage/local audio management -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter pb-safe pt-2 h-16 bg-surface-container/70 dark:bg-surface-container/70 backdrop-blur-2xl border-t border-outline-variant/15 dark:border-outline-variant/15 shadow-lg shadow-black/40">
+<!-- Home (Inactive) -->
+<button aria-label="Home" class="touch-target-indicator flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150 ease-out" type="button">
+<span class="material-symbols-outlined">home</span>
+<span class="text-label-sm font-label-sm mt-0.5">Home</span>
+</button>
+<!-- Explore (Inactive) -->
+<button aria-label="Explore" class="touch-target-indicator flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150 ease-out" type="button">
+<span class="material-symbols-outlined">explore</span>
+<span class="text-label-sm font-label-sm mt-0.5">Explore</span>
+</button>
+<!-- Library (ACTIVE STATE: Maps directly to System Storage, Local Tracks & State specifications) -->
+<button aria-label="Library" class="touch-target-indicator flex flex-col items-center justify-center text-primary dark:text-primary relative after:content-[''] after:w-1 after:h-1 after:bg-primary after:rounded-full after:mt-1 active:scale-95 transition-transform duration-150 ease-out" type="button">
+<span class="material-symbols-outlined">library_music</span>
+<span class="text-label-sm font-label-sm font-semibold mt-0.5">Library</span>
+</button>
+<!-- Search (Inactive) -->
+<button aria-label="Search" class="touch-target-indicator flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150 ease-out" type="button">
+<span class="material-symbols-outlined">search</span>
+<span class="text-label-sm font-label-sm mt-0.5">Search</span>
+</button>
+</nav>
+</body></html>

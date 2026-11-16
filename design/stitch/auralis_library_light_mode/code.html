@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Auralis — Library Interactive States</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed-variant": "#6b3b00",
+            "primary-container": "#a35c00",
+            "surface-container": "#efeeeb",
+            "secondary-fixed": "#ffddb7",
+            "tertiary-fixed": "#e8e1da",
+            "on-primary-fixed": "#2d1600",
+            "surface": "#fbf9f6",
+            "error-container": "#ffdad6",
+            "inverse-primary": "#ffb876",
+            "surface-container-low": "#f5f3f0",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#8d4f00",
+            "on-secondary-fixed-variant": "#653e00",
+            "secondary": "#855400",
+            "secondary-container": "#ffad38",
+            "on-tertiary-fixed": "#1e1b17",
+            "on-secondary-fixed": "#2a1700",
+            "surface-container-lowest": "#ffffff",
+            "outline": "#867465",
+            "tertiary-fixed-dim": "#ccc6be",
+            "tertiary-container": "#716d67",
+            "secondary-fixed-dim": "#ffb95d",
+            "on-background": "#1b1c1a",
+            "error": "#ba1a1a",
+            "surface-container-high": "#eae8e5",
+            "surface-dim": "#dbdad7",
+            "background": "#fbf9f6",
+            "primary-fixed-dim": "#ffb876",
+            "primary": "#804700",
+            "inverse-surface": "#30312f",
+            "on-tertiary-fixed-variant": "#4a4641",
+            "surface-variant": "#e4e2df",
+            "surface-bright": "#fbf9f6",
+            "tertiary": "#58554f",
+            "on-primary": "#ffffff",
+            "outline-variant": "#d9c2b2",
+            "on-surface-variant": "#534437",
+            "on-primary-container": "#ffeee2",
+            "surface-container-highest": "#e4e2df",
+            "primary-fixed": "#ffdcc0",
+            "on-error-container": "#93000a",
+            "on-tertiary-container": "#f7f0e8",
+            "on-secondary-container": "#6d4400",
+            "on-error": "#ffffff",
+            "on-surface": "#1b1c1a",
+            "inverse-on-surface": "#f2f0ed",
+            "on-secondary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin-desktop": "2.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "margin-tablet": "1.5rem",
+            "margin": "1rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "space-2xl": "3rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "label-technical": ["JetBrains Mono"],
+            "headline-xl-mobile": ["Epilogue"],
+            "title-lg": ["Manrope"],
+            "headline-xl": ["Epilogue"],
+            "label-lg": ["Manrope"],
+            "headline-md": ["Epilogue"],
+            "headline-lg": ["Epilogue"],
+            "title-md": ["Manrope"],
+            "caption": ["Manrope"],
+            "body-md": ["Manrope"],
+            "body-lg": ["Manrope"]
+          },
+          "fontSize": {
+            "label-technical": ["11px", {"lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500"}],
+            "headline-xl-mobile": ["30px", {"lineHeight": "38px", "letterSpacing": "-0.015em", "fontWeight": "600"}],
+            "title-lg": ["18px", {"lineHeight": "24px", "fontWeight": "700"}],
+            "headline-xl": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+            "label-lg": ["13px", {"lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+            "headline-md": ["22px", {"lineHeight": "28px", "fontWeight": "600"}],
+            "headline-lg": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+            "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}],
+            "caption": ["11px", {"lineHeight": "16px", "fontWeight": "500"}],
+            "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+            "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 24px;
+      line-height: 1;
+      display: inline-block;
+    }
+    .material-symbols-outlined.fill-icon {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Ambient artwork glow */
+    .artwork-glow {
+      filter: blur(36px);
+      opacity: 0.16;
+      transform: translateZ(0);
+    }
+    /* Touch target hit indicator dashed styling */
+    .hit-box-guide {
+      background-image: repeating-linear-gradient(0deg, #a35c00, #a35c00 4px, transparent 4px, transparent 8px),
+                        repeating-linear-gradient(90deg, #a35c00, #a35c00 4px, transparent 4px, transparent 8px),
+                        repeating-linear-gradient(180deg, #a35c00, #a35c00 4px, transparent 4px, transparent 8px),
+                        repeating-linear-gradient(270deg, #a35c00, #a35c00 4px, transparent 4px, transparent 8px);
+      background-size: 1px 100%, 100% 1px, 1px 100%, 100% 1px;
+      background-position: 0 0, 0 0, 100% 0, 0 100%;
+      background-repeat: no-repeat;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased min-h-screen selection:bg-secondary-fixed selection:text-on-secondary-fixed flex justify-center">
+<!-- Main Mobile/Tablet Device Viewport Wrapper -->
+<div class="relative w-full max-w-md md:max-w-2xl lg:max-w-4xl min-h-screen bg-background pb-44 shadow-2xl overflow-x-hidden">
+<!-- TopAppBar (Anchored Shared Component) -->
+<header class="fixed top-0 left-0 w-full z-40 bg-surface/80 backdrop-blur-xl shadow-sm px-space-md h-14 flex items-center justify-between transition-all duration-150">
+<div class="flex items-center gap-3">
+<!-- Leading Avatar Target (48dp Floor) -->
+<div class="relative w-12 h-12 flex items-center justify-center">
+<div aria-label="User Profile Avatar" class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant/30 flex items-center justify-center text-primary font-bold text-label-lg overflow-hidden shadow-sm">
+<span class="font-headline-md text-[13px] text-primary">AK</span>
+</div>
+</div>
+<div class="flex flex-col">
+<h1 class="text-title-lg font-title-lg font-bold text-on-surface tracking-tight leading-none">Library</h1>
+<span class="font-label-technical text-label-technical text-tertiary">143 ALBUMS • LOSSLESS</span>
+</div>
+</div>
+<!-- Action Trailing Group with 48dp Interactive Touch Targets -->
+<div class="flex items-center gap-1">
+<!-- Search Trigger -->
+<button aria-label="Search Library" class="relative min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full hover:bg-surface-container active:scale-95 transition-all text-on-surface" title="Search Library">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+<!-- Contrast annotation badge -->
+<span class="absolute -top-1 -right-1 text-[9px] font-label-technical bg-surface-container-highest px-1 rounded text-primary border border-outline-variant/40 hidden sm:block">7.8:1</span>
+</button>
+<!-- Sort Menu Trigger -->
+<button aria-label="Sort Options" class="relative min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full hover:bg-surface-container active:scale-95 transition-all text-on-surface" title="Sort Menu">
+<span class="material-symbols-outlined" data-icon="tune">tune</span>
+</button>
+<!-- Settings Trailing Icon (as per JSON anchor) -->
+<button aria-label="Settings" class="relative min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full hover:bg-surface-container active:scale-95 transition-all text-on-surface" title="Settings">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-20 px-4 md:px-8 space-y-6">
+<!-- Spec & Ergonomics Diagnostic Strip (Interactive Annotations Banner) -->
+<section class="bg-surface-container-low border border-outline-variant/30 rounded-xl p-3 flex items-center justify-between flex-wrap gap-2 text-label-technical font-label-technical">
+<div class="flex items-center gap-2 text-on-surface">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="text-primary-container font-semibold">ACOUSTIC STACK ACTIVE</span>
+<span class="text-tertiary">| FLAC 192kHz/24-Bit Direct</span>
+</div>
+<div class="flex items-center gap-3 text-tertiary">
+<span class="bg-surface px-2 py-0.5 rounded border border-outline-variant/30 text-[10px]">Min Touch 48x48dp</span>
+<span class="bg-surface px-2 py-0.5 rounded border border-outline-variant/30 text-[10px] text-primary">WCAG AAA ≥ 7.0:1</span>
+</div>
+</section>
+<!-- Segmented View Toggle: Populated View vs Empty State View -->
+<section class="w-full">
+<div class="bg-surface-container p-1 rounded-xl flex items-center justify-between gap-1 shadow-inner" role="tablist">
+<button aria-selected="true" class="flex-1 min-h-[48px] rounded-lg bg-surface-container-lowest text-primary font-label-lg text-label-lg font-bold shadow-[0_2px_8px_-1px_rgba(26,24,22,0.08)] flex items-center justify-center gap-2 transition-all" role="tab">
+<span class="material-symbols-outlined text-[18px] fill-icon" data-icon="collections_bookmark">collections_bookmark</span>
+<span>Populated View</span>
+<span class="bg-primary/10 text-primary px-1.5 py-0.5 rounded-full text-[10px] font-label-technical font-bold">143</span>
+</button>
+<button aria-selected="false" class="flex-1 min-h-[48px] rounded-lg text-tertiary hover:text-on-surface font-label-lg text-label-lg flex items-center justify-center gap-2 transition-colors active:scale-95" role="tab">
+<span class="material-symbols-outlined text-[18px]" data-icon="inbox">inbox</span>
+<span>Empty State View</span>
+</button>
+</div>
+</section>
+<!-- Category Navigation Rows with Interactive State Demonstration -->
+<section class="space-y-2">
+<div class="flex items-center justify-between px-1">
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight">Audio Collections</h2>
+<span class="font-label-technical text-label-technical text-tertiary">STATE TEST BENCH</span>
+</div>
+<!-- Surface Card with Sub-rows -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 shadow-[0_4px_20px_-2px_rgba(26,24,22,0.04)] divide-y divide-surface-container overflow-hidden">
+<!-- Row 1: Playlists (Default Rest State) -->
+<div class="relative group flex items-center justify-between p-3.5 hover:bg-surface-container-low transition-colors cursor-pointer min-h-[64px]">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant/20 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="queue_music">queue_music</span>
+</div>
+<div>
+<p class="font-title-md text-title-md text-on-surface leading-snug">Playlists</p>
+<p class="font-body-md text-caption text-tertiary">Custom acoustic groupings &amp; mixes</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-technical text-label-technical text-tertiary bg-surface-container px-2 py-0.5 rounded-full">18</span>
+<span class="material-symbols-outlined text-outline-variant" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- Row 2: Downloaded (PRESENCE OF PRESSED STATE ANNOTATION) -->
+<div class="relative bg-[#E7E3DC] scale-[0.98] transition-all duration-150 p-3.5 flex items-center justify-between cursor-pointer min-h-[64px] rounded-lg shadow-inner ring-2 ring-primary/20">
+<!-- Annotation Tag -->
+<div class="absolute -top-2.5 right-6 z-10 bg-primary text-on-primary font-label-technical text-[10px] px-2 py-0.5 rounded-full shadow-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+              Pressed State (8% overlay • scale 0.98)
+            </div>
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-lg bg-surface-container border border-outline/30 flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined fill-icon" data-icon="download_done">download_done</span>
+</div>
+<div>
+<p class="font-title-md text-title-md text-on-surface font-semibold leading-snug">Downloaded</p>
+<p class="font-body-md text-caption text-on-surface-variant font-medium">Stored bit-perfect in device memory</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-technical text-label-technical text-on-primary-fixed-variant bg-primary-fixed px-2 py-0.5 rounded-full font-bold">42</span>
+<span class="material-symbols-outlined text-primary" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- Row 3: Albums (Normal State) -->
+<div class="relative group flex items-center justify-between p-3.5 hover:bg-surface-container-low transition-colors cursor-pointer min-h-[64px]">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant/20 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="album">album</span>
+</div>
+<div>
+<p class="font-title-md text-title-md text-on-surface leading-snug">Albums</p>
+<p class="font-body-md text-caption text-tertiary">Full catalog releases &amp; EPs</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-technical text-label-technical text-tertiary bg-surface-container px-2 py-0.5 rounded-full">64</span>
+<span class="material-symbols-outlined text-outline-variant" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- Row 4: Artists (SHOW DISABLED / MUTED STATE) -->
+<div aria-disabled="true" class="relative flex items-center justify-between p-3.5 bg-surface-container-low/50 opacity-40 cursor-not-allowed min-h-[64px]">
+<!-- Disabled State Annotation Tag -->
+<div class="absolute -top-2.5 left-6 z-10 bg-tertiary text-on-tertiary font-label-technical text-[10px] px-2 py-0.5 rounded-full shadow-sm">
+              Disabled / Muted State (38% Opacity)
+            </div>
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined" data-icon="lock">lock</span>
+</div>
+<div>
+<p class="font-title-md text-title-md text-on-surface-variant font-medium leading-snug">Subscribed producers (0)</p>
+<p class="font-body-md text-caption text-tertiary">Offline lock enabled • Reconnect DAC</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-technical text-label-technical text-tertiary bg-surface-container px-2 py-0.5 rounded-full">0</span>
+<span class="material-symbols-outlined text-outline-variant" data-icon="lock_outline">lock_outline</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Pinned Section: 'Late Night Synthesis' Station Card -->
+<section class="space-y-3">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container fill-icon text-[18px]" data-icon="push_pin">push_pin</span>
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight">Pinned Station</h2>
+</div>
+<span class="font-label-technical text-label-technical text-primary font-semibold">STATION MASTER</span>
+</div>
+<div class="relative overflow-hidden bg-[#F2EFEB] rounded-xl border border-outline-variant/40 p-4 shadow-[0_4px_20px_-2px_rgba(26,24,22,0.05)] flex items-center justify-between group">
+<!-- Background Ambient Warm Diffusion Pattern -->
+<div class="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-secondary-container/20 blur-2xl pointer-events-none"></div>
+<div class="flex items-center gap-4 z-10">
+<!-- Pin Badge & Vinyl Stack Graphic -->
+<div class="relative w-16 h-16 rounded-xl bg-surface-container-lowest shadow-md flex items-center justify-center border border-outline-variant/30 flex-shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[30px]" data-icon="graphic_eq">graphic_eq</span>
+<!-- Amber Pin Badge Indicator -->
+<span class="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[14px] fill-icon" data-icon="push_pin">push_pin</span>
+</span>
+</div>
+<div class="space-y-0.5">
+<div class="flex items-center gap-2">
+<span class="font-label-technical text-label-technical uppercase bg-secondary-fixed text-on-secondary-fixed-variant px-1.5 py-0.5 rounded font-bold">24-Bit / 96kHz</span>
+<span class="font-caption text-caption text-tertiary">Radio Flow</span>
+</div>
+<h3 class="font-title-lg text-title-lg font-bold text-on-surface tracking-tight">Late Night Synthesis</h3>
+<p class="font-body-md text-caption text-tertiary">34 Tracks curated • Ambient &amp; Modular</p>
+</div>
+</div>
+<!-- Circular Play Button (48dp Touch Target Floor) -->
+<div class="z-10 relative">
+<button aria-label="Play Station" class="w-12 h-12 rounded-full bg-primary-container hover:bg-primary text-on-primary flex items-center justify-center shadow-[0_4px_16px_rgba(232,154,36,0.35)] active:scale-90 transition-transform duration-150">
+<span class="material-symbols-outlined fill-icon text-[24px]" data-icon="play_arrow">play_arrow</span>
+</button>
+<!-- 48dp Touch Target Guideline Annotation for review -->
+<div class="absolute inset-0 -m-1 border border-primary/30 rounded-full pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"></div>
+</div>
+</div>
+</section>
+<!-- 'Recently Added' Section -->
+<section class="space-y-4">
+<!-- Section Header with Sort Dropdown Pill -->
+<div class="flex items-center justify-between px-1">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight">Recently Added</h2>
+<p class="font-caption text-caption text-tertiary">Sorted chronologically by ingest date</p>
+</div>
+<!-- Sort Dropdown Pill with 48dp Hit Box Envelope -->
+<div class="relative flex items-center">
+<button aria-label="Sort by Recently Added" class="min-h-[48px] px-3.5 py-2 rounded-full bg-surface-container border border-outline-variant/30 text-on-surface font-label-lg text-label-lg flex items-center gap-1.5 hover:bg-surface-container-high transition-colors active:scale-95 shadow-sm">
+<span class="font-semibold">Recently added</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="arrow_drop_down">arrow_drop_down</span>
+</button>
+</div>
+</div>
+<!-- 2-Column Cover Art Bento Grid -->
+<div class="grid grid-cols-2 gap-4">
+<!-- Card Col 1: 'Midnight Cartography' - Nova Kestrel -->
+<div class="relative group bg-surface-container-lowest rounded-2xl p-3 border border-outline-variant/20 shadow-[0_4px_20px_-2px_rgba(26,24,22,0.04)] hover:shadow-md transition-all flex flex-col justify-between">
+<div>
+<!-- Album Artwork with Atmospheric Aura -->
+<div class="relative w-full aspect-square rounded-xl overflow-hidden bg-surface-container-high mb-3">
+<img alt="Midnight Cartography Album Artwork" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida/AEtjO1Xga7b0O12vpGAZtrVm7Ssl7TkylD2twfQBD4Hr6TZQ48I0BiKPJ6DQnOPPr7e03MY-YaudwduQfYfZ1xqTKLsV1e732RUVKnPJxvPPK1hsPlwwyyLLFtLqkwoH9fA1VmseJqKTIsGzzlB7Lz1o0N61nBq2V4AH4w4EtbiXRE1bdQW-Sn60xGQMCW7Ygy-CV4ojmo2zOzD84xMOyA_sZA0ACN5WfNdBQtklWLrz7elSoxum0vyVNo1PkRlc"/>
+<div class="absolute top-2 right-2 bg-inverse-surface/80 backdrop-blur-md px-1.5 py-0.5 rounded text-[10px] font-label-technical text-inverse-on-surface">
+                  FLAC
+                </div>
+</div>
+<h4 class="font-title-md text-title-md text-on-surface truncate font-bold">Midnight Cartography</h4>
+<p class="font-body-md text-caption text-on-surface-variant truncate">Nova Kestrel • 2024</p>
+</div>
+<div class="mt-3 pt-2 border-t border-surface-container flex items-center justify-between">
+<span class="font-label-technical text-label-technical text-tertiary">192 kHz / 24-Bit</span>
+<button aria-label="Quick Play" class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-primary active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[20px]" data-icon="play_circle">play_circle</span>
+</button>
+</div>
+</div>
+<!-- Card Col 2: 'Slow Electric' - Mira Solenne (SHOW SELECTED STATE) -->
+<div class="relative bg-surface-container-lowest rounded-2xl p-3 border-2 border-primary-container shadow-[0_4px_20px_-2px_rgba(163,92,0,0.15)] ring-4 ring-primary-container/10 flex flex-col justify-between">
+<!-- Annotation Badge for Design System Review -->
+<div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 bg-primary-container text-on-primary font-label-technical text-[10px] px-2.5 py-0.5 rounded-full shadow whitespace-nowrap flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]" data-icon="check">check</span>
+              Selected State (2dp Ring • 6% Tint)
+            </div>
+<!-- Artwork Container with 6% Amber Overlay Tint -->
+<div>
+<div class="relative w-full aspect-square rounded-xl overflow-hidden bg-surface-container-high mb-3">
+<img alt="Slow Electric Album Cover" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1X4wrdJHEtKuE_wByc0GpBiVicoO6OwXF1giuMzIfVf_l0b_PmXOCWnJ4qZZ6SOOOa5RRlviB1FogtiZFdQLl2Sel8AdbWM-7Mln70tlIdrVyNfmXWyEdBEM94QFE627eCwRVOKBF9XTeRrIIDnwJU313VlSc-hhcQFd0-GDj6SfnOk2EPnxXIkrVM5BRpXkdKfGBN4KYTE5E5Ixm7dnSgMjAO4qmrYGLHkr8A34pgpgvt0UNSo0eIrwz8j"/>
+<!-- 6% Amber Overlay Tint -->
+<div class="absolute inset-0 bg-primary-container/15 pointer-events-none"></div>
+<!-- Selected Checkmark Badge in Amber -->
+<div class="absolute top-2 right-2 w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[18px] font-bold" data-icon="check">check</span>
+</div>
+<div class="absolute bottom-2 left-2 bg-surface-container-lowest/90 backdrop-blur-md px-1.5 py-0.5 rounded text-[10px] font-label-technical text-primary font-bold">
+                  MASTER
+                </div>
+</div>
+<h4 class="font-title-md text-title-md text-on-surface truncate font-bold">Slow Electric</h4>
+<p class="font-body-md text-caption text-primary-container font-medium truncate">Mira Solenne • 2024</p>
+</div>
+<div class="mt-3 pt-2 border-t border-primary-fixed flex items-center justify-between">
+<span class="font-label-technical text-label-technical text-primary-container font-bold">SELECTED (1)</span>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-primary-container" title="Add to Queue">
+<span class="material-symbols-outlined text-[20px]" data-icon="playlist_add">playlist_add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Card Col 3: 'Paper Lanterns' - The Velvet Hours -->
+<div class="relative group bg-surface-container-lowest rounded-2xl p-3 border border-outline-variant/20 shadow-[0_4px_20px_-2px_rgba(26,24,22,0.04)] hover:shadow-md transition-all flex flex-col justify-between">
+<div>
+<div class="relative w-full aspect-square rounded-xl overflow-hidden bg-surface-container-high mb-3">
+<img alt="Paper Lanterns Album Cover" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida/AEtjO1VEf-VnJS72G4ayiYEu-8HirGcIBdZoX75WZ0Nu_hPxGDRA0b1vDqkAJAmIcH-xlmWMib99b5WKy4mbRCX2Up4uPFQdeg97gM0Www4Qj_-Guc9Z4-bCVEpKegiYB0a69GVpKz9HUZGMz9UVrqrntd0t71KwXzWdKhBnZ7kVpdrzFkN9DeKJz5e_r55JUf49tgC5KwKZfsaSiKFkc-NBwIqniMOb5Z-KW-rtVTRyrRXf_iF4VIX1_r2i63ht"/>
+<div class="absolute top-2 right-2 bg-inverse-surface/80 backdrop-blur-md px-1.5 py-0.5 rounded text-[10px] font-label-technical text-inverse-on-surface">
+                  DSD 64
+                </div>
+</div>
+<h4 class="font-title-md text-title-md text-on-surface truncate font-bold">Paper Lanterns</h4>
+<p class="font-body-md text-caption text-on-surface-variant truncate">The Velvet Hours • 2023</p>
+</div>
+<div class="mt-3 pt-2 border-t border-surface-container flex items-center justify-between">
+<span class="font-label-technical text-label-technical text-tertiary">DSD 2.8 MHz</span>
+<button aria-label="Quick Play" class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-primary active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[20px]" data-icon="play_circle">play_circle</span>
+</button>
+</div>
+</div>
+<!-- Card Col 4: Empty Variant Preview Card 'Resonant Spectra' -->
+<div class="relative bg-surface-container-low/60 rounded-2xl p-3 border-2 border-dashed border-outline-variant/50 flex flex-col justify-between items-center text-center group hover:bg-surface-container-low transition-colors">
+<!-- Hit envelope indicator badge -->
+<div class="w-full flex justify-end">
+<span class="font-label-technical text-[10px] text-tertiary bg-surface px-1.5 py-0.5 rounded border border-outline-variant/30">CTA Empty</span>
+</div>
+<div class="my-auto py-2 flex flex-col items-center">
+<div class="w-14 h-14 rounded-full bg-surface-container border border-outline-variant/40 flex items-center justify-center text-primary mb-2 shadow-inner">
+<span class="material-symbols-outlined text-[28px]" data-icon="library_add">library_add</span>
+</div>
+<h4 class="font-title-md text-title-md text-on-surface font-semibold">Resonant Spectra</h4>
+<p class="font-body-md text-caption text-tertiary mt-1 px-2">Your Library is waiting • Explore sounds</p>
+</div>
+<!-- Exploration CTA (Min 48dp height requirement compliant) -->
+<button class="w-full min-h-[48px] rounded-xl bg-surface-container hover:bg-surface-container-high active:scale-95 transition-all text-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-1.5 shadow-sm border border-outline-variant/30">
+<span class="material-symbols-outlined text-[18px]" data-icon="explore">explore</span>
+<span>Discover Now</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Technical Audio Architecture Footer Callout -->
+<section class="bg-surface-container rounded-xl p-4 border border-outline-variant/20 flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed-variant flex-shrink-0">
+<span class="material-symbols-outlined" data-icon="graphic_eq">graphic_eq</span>
+</div>
+<div>
+<p class="font-title-md text-[14px] text-on-surface font-bold">Bit-Perfect Audio Output (Exclusive Mode)</p>
+<p class="font-body-md text-caption text-tertiary">Android OpenSL ES bypassed. Native DAC streaming active via USB Audio 2.0.</p>
+</div>
+</section>
+</main>
+<!-- Persistent Floating Glass Mini-Player (Pinned above bottom navigation) -->
+<aside class="fixed bottom-20 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md md:max-w-xl z-50">
+<div class="relative bg-surface-container-lowest/85 backdrop-blur-2xl rounded-2xl border border-white/80 shadow-[0_8px_30px_rgb(26,24,22,0.12)] p-2.5 flex items-center justify-between overflow-hidden">
+<!-- Continuous 2dp Accent Progress Hairline at container's top edge -->
+<div class="absolute top-0 left-0 w-full h-[2.5px] bg-surface-container">
+<div class="h-full bg-primary-container w-[58%]"></div>
+</div>
+<!-- Track Info & Thumbnail -->
+<div class="flex items-center gap-3 overflow-hidden pr-2">
+<div class="relative w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 shadow-sm border border-outline-variant/20">
+<img alt="Now Playing Thumbnail" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1Xga7b0O12vpGAZtrVm7Ssl7TkylD2twfQBD4Hr6TZQ48I0BiKPJ6DQnOPPr7e03MY-YaudwduQfYfZ1xqTKLsV1e732RUVKnPJxvPPK1hsPlwwyyLLFtLqkwoH9fA1VmseJqKTIsGzzlB7Lz1o0N61nBq2V4AH4w4EtbiXRE1bdQW-Sn60xGQMCW7Ygy-CV4ojmo2zOzD84xMOyA_sZA0ACN5WfNdBQtklWLrz7elSoxum0vyVNo1PkRlc"/>
+</div>
+<div class="truncate">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+<p class="font-title-md text-title-md text-on-surface truncate font-bold leading-tight">Midnight Cartography</p>
+</div>
+<p class="font-body-md text-caption text-tertiary truncate">Nova Kestrel • FLAC 192k/24b</p>
+</div>
+</div>
+<!-- Transport Controls (Ensuring 48dp Interactive Targets) -->
+<div class="flex items-center gap-0.5 flex-shrink-0">
+<!-- Favorite Toggle Button -->
+<button aria-label="Favorite Track" class="min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full hover:bg-surface-container active:scale-90 text-tertiary hover:text-primary transition-all">
+<span class="material-symbols-outlined text-[22px]" data-icon="favorite_border">favorite_border</span>
+</button>
+<!-- Primary Play/Pause Button Capsule -->
+<button aria-label="Pause Audio" class="min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full bg-secondary-container text-on-secondary-container hover:bg-primary-container hover:text-on-primary active:scale-95 transition-all shadow-md">
+<span class="material-symbols-outlined fill-icon text-[24px]" data-icon="pause">pause</span>
+</button>
+<!-- Next Track Button -->
+<button aria-label="Next Track" class="min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full hover:bg-surface-container active:scale-90 text-on-surface transition-all">
+<span class="material-symbols-outlined text-[24px]" data-icon="skip_next">skip_next</span>
+</button>
+</div>
+</div>
+</aside>
+<!-- BottomNavBar (Anchored Shared Component) -->
+<!-- Note: Separation logic from JSON is strictly respected; 'Library' is active destination with darkened amber indicator -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-md pt-space-xs pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] h-16 bg-surface/80 backdrop-blur-xl border-t border-outline-variant/40 dark:border-outline/30 shadow-[0_-4px_20px_-2px_rgba(26,24,22,0.05)]">
+<!-- Destination 1: Listen (Inactive) -->
+<a aria-label="Listen Tab" class="flex flex-col items-center justify-center text-tertiary dark:text-tertiary-fixed-dim min-w-[48px] min-h-[48px] hover:text-primary transition-colors duration-150 active:scale-95" href="#listen">
+<span class="material-symbols-outlined" data-icon="headphones">headphones</span>
+<span class="font-label-technical text-label-technical mt-0.5">Listen</span>
+</a>
+<!-- Destination 2: Search (Inactive) -->
+<a aria-label="Search Tab" class="flex flex-col items-center justify-center text-tertiary dark:text-tertiary-fixed-dim min-w-[48px] min-h-[48px] hover:text-primary transition-colors duration-150 active:scale-95" href="#search">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+<span class="font-label-technical text-label-technical mt-0.5">Search</span>
+</a>
+<!-- Destination 3: Library (ACTIVE DESTINATION: Mapped to screen intent) -->
+<!-- Executes JSON style_active_navigation verbatim with darkened amber active treatment -->
+<a aria-current="page" aria-label="Library Tab Active" class="flex flex-col items-center justify-center text-primary dark:text-inverse-primary relative min-w-[48px] min-h-[48px] after:content-[''] after:w-1.5 after:h-1.5 after:bg-primary-container dark:after:bg-inverse-primary after:rounded-full after:mt-1 font-bold" href="#library">
+<span class="material-symbols-outlined fill-icon text-primary-container" data-icon="library_music">library_music</span>
+<span class="font-label-technical text-label-technical text-primary-container font-bold mt-0.5">Library</span>
+</a>
+<!-- Destination 4: Queue (Inactive) -->
+<a aria-label="Queue Tab" class="flex flex-col items-center justify-center text-tertiary dark:text-tertiary-fixed-dim min-w-[48px] min-h-[48px] hover:text-primary transition-colors duration-150 active:scale-95" href="#queue">
+<span class="material-symbols-outlined" data-icon="queue_music">queue_music</span>
+<span class="font-label-technical text-label-technical mt-0.5">Queue</span>
+</a>
+</nav>
+</div>
+</body></html>

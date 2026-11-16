@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Auralis — Search</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container": "#1f2022",
+            "on-secondary-fixed": "#2a1700",
+            "on-background": "#e3e2e5",
+            "surface-container-low": "#1b1c1e",
+            "inverse-on-surface": "#303033",
+            "on-primary-container": "#5a3700",
+            "secondary-container": "#624318",
+            "tertiary-fixed": "#c6e7ff",
+            "inverse-primary": "#855400",
+            "surface-bright": "#38393b",
+            "primary-fixed": "#ffddb7",
+            "primary": "#ffb95d",
+            "surface": "#15171a",
+            "on-error-container": "#ffdad6",
+            "secondary": "#ecbf89",
+            "on-surface": "#e3e2e5",
+            "surface-container-lowest": "#08080a",
+            "on-info": "#0c0d0f",
+            "info": "#38bdf8",
+            "outline": "#70737a",
+            "surface-container-high": "#1c1e22",
+            "tertiary-fixed-dim": "#81cfff",
+            "error-container": "#93000a",
+            "on-secondary-container": "#ddb17c",
+            "primary-container": "#2a1e0c",
+            "on-primary": "#462a00",
+            "on-tertiary": "#00344b",
+            "surface-tint": "#ffb95d",
+            "on-error": "#690005",
+            "tertiary": "#81cfff",
+            "tertiary-container": "#36b5f2",
+            "on-surface-variant": "#a7a9af",
+            "on-primary-fixed": "#2a1700",
+            "surface-container-highest": "#24262b",
+            "background": "#121315",
+            "on-primary-fixed-variant": "#653e00",
+            "on-tertiary-fixed-variant": "#004c6b",
+            "surface-dim": "#121315",
+            "outline-variant": "#524435",
+            "secondary-fixed": "#ffddb7",
+            "primary-fixed-dim": "#ffb95d",
+            "secondary-fixed-dim": "#ecbf89",
+            "surface-variant": "#343537",
+            "on-tertiary-container": "#00445f",
+            "on-tertiary-fixed": "#001e2d",
+            "on-secondary": "#462b02",
+            "inverse-surface": "#e3e2e5",
+            "error": "#ffb4ab",
+            "on-secondary-fixed-variant": "#5f4016"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "margin": "1rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "display-lg": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.4px", "fontWeight": "700" }],
+            "display-lg": ["34px", { "lineHeight": "40px", "letterSpacing": "-0.5px", "fontWeight": "700" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      line-height: 1;
+      text-transform: none;
+      letter-spacing: normal;
+      word-wrap: normal;
+      white-space: nowrap;
+      direction: ltr;
+    }
+    .material-symbols-outlined.fill-active {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    @keyframes eq1 { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+    @keyframes eq2 { 0%, 100% { height: 14px; } 50% { height: 6px; } }
+    @keyframes eq3 { 0%, 100% { height: 8px; } 50% { height: 16px; } }
+    .animate-eq-1 { animation: eq1 0.8s ease-in-out infinite; }
+    .animate-eq-2 { animation: eq2 0.7s ease-in-out infinite; }
+    .animate-eq-3 { animation: eq3 0.9s ease-in-out infinite; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md text-body-md antialiased select-none selection:bg-primary/20 selection:text-primary pb-36">
+<!-- TopAppBar: Small Center Aligned Anchor conforming to Shared Components JSON -->
+<header class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-space-md h-14 w-full bg-surface/80 dark:bg-surface/80 backdrop-blur-xl">
+<div class="flex items-center gap-3">
+<button aria-label="Brand Icon" class="w-12 h-12 flex items-center justify-center rounded-full hover:bg-surface-container-highest dark:hover:bg-surface-container-highest transition-colors active:scale-95 transition-transform duration-150 text-primary">
+<span class="material-symbols-outlined text-headline-md font-headline-md">graphic_eq</span>
+</button>
+<span class="text-headline-md font-headline-md text-primary tracking-tight font-semibold">Auralis</span>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="Settings" class="w-12 h-12 flex items-center justify-center rounded-full hover:bg-surface-container-highest dark:hover:bg-surface-container-highest transition-colors active:scale-95 transition-transform duration-150 text-on-surface-variant">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Scroll Canvas -->
+<main class="w-full max-w-3xl mx-auto px-4 pt-16 flex-1 flex flex-col">
+<!-- Collapsing Header Title -->
+<div class="pt-3 pb-2">
+<h1 class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-on-surface tracking-tight">Search</h1>
+</div>
+<!-- Android-Native Search Input Box (Frosted Glass / Surface 2 Pill) -->
+<div class="relative w-full mb-3">
+<div class="h-12 w-full rounded-full bg-surface-container-high/90 border border-white/5 backdrop-blur-2xl flex items-center px-2 shadow-inner focus-within:border-primary transition-colors">
+<!-- Search Icon on Left (48dp Touch Target) -->
+<button aria-label="Search Submit" class="w-12 h-12 flex items-center justify-center text-primary active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined">search</span>
+</button>
+<!-- Live Search Field -->
+<input class="flex-1 bg-transparent border-0 text-on-surface placeholder:text-on-surface-variant/50 focus:ring-0 font-title-md text-title-md py-1 px-1 h-full tracking-wide outline-none" placeholder="Artists, songs, albums, playlists" type="text" value="Nova Kestrel"/>
+<!-- Debounced Activity Pulse Indicator -->
+<div class="flex items-center gap-0.5 px-1 opacity-70" title="Suggestions indexed">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+</div>
+<!-- Clear 'X' Button (48dp Target) -->
+<button aria-label="Clear Query" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined">close</span>
+</button>
+<!-- Voice Search Microphone (48dp Target) -->
+<button aria-label="Voice Search" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-primary active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined">mic</span>
+</button>
+</div>
+</div>
+<!-- Filter Chips Carousel (Horizontally Scrollable) -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 mb-6 -mx-4 px-4">
+<button class="h-9 px-4 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-semibold whitespace-nowrap shadow-sm active:scale-95 transition-transform flex items-center gap-1.5">
+<span>All</span>
+</button>
+<button class="h-9 px-4 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest border border-white/5 font-label-sm text-label-sm font-medium whitespace-nowrap active:scale-95 transition-all">
+<span>Songs</span>
+</button>
+<button class="h-9 px-4 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest border border-white/5 font-label-sm text-label-sm font-medium whitespace-nowrap active:scale-95 transition-all">
+<span>Albums</span>
+</button>
+<button class="h-9 px-4 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest border border-white/5 font-label-sm text-label-sm font-medium whitespace-nowrap active:scale-95 transition-all">
+<span>Artists</span>
+</button>
+<button class="h-9 px-4 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest border border-white/5 font-label-sm text-label-sm font-medium whitespace-nowrap active:scale-95 transition-all">
+<span>Playlists</span>
+</button>
+<button class="h-9 px-4 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest border border-white/5 font-label-sm text-label-sm font-medium whitespace-nowrap active:scale-95 transition-all flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">download_done</span>
+<span>Downloaded Only</span>
+</button>
+</div>
+<!-- Results Container (Content-First Grouped Structure) -->
+<div class="flex flex-col gap-6">
+<!-- Section: TOP RESULT (Editorial Hero Row) -->
+<section class="flex flex-col gap-2">
+<div class="flex items-center justify-between px-1">
+<span class="font-label-sm text-label-sm font-semibold tracking-wider text-on-surface-variant/80">TOP RESULT</span>
+</div>
+<div class="w-full bg-surface-container-high/60 hover:bg-surface-container-high border border-white/5 rounded-xl p-3.5 flex items-center justify-between transition-colors">
+<div class="flex items-center gap-3.5 min-w-0">
+<!-- 64dp Squircle Artwork -->
+<div class="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-surface-container shadow-md border border-white/5">
+<img class="w-full h-full object-cover" data-alt="A moody studio portrait of electronic music producer Nova Kestrel wearing minimalist studio headphones surrounded by glowing amber synthesizer racks in a dark carbon fiber studio setting, illuminated by soft golden key light and deep graphite shadows creating an atmospheric, ultra-refined dark aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgen4GQje3n_tW-GnqJMDRdy6BtidpXnidubcqgCoPUyxqOFErmma6Nm4CYA6_l5QmlwtoQoTwsMsVm08-T4oF_2TMRENbGAu_ewCd0yfwLHmX-X8e5yjH6l1OJu2-UUy96tabKkCFgU_sC0DQFU08CbF8Du3HA7AfdFnJ2MDDEQcAjmQyU-ePEwNXQlHxVPd74n7hv3vZlv2YOwxnuIbZFDRH0LVHqHlqIyzf_vtZ1ZYhIoMXwf7fow"/>
+</div>
+<!-- Metadata -->
+<div class="flex flex-col min-w-0 pr-2">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md font-semibold text-on-surface truncate">Nova Kestrel</span>
+<span class="material-symbols-outlined text-primary text-[18px] fill-active" title="Verified Artist">verified</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant truncate mt-0.5">Artist • 1.2M monthly listeners</span>
+<div class="flex items-center gap-2 mt-1">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-surface-container-highest font-label-sm text-label-sm text-on-surface-variant text-[10px]">Primary Match</span>
+</div>
+</div>
+</div>
+<!-- Play Action (Warm Amber Pill, 48dp target) -->
+<button aria-label="Play Artist Radio" class="w-12 h-12 shrink-0 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg hover:brightness-110 active:scale-90 transition-transform">
+<span class="material-symbols-outlined fill-active text-[26px]">play_arrow</span>
+</button>
+</div>
+</section>
+<!-- Section: SONGS (List Rows Hierarchy) -->
+<section class="flex flex-col">
+<div class="flex items-center justify-between px-1 mb-1">
+<span class="font-label-sm text-label-sm font-semibold tracking-wider text-on-surface-variant/80">SONGS</span>
+<button class="text-primary font-label-sm text-label-sm font-medium hover:underline p-2 -mr-2">See all</button>
+</div>
+<div class="flex flex-col divide-y divide-white/[0.03]">
+<!-- Row 1: Active Playing Track (6% Amber tint, Amber title, 3-bar equalizer glyph) -->
+<div class="min-h-[64px] py-2 px-2.5 rounded-lg bg-primary/[0.06] border border-primary/20 flex items-center justify-between gap-3 group transition-colors">
+<div class="flex items-center gap-3 min-w-0 flex-1">
+<!-- 48dp Squircle Artwork with Playing Overlay -->
+<div class="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-surface-container shadow border border-primary/30">
+<img class="w-full h-full object-cover opacity-80" data-alt="Futuristic dark ambient record sleeve artwork featuring geometric glowing amber waveform lines against deep obsidian space with faint stardust particles, minimalist and technical sound architecture aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB42yHivafNwY3mE_ioXL94YZy5jK8h2_trir58MuDjkGj-Hpy3gkvXVVR-7PHZXcZri4InWNP62Ga4cvvZ1zxyvytCvkMoJ7whnDPBYNuiWw98giKB6g4ZyP_Rc8KKQ21Fnd0i_n8eqwqXMn48ybjlVGeNsIefpduUqMOoGInUeAt3vd4ynAToz3Y53SV3Ohi4M58iUqTUdW70FAN9MXaiwg-_G7DeewtE9sPb-KHXrk8sciKypCLPWA"/>
+<!-- Equalizer Glyphs Overlay -->
+<div class="absolute inset-0 bg-background/50 backdrop-blur-[1px] flex items-end justify-center gap-0.5 pb-2">
+<span class="w-0.5 bg-primary rounded-full animate-eq-1"></span>
+<span class="w-0.5 bg-primary rounded-full animate-eq-2"></span>
+<span class="w-0.5 bg-primary rounded-full animate-eq-3"></span>
+</div>
+</div>
+<!-- Track Title & Meta -->
+<div class="flex flex-col min-w-0 flex-1">
+<span class="font-title-md text-title-md font-semibold text-primary truncate">Neon Meridian</span>
+<span class="font-body-md text-body-md text-on-surface-variant truncate">Nova Kestrel • Midnight Cartography</span>
+</div>
+</div>
+<!-- Tabular Duration & Overflow -->
+<div class="flex items-center gap-1 shrink-0">
+<span class="font-label-sm text-label-sm font-medium text-primary font-mono tabular-nums px-1">5:01</span>
+<button aria-label="More options for Neon Meridian" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Row 2: Standard Track -->
+<div class="min-h-[64px] py-2 px-2.5 rounded-lg hover:bg-surface-container-high/40 flex items-center justify-between gap-3 group transition-colors">
+<div class="flex items-center gap-3 min-w-0 flex-1">
+<div class="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-surface-container shadow border border-white/5">
+<img class="w-full h-full object-cover" data-alt="Minimalist abstract dark cover artwork with layered translucent smoked glass rings radiating amber reflections on a charcoal graphite plane, moody cinematic sound design visuals." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDsV9AaIkyWr7W_x1CfTVurnMB-JBiOPbPlfOrlNmh6gRXMVDIa0NTtzV8-HqfzseFXuOxLiGb6IKVumrwH8VOmFzkQSIe1xNYBWWDvfY_eLQSIKfj_6Bj5oQ8nS9wvB50mwIUTkxjPaDLByu34x6HUgIl3rYoHn0o00QRGKK8x_6uP8SlPNKin5PWP4onVC66sw4PiGz7p7nEuKkMIYz8DOLwfQYHEU59Yr-_V4_8o9VaTK4DhxNjZ2g"/>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="font-title-md text-title-md font-medium text-on-surface truncate group-hover:text-primary transition-colors">Afterglow Avenue</span>
+<span class="font-body-md text-body-md text-on-surface-variant truncate">Nova Kestrel • Electronic Odyssey</span>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant/70 font-mono tabular-nums px-1">3:42</span>
+<button aria-label="More options for Afterglow Avenue" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Row 3: Standard Track -->
+<div class="min-h-[64px] py-2 px-2.5 rounded-lg hover:bg-surface-container-high/40 flex items-center justify-between gap-3 group transition-colors">
+<div class="flex items-center gap-3 min-w-0 flex-1">
+<div class="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-surface-container shadow border border-white/5">
+<img class="w-full h-full object-cover" data-alt="Monochromatic dark techno album artwork showcasing an oscillating sound frequency wave engraved into matte dark anodized aluminum with fine macro grain texture and brushed metal highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYkxWM803cRKe3Lp8aoYGFSW_L7lbi0p5BB5APhYMcI_56JxaqhxzDmedOWOF8DMNAOWZMhdXbortowZqFBSq4DReeRVAGMjveZCa-MAf3zQA5__UtMKXF65ot5oVtk8WzGMmIcEV5XF32lqfNdLEIXScf37dnoBrYilAB_gZwVy0ESUh1rNWRuiqfmLviqa-lz6DsehXyPvRDGhrwDGvrrYGn2SSW9cjeD0kAgPPRCIYblpIMNGOTVA"/>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="font-title-md text-title-md font-medium text-on-surface truncate group-hover:text-primary transition-colors">Quiet Engines</span>
+<span class="font-body-md text-body-md text-on-surface-variant truncate">Nova Kestrel • Midnight Cartography</span>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant/70 font-mono tabular-nums px-1">2:56</span>
+<button aria-label="More options for Quiet Engines" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section: ALBUMS & EPS (Asymmetrical Shelf with 140dp Album Covers) -->
+<section class="flex flex-col">
+<div class="flex items-center justify-between px-1 mb-2">
+<span class="font-label-sm text-label-sm font-semibold tracking-wider text-on-surface-variant/80">ALBUMS &amp; EPS</span>
+<button class="text-primary font-label-sm text-label-sm font-medium hover:underline p-2 -mr-2">Explore discography</button>
+</div>
+<div class="flex items-start gap-4 overflow-x-auto no-scrollbar py-1 -mx-4 px-4">
+<!-- Album Card 1 -->
+<div class="flex flex-col w-[140px] shrink-0 group cursor-pointer">
+<div class="w-[140px] h-[140px] rounded-xl overflow-hidden bg-surface-container-high border border-white/5 shadow-md relative transition-transform duration-200 group-hover:scale-[1.02]">
+<img class="w-full h-full object-cover" data-alt="Editorial LP album art for Midnight Cartography with an isometric topographical map etched in glowing warm amber neon contours over pitch black matte terrain, modern high precision audio presentation." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPU7e7EyligmCQ7El_KfV1GzaA3S2w0QMl2YO4uJWUUkVOqoUy_cvSEp8Irgh4z_RfV3Kr9rwOG5if3ZCO14U4J2B1Z3WYi7wZ2XT0HjAzTLAc5_nIcxNUygMZwyfxa1vYszZsKGmHzpB1UJ7El0rSZeShLvfKJv_daJIoT5CwpjFWvKTwwP8n-R-H2cRIIdlM8YzzwIrm5lifXpnp22cU22HO0q9WaUFl_iSb4i_eNGO-j-qD0dBHyw"/>
+<div class="absolute bottom-2 right-2 w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
+<span class="material-symbols-outlined fill-active text-[20px]">play_arrow</span>
+</div>
+</div>
+<div class="mt-2 flex flex-col">
+<span class="font-title-md text-title-md font-semibold text-on-surface truncate group-hover:text-primary transition-colors">Midnight Cartography</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">2024 • 9 tracks</span>
+</div>
+</div>
+<!-- Album Card 2 -->
+<div class="flex flex-col w-[140px] shrink-0 group cursor-pointer">
+<div class="w-[140px] h-[140px] rounded-xl overflow-hidden bg-surface-container-high border border-white/5 shadow-md relative transition-transform duration-200 group-hover:scale-[1.02]">
+<img class="w-full h-full object-cover" data-alt="High tech EP vinyl artwork for Orbitals EP with three concentric metallic brass rings floating above a brushed titanium circular turntable plate bathed in dark atmospheric lighting with amber edge reflections." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPqjUcZ9rQ-OB98VIjGoj4y2fOKn-m9Xzsr8-EkYTAdSgOVPoGu3kP84ugJwZV4PQOH0mPM_gJ4jbiGc3hwXkURsRt3zRm1xyNNinCxQH4jfYF5Q58k6H_P-cm5eSXT_V5pVWPqgy2L_JLwOR6fYAi_zoghRBNpmjSo-sqRCy7lEwVkb_njjQeP2gEkW4mHwOw5cYj7Uz7kSgLsLS10yquHehA41T0F26C3Q5Ri6hsJ6fLq2ZlqYanTg"/>
+<div class="absolute bottom-2 right-2 w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
+<span class="material-symbols-outlined fill-active text-[20px]">play_arrow</span>
+</div>
+</div>
+<div class="mt-2 flex flex-col">
+<span class="font-title-md text-title-md font-semibold text-on-surface truncate group-hover:text-primary transition-colors">Orbitals EP</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">2023 • 5 tracks</span>
+</div>
+</div>
+<!-- Editorial Feature Capsule (Asymmetry) -->
+<div class="flex flex-col w-[160px] shrink-0 justify-center p-4 rounded-xl bg-surface-container-high/40 border border-dashed border-white/10 h-[140px] self-start">
+<span class="material-symbols-outlined text-primary text-[28px] mb-1">podcasts</span>
+<span class="font-title-md text-title-md font-semibold text-on-surface leading-tight">Studio Archive</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-1">Live sets &amp; master stems</span>
+</div>
+</div>
+</section>
+<!-- Section: RECENT SEARCHES -->
+<section class="flex flex-col pt-2 pb-6">
+<div class="flex items-center justify-between px-1 mb-2">
+<span class="font-label-sm text-label-sm font-semibold tracking-wider text-on-surface-variant/80">RECENT SEARCHES</span>
+<button class="text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm p-2 -mr-2">Clear all</button>
+</div>
+<div class="flex flex-wrap gap-2">
+<div class="inline-flex items-center gap-1.5 h-8 pl-3 pr-2 rounded-full bg-surface-container-high border border-white/5 text-on-surface font-label-sm text-label-sm hover:border-white/20 transition-colors">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">history</span>
+<span>Solar Fields</span>
+<button class="w-5 h-5 flex items-center justify-center text-on-surface-variant hover:text-on-surface rounded-full">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+<div class="inline-flex items-center gap-1.5 h-8 pl-3 pr-2 rounded-full bg-surface-container-high border border-white/5 text-on-surface font-label-sm text-label-sm hover:border-white/20 transition-colors">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">history</span>
+<span>Carbon Based Lifeforms</span>
+<button class="w-5 h-5 flex items-center justify-center text-on-surface-variant hover:text-on-surface rounded-full">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+<div class="inline-flex items-center gap-1.5 h-8 pl-3 pr-2 rounded-full bg-surface-container-high border border-white/5 text-on-surface font-label-sm text-label-sm hover:border-white/20 transition-colors">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">history</span>
+<span>Analog Synthesizer 96kHz</span>
+<button class="w-5 h-5 flex items-center justify-center text-on-surface-variant hover:text-on-surface rounded-full">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Sticky Fixed Bottom Cluster: Mini-Player + BottomNavBar -->
+<div class="fixed bottom-0 left-0 right-0 z-50 pointer-events-none flex flex-col items-center">
+<!-- Floating Docked Mini-Player Capsule (Docked 8dp above Bottom Nav, Pointer-events auto) -->
+<div class="w-full max-w-lg px-3 pb-2 pointer-events-auto">
+<div class="w-full bg-surface-container-high/90 backdrop-blur-2xl rounded-xl border border-white/10 shadow-2xl overflow-hidden relative group">
+<!-- Integrated Linear Amber Playback Progress Bar -->
+<div class="absolute top-0 left-0 right-0 h-[2px] bg-white/10">
+<div class="h-full bg-primary w-2/3 transition-all duration-300"></div>
+</div>
+<div class="px-3 py-2 flex items-center justify-between gap-2.5">
+<!-- Track Info & Cover -->
+<div class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+<div class="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-surface-container border border-white/5">
+<img class="w-full h-full object-cover" data-alt="Miniature square album thumbnail depicting warm amber neon light vectors against obsidian black minimalism for electronic music playback indicator." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCuqeV4jlrUaQFZ54QxyYYRqG85lbAoqwL-gYeKRg-8S5BWVuVP6H02j-IcXB9WYbUI-wbM-yBo-3sAB1bwLvY7ISjE66RyFf6injgSB6_g3O9BET4EPf-xB9vVkIAbeRuIsVKrrfVkhCnDyC1fJZ8GK_cojTedjNmYho4O0itvKy-wBRP1onIuxehiXPjapz9RFkMRxRZhY4Lod728Iy-5UfaG-buh4mUxvTYzV0HaRXFbl83nWiykxw"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md font-semibold text-on-surface truncate text-sm">Neon Meridian</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate text-xs">Nova Kestrel</span>
+</div>
+</div>
+<!-- Controls (48dp Touch Targets) -->
+<div class="flex items-center shrink-0">
+<button aria-label="Audio Output Route" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[22px]">cast</span>
+</button>
+<button aria-label="Pause Track" class="w-12 h-12 flex items-center justify-center text-primary active:scale-95 transition-all">
+<span class="material-symbols-outlined fill-active text-[28px]">pause</span>
+</button>
+<button aria-label="Next Track" class="w-12 h-12 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[22px]">skip_next</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- BottomNavBar: Conforming to Shared Components JSON (Destination: Search is active) -->
+<nav class="w-full bg-surface-container-high/90 dark:bg-surface-container-high/90 backdrop-blur-2xl flex justify-around items-center px-space-sm py-space-xs pointer-events-auto">
+<!-- Destination 1: Listen -->
+<button aria-label="Listen" class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant font-label-sm text-label-sm py-1 w-16 h-12 active:scale-95 transition-transform duration-100">
+<span class="material-symbols-outlined text-[24px]">headphones</span>
+<span class="mt-0.5">Listen</span>
+</button>
+<!-- Destination 2: Search (Active Match for Current Screen) -->
+<button aria-current="page" aria-label="Search" class="flex flex-col items-center justify-center text-primary dark:text-primary font-label-sm text-label-sm py-1 w-16 h-12 active:scale-95 transition-transform duration-100">
+<span class="material-symbols-outlined fill-active text-[24px]">search</span>
+<span class="mt-0.5 font-semibold">Search</span>
+</button>
+<!-- Destination 3: Queue -->
+<button aria-label="Queue" class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant font-label-sm text-label-sm py-1 w-16 h-12 active:scale-95 transition-transform duration-100">
+<span class="material-symbols-outlined text-[24px]">queue_music</span>
+<span class="mt-0.5">Queue</span>
+</button>
+<!-- Destination 4: Downloads -->
+<button aria-label="Downloads" class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant font-label-sm text-label-sm py-1 w-16 h-12 active:scale-95 transition-transform duration-100">
+<span class="material-symbols-outlined text-[24px]">download_for_offline</span>
+<span class="mt-0.5">Downloads</span>
+</button>
+</nav>
+<!-- Edge-to-Edge Android System Gesture Bar -->
+<div class="w-full bg-surface-container-high/90 flex justify-center pb-2 pt-1 pointer-events-auto">
+<div class="w-32 h-1 bg-white/20 rounded-full"></div>
+</div>
+</div>
+</body></html>

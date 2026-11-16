@@ -1,0 +1,390 @@
+package com.auralis.music.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.auralis.music.MainViewModel
+import androidx.media3.common.Player
+import com.auralis.music.ui.components.QueueSheet
+import com.auralis.music.ui.components.AddToPlaylistSheet
+import com.auralis.music.ui.components.CreatePlaylistDialog
+
+@Composable
+fun NowPlayingScreen(
+    viewModel: MainViewModel,
+    onBack: () -> Unit,
+    onNavigateToLyrics: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    val currentSong by viewModel.currentSong.collectAsState()
+    val isPlaying by viewModel.isPlaying.collectAsState()
+    val currentPosition by viewModel.currentPosition.collectAsState()
+    val audioStats by viewModel.audioStats.collectAsState()
+    val shuffleModeEnabled by viewModel.shuffleModeEnabled.collectAsState()
+    val repeatMode by viewModel.repeatMode.collectAsState()
+    val favorites by viewModel.favorites.collectAsState()
+    val queue by viewModel.queue.collectAsState()
+    val playlists by viewModel.playlists.collectAsState()
+    
+    val isFavorite = currentSong?.let { song -> favorites.any { it.songId == song.id } } ?: false
+
+    var showQueue by remember { mutableStateOf(false) }
+    var showStats by remember { mutableStateOf(false) }
+    var showAddToPlaylist by remember { mutableStateOf(false) }
+    var showCreateDialog by remember { mutableStateOf(false) }
+    var showSaveQueueDialog by remember { mutableStateOf(false) }
+
+    if (showQueue) {
+        QueueSheet(
+            queue = queue.map { qItem ->
+                com.auralis.music.domain.Song(
+                    id = qItem.songId,
+                    title = qItem.title,
+                    artist = qItem.artist,
+                    album = qItem.album,
+                    artworkUrl = qItem.artworkUrl,
+                    durationMs = qItem.durationMs,
+                    source = qItem.source,
+                    sourceId = qItem.sourceId,
+                    localUri = qItem.localUri
+                )
+            },
+            playlists = playlists,
+            favorites = favorites,
+            onDismissRequest = { showQueue = false },
+            onPlayNext = { viewModel.playNext(it) },
+            onAddToQueue = { viewModel.enqueue(it) },
+            onAddToPlaylist = { playlistId, song -> viewModel.addSongToPlaylist(playlistId, song) },
+            onCreatePlaylist = { showCreateDialog = true },
+            onToggleFavorite = { viewModel.toggleFavorite(it) },
+            onRemove = { viewModel.dequeue(it) },
+            onClear = { viewModel.clearQueue() },
+            onClearPlayed = { viewModel.clearPlayedItems() },
+            onSaveAsPlaylist = { 
+                showSaveQueueDialog = true
+            },
+            onSongClick = { viewModel.playSong(it); showQueue = false },
+            canDownload = { viewModel.canDownload(it) },
+            onDownload = { viewModel.downloadSong(it) }
+        )
+    }
+
+    if (showCreateDialog) {
+        CreatePlaylistDialog(
+            onDismiss = { showCreateDialog = false },
+            onCreate = { name ->
+                viewModel.createPlaylist(name)
+            }
+        )
+    }
+    
+    if (showSaveQueueDialog) {
+        CreatePlaylistDialog(
+            onDismiss = { showSaveQueueDialog = false },
+            onCreate = { name ->
+                viewModel.saveQueueAsPlaylist(name)
+                showSaveQueueDialog = false
+            }
+        )
+    }
+
+    if (showAddToPlaylist && currentSong != null) {
+        AddToPlaylistSheet(
+            song = currentSong!!,
+            playlists = playlists,
+            onDismiss = { showAddToPlaylist = false },
+            onCreateNew = { showCreateDialog = true },
+            onSelectPlaylist = { playlist ->
+                viewModel.addSongToPlaylist(playlist.id, currentSong!!)
+            }
+        )
+    }
+
+    // Immersive background (simulated with a gradient)
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
+                        MaterialTheme.colorScheme.background
+                    )
+                )
+            )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp)
+        ) {
+            // Top Bar
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Close", tint = MaterialTheme.colorScheme.onBackground)
+                }
+                Text(
+                    text = currentSong?.source?.uppercase() ?: "AURALIS",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                )
+                Row {
+                    IconButton(onClick = { showAddToPlaylist = true }) {
+                        Icon(Icons.Default.PlaylistAdd, contentDescription = "Add to Playlist", tint = MaterialTheme.colorScheme.onBackground)
+                    }
+                    val sleepTimerEpoch by viewModel.sleepTimerEndEpochMs.collectAsState()
+                    var showSleepTimerDialog by remember { mutableStateOf(false) }
+
+                    if (showSleepTimerDialog) {
+                        AlertDialog(
+                            onDismissRequest = { showSleepTimerDialog = false },
+                            title = { Text("Sleep Timer") },
+                            text = { Text("Stop playback after:") },
+                            confirmButton = {
+                                TextButton(onClick = { 
+                                    viewModel.setSleepTimerEndEpochMs(System.currentTimeMillis() + 30 * 60 * 1000)
+                                    showSleepTimerDialog = false 
+                                }) { Text("30 min") }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { 
+                                    viewModel.setSleepTimerEndEpochMs(0)
+                                    showSleepTimerDialog = false 
+                                }) { Text("Off") }
+                            }
+                        )
+                    }
+
+                    IconButton(onClick = { showSleepTimerDialog = true }) {
+                        Icon(
+                            Icons.Default.Timer, 
+                            contentDescription = "Sleep Timer", 
+                            tint = if (sleepTimerEpoch > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+                    IconButton(onClick = onNavigateToLyrics) {
+                        Icon(androidx.compose.material.icons.Icons.Default.FormatQuote, contentDescription = "Lyrics", tint = MaterialTheme.colorScheme.onBackground)
+                    }
+                    IconButton(onClick = { showQueue = true }) {
+                        Icon(Icons.Default.QueueMusic, contentDescription = "Queue", tint = MaterialTheme.colorScheme.onBackground)
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            // Large Artwork
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.surfaceVariant,
+                                MaterialTheme.colorScheme.surface
+                            )
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                if (currentSong?.artworkUrl != null) {
+                    AsyncImage(
+                        model = currentSong!!.artworkUrl,
+                        contentDescription = "Album Art",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.MusicNote,
+                        contentDescription = null,
+                        modifier = Modifier.size(64.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            // Title and Artist
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = currentSong?.title ?: "No Track Playing",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = currentSong?.artist ?: "Unknown Artist",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                IconButton(onClick = { currentSong?.let { viewModel.toggleFavorite(it) } }) {
+                    Icon(
+                        imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = "Favorite",
+                        tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Interactive Seek Bar
+            val duration = currentSong?.durationMs ?: 0L
+            val sliderValue = if (duration > 0) (currentPosition.toFloat() / duration.toFloat()).coerceIn(0f, 1f) else 0f
+            
+            Slider(
+                value = sliderValue,
+                onValueChange = { newValue ->
+                    if (duration > 0) {
+                        viewModel.seekTo((newValue * duration).toLong())
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = SliderDefaults.colors(
+                    thumbColor = MaterialTheme.colorScheme.primary,
+                    activeTrackColor = MaterialTheme.colorScheme.primary,
+                    inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            )
+            // Show timestamps
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(formatTime(currentPosition), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(formatTime(duration), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Playback Controls
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                IconButton(
+                    onClick = { viewModel.setShuffle(!shuffleModeEnabled) }
+                ) {
+                    Icon(
+                        Icons.Default.Shuffle, 
+                        contentDescription = "Shuffle",
+                        tint = if (shuffleModeEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                
+                IconButton(
+                    onClick = { viewModel.previous() }
+                ) {
+                    Icon(Icons.Default.SkipPrevious, contentDescription = "Previous", modifier = Modifier.size(32.dp))
+                }
+                
+                Box(
+                    modifier = Modifier
+                        .size(72.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary)
+                        .clickable { viewModel.togglePlayPause() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                        contentDescription = if (isPlaying) "Pause" else "Play",
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
+
+                IconButton(
+                    onClick = { viewModel.next() }
+                ) {
+                    Icon(Icons.Default.SkipNext, contentDescription = "Next", modifier = Modifier.size(32.dp))
+                }
+                
+                val repeatIcon = when (repeatMode) {
+                    Player.REPEAT_MODE_ONE -> Icons.Default.RepeatOne
+                    else -> Icons.Default.Repeat
+                }
+                IconButton(
+                    onClick = { 
+                        val nextMode = when (repeatMode) {
+                            Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+                            Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+                            else -> Player.REPEAT_MODE_OFF
+                        }
+                        viewModel.setRepeatMode(nextMode)
+                    }
+                ) {
+                    Icon(
+                        repeatIcon, 
+                        contentDescription = "Repeat",
+                        tint = if (repeatMode != Player.REPEAT_MODE_OFF) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Stats for Nerds
+            OutlinedButton(
+                onClick = { showStats = !showStats },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (showStats) "Hide Stats for Nerds" else "Show Stats for Nerds")
+            }
+            if (showStats) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .padding(12.dp)
+                ) {
+                    Text("Codec: ${audioStats.mimeType ?: "N/A"}", style = MaterialTheme.typography.bodySmall)
+                    Text("Bitrate: ${if (audioStats.bitrate > 0) "${audioStats.bitrate / 1000} kbps" else "N/A"}", style = MaterialTheme.typography.bodySmall)
+                    Text("Sample Rate: ${if (audioStats.sampleRate > 0) "${audioStats.sampleRate} Hz" else "N/A"}", style = MaterialTheme.typography.bodySmall)
+                    Text("Channels: ${if (audioStats.channelCount > 0) "${audioStats.channelCount}" else "N/A"}", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+private fun formatTime(ms: Long): String {
+    val totalSeconds = ms / 1000
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    return String.format("%d:%02d", minutes, seconds)
+}

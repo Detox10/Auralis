@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Auralis - Synced Lyrics Loading</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Inter Font -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "info": "#38bdf8",
+            "surface-variant": "#343537",
+            "surface-dim": "#121315",
+            "on-tertiary-container": "#00445f",
+            "on-primary-container": "#fbd38d",
+            "surface-container-highest": "#24262b",
+            "outline-variant": "#282a2e",
+            "surface-container-high": "#1c1e22",
+            "error": "#ffb4ab",
+            "background": "#121315",
+            "on-error": "#690005",
+            "secondary": "#ecbf89",
+            "on-tertiary": "#00344b",
+            "surface-container": "#1f2022",
+            "on-error-container": "#ffdad6",
+            "on-surface-variant": "#a7a9af",
+            "on-background": "#e3e2e5",
+            "surface-tint": "#ffb95d",
+            "surface-container-lowest": "#08080a",
+            "surface-container-low": "#1b1c1e",
+            "primary-container": "#2a1e0c",
+            "on-info": "#0c0d0f",
+            "on-surface": "#f5f5f5",
+            "secondary-fixed-dim": "#ecbf89",
+            "inverse-on-surface": "#303033",
+            "on-secondary-container": "#ddb17c",
+            "on-primary": "#462a00",
+            "secondary-fixed": "#ffddb7",
+            "outline": "#70737a",
+            "tertiary-fixed": "#c6e7ff",
+            "on-secondary-fixed-variant": "#5f4016",
+            "on-tertiary-fixed-variant": "#004c6b",
+            "secondary-container": "#624318",
+            "inverse-surface": "#e3e2e5",
+            "on-secondary-fixed": "#2a1700",
+            "primary": "#ffb95d",
+            "on-primary-fixed-variant": "#653e00",
+            "tertiary": "#81cfff",
+            "inverse-primary": "#855400",
+            "on-secondary": "#462b02",
+            "tertiary-fixed-dim": "#81cfff",
+            "primary-fixed": "#ffddb7",
+            "error-container": "#93000a",
+            "surface-bright": "#38393b",
+            "tertiary-container": "#36b5f2",
+            "on-tertiary-fixed": "#001e2d",
+            "surface": "#15171a",
+            "primary-fixed-dim": "#ffb95d",
+            "on-primary-fixed": "#2a1700"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-xl": "2rem",
+            "margin": "1rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "title-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "display-lg": ["34px", { "lineHeight": "40px", "letterSpacing": "-0.5px", "fontWeight": "700" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.4px", "fontWeight": "700" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      display: inline-block;
+      text-transform: none;
+      letter-spacing: normal;
+      word-wrap: normal;
+      white-space: nowrap;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes shimmer {
+      0% {
+        transform: translateX(-100%);
+      }
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    .shimmer-active {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shimmer-active::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.05) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      animation: shimmer 1.8s infinite cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .shimmer-accent::after {
+      background: linear-gradient(
+        90deg,
+        rgba(255, 185, 93, 0) 0%,
+        rgba(255, 185, 93, 0.14) 50%,
+        rgba(255, 185, 93, 0) 100%
+      );
+      animation: shimmer 1.8s infinite cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes pulse-subtle {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.45;
+        transform: scale(0.85);
+      }
+    }
+
+    .pulse-dot {
+      animation: pulse-subtle 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface antialiased select-none font-body-md text-body-md overflow-x-hidden min-h-screen flex flex-col justify-center items-center p-0 sm:p-4">
+<!-- Android Device Simulation Shell (390 x 844 px) -->
+<div class="relative w-full max-w-[390px] h-[844px] bg-surface-dim sm:rounded-[36px] overflow-hidden flex flex-col shadow-2xl border border-outline-variant/30">
+<!-- Ambient Backdrop Artwork Tint Glow -->
+<div class="absolute -top-24 -left-20 w-80 h-80 rounded-full bg-primary/10 blur-[100px] pointer-events-none"></div>
+<div class="absolute top-1/3 -right-24 w-72 h-72 rounded-full bg-secondary-container/15 blur-[90px] pointer-events-none"></div>
+<!-- Android Status Bar Mock -->
+<div class="w-full h-8 px-6 pt-2 flex items-center justify-between z-30 select-none text-on-surface-variant font-label-sm text-label-sm">
+<span class="tracking-tight font-medium text-on-surface">09:41</span>
+<div class="flex items-center space-x-1.5 opacity-80">
+<span class="material-symbols-outlined text-[15px]" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[15px]" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined text-[15px]" data-icon="battery_full">battery_full</span>
+</div>
+</div>
+<!-- Drag / Swipe Down Affordance Handle -->
+<div class="w-full flex justify-center pt-1 pb-1 z-30">
+<div class="w-10 h-1 rounded-full bg-outline-variant hover:bg-outline transition-colors cursor-pointer"></div>
+</div>
+<!-- Contextual Sheet Header Bar -->
+<header class="w-full px-space-md py- space-xs flex items-center justify-between z-30 bg-surface/70 backdrop-blur-xl border-b border-outline-variant/20">
+<!-- Left side: Dismiss Chevron & Track Context -->
+<div class="flex items-center space-x-3">
+<!-- 48dp Minimum Touch Target Dismiss Action -->
+<button aria-label="Dismiss lyrics sheet" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-highest transition-colors active:scale-95 duration-150 focus:outline-none">
+<span class="material-symbols-outlined text-2xl" data-icon="keyboard_arrow_down">keyboard_arrow_down</span>
+</button>
+<!-- Track Cover & Meta -->
+<div class="flex items-center space-x-3">
+<div class="relative w-10 h-10 rounded-lg overflow-hidden border border-outline-variant/60 flex-shrink-0 shadow-sm bg-surface-container-highest">
+<img alt="Midnight Cartography album cover" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1Xga7b0O12vpGAZtrVm7Ssl7TkylD2twfQBD4Hr6TZQ48I0BiKPJ6DQnOPPr7e03MY-YaudwduQfYfZ1xqTKLsV1e732RUVKnPJxvPPK1hsPlwwyyLLFtLqkwoH9fA1VmseJqKTIsGzzlB7Lz1o0N61nBq2V4AH4w4EtbiXRE1bdQW-Sn60xGQMCW7Ygy-CV4ojmo2zOzD84xMOyA_sZA0ACN5WfNdBQtklWLrz7elSoxum0vyVNo1PkRlc"/>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-semibold tracking-tight truncate max-w-[130px]">Neon Meridian</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[130px]">Nova Kestrel</span>
+</div>
+</div>
+</div>
+<!-- Right side: Title & Auxiliary action (48dp target) -->
+<div class="flex items-center space-x-1">
+<button aria-label="Share lyrics" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[20px]" data-icon="share">share</span>
+</button>
+<button aria-label="More options" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[20px]" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+</header>
+<!-- Status Sub-header Indicator -->
+<div class="w-full px-space-md pt-3 pb-2 flex items-center justify-between z-20">
+<div class="inline-flex items-center space-x-2 bg-surface-container-high/70 backdrop-blur-md px-3 py-1.5 rounded-full border border-outline-variant/40 shadow-inner">
+<div class="w-2 h-2 rounded-full bg-primary pulse-dot"></div>
+<span class="font-label-sm text-label-sm text-secondary font-medium tracking-wide">Fetching synchronized lyrics...</span>
+</div>
+<!-- Provider Tag -->
+<span class="font-label-sm text-label-sm text-on-surface-variant/60">Auralis Sync Engine</span>
+</div>
+<!-- Main Lyrics Content Canvas (Loading Shimmer Skeleton Rows) -->
+<main class="flex-1 px-space-lg py-4 overflow-y-hidden flex flex-col justify-start space-y-6 relative z-10">
+<!-- Verse 1 Skeleton Group -->
+<div class="space-y-3.5 pt-1">
+<!-- Line 1 (60% width) -->
+<div class="h-6 w-[60%] rounded-full bg-surface-container-high shimmer-active opacity-60"></div>
+<!-- Line 2 (80% width) -->
+<div class="h-6 w-[80%] rounded-full bg-surface-container-high shimmer-active opacity-70"></div>
+<!-- Line 3 (45% width) -->
+<div class="h-6 w-[45%] rounded-full bg-surface-container-high shimmer-active opacity-50"></div>
+</div>
+<!-- Current Detected Stanza Position (Targeted at ~35% height) -->
+<div class="space-y-3.5 py-2">
+<!-- Active Highlighted Line Skeleton (90% width with Warm Amber Accent Shimmer) -->
+<div class="relative p-1 -mx-2 rounded-xl bg-primary-container/20 border border-primary/20 backdrop-blur-xs">
+<div class="h-7 w-[88%] rounded-full bg-surface-container-highest shimmer-active shimmer-accent shadow-sm"></div>
+</div>
+<!-- Line 5 (70% width) -->
+<div class="h-6 w-[70%] rounded-full bg-surface-container-high shimmer-active opacity-70"></div>
+<!-- Line 6 (55% width) -->
+<div class="h-6 w-[55%] rounded-full bg-surface-container-high shimmer-active opacity-60"></div>
+</div>
+<!-- Verse 2 Skeleton Group -->
+<div class="space-y-3.5 pt-1">
+<!-- Line 7 (75% width) -->
+<div class="h-6 w-[75%] rounded-full bg-surface-container-high shimmer-active opacity-55"></div>
+<!-- Line 8 (62% width) -->
+<div class="h-6 w-[62%] rounded-full bg-surface-container-high shimmer-active opacity-50"></div>
+<!-- Line 9 (85% width) -->
+<div class="h-6 w-[85%] rounded-full bg-surface-container-high shimmer-active opacity-45"></div>
+<!-- Line 10 (40% width) -->
+<div class="h-6 w-[40%] rounded-full bg-surface-container-high shimmer-active opacity-35"></div>
+</div>
+<!-- Low-gradient fade overlay at bottom of canvas -->
+<div class="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-surface-dim via-surface-dim/80 to-transparent pointer-events-none"></div>
+</main>
+<!-- Bottom Controls & Floating Glass Controller Bar -->
+<div class="relative z-30 w-full px-space-md pb-4 pt-1 flex flex-col items-center">
+<!-- Docked Translucent Glass Footer Bar -->
+<nav aria-label="Lyrics synchronization controls" class="w-full bg-surface/85 backdrop-blur-2xl border border-white/5 rounded-2xl p-2.5 flex items-center justify-between shadow-2xl">
+<!-- Speed & Sync Offset Control (Disabled in loading state) -->
+<div class="flex items-center space-x-1 opacity-[0.38] cursor-not-allowed" title="Sync controls disabled while fetching lyrics">
+<!-- Offset -0.5s button (48dp touch target standard) -->
+<button class="w-11 h-11 flex items-center justify-center rounded-xl bg-surface-container-high/60 text-on-surface-variant font-label-sm text-label-sm border border-outline-variant/40 cursor-not-allowed" disabled="">
+            -0.5s
+          </button>
+<div class="flex flex-col items-center justify-center px-1">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant" data-icon="tune">tune</span>
+<span class="text-[10px] font-label-sm text-on-surface-variant/80 tracking-tighter">Sync</span>
+</div>
+<!-- Offset +0.5s button (48dp touch target standard) -->
+<button class="w-11 h-11 flex items-center justify-center rounded-xl bg-surface-container-high/60 text-on-surface-variant font-label-sm text-label-sm border border-outline-variant/40 cursor-not-allowed" disabled="">
+            +0.5s
+          </button>
+</div>
+<!-- Translation & Phonetics Toggle (Disabled in loading state) -->
+<div class="flex items-center opacity-[0.38] cursor-not-allowed" title="Translation disabled">
+<button class="h-11 px-3 flex items-center space-x-1.5 rounded-xl bg-surface-container-high/60 border border-outline-variant/40 text-on-surface-variant cursor-not-allowed" disabled="">
+<span class="material-symbols-outlined text-[18px]" data-icon="translate">translate</span>
+<span class="font-label-sm text-label-sm font-medium">Syncing...</span>
+</button>
+</div>
+<!-- Return to Full Player Trigger (Active & Usable - 48dp minimum target) -->
+<button aria-label="Return to playback controls" class="w-12 h-12 flex items-center justify-center rounded-xl bg-primary text-on-primary hover:bg-surface-tint active:scale-95 transition-all shadow-md focus:outline-none">
+<span class="material-symbols-outlined text-2xl font-bold" data-icon="music_note" style="font-variation-settings: 'FILL' 1;">music_note</span>
+</button>
+</nav>
+<!-- Android System Gesture Home Bar Indicator -->
+<div class="w-32 h-1 bg-outline/60 rounded-full mt-3.5 mb-1.5 pointer-events-none"></div>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,414 @@
+package com.auralis.music
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.auralis.music.domain.Song
+import com.auralis.music.player.PlayerManager
+import com.auralis.music.source.LocalMusicSource
+import com.auralis.music.source.YouTubeMusicSource
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.TimeoutCancellationException
+import android.util.Log
+import com.auralis.music.data.local.room.entity.Favorite
+import com.auralis.music.data.local.room.entity.PlaybackHistory
+import com.auralis.music.data.local.room.entity.Playlist
+import com.auralis.music.data.local.room.entity.PlaylistSong
+import com.auralis.music.data.local.room.entity.QueueItem
+
+class MainViewModel(application: Application) : AndroidViewModel(application) {
+    
+    val app = application as AuralisApplication
+    private val playerManager = PlayerManager(application, app.queueRepository, app.settingsRepository, viewModelScope)
+    private val _searchResults = MutableStateFlow<List<Song>>(emptyList())
+    val searchResults: StateFlow<List<Song>> = _searchResults.asStateFlow()
+
+    val currentSong = playerManager.currentSong
+
+    private val _localMusic = MutableStateFlow<List<Song>>(emptyList())
+    val localMusic: StateFlow<List<Song>> = _localMusic.asStateFlow()
+
+    private val _discoveryMusic = MutableStateFlow<List<Song>>(emptyList())
+    val discoveryMusic: StateFlow<List<Song>> = _discoveryMusic.asStateFlow()
+
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
+    
+    private val _discoveryError = MutableStateFlow<String?>(null)
+    val discoveryError: StateFlow<String?> = _discoveryError.asStateFlow()
+
+    private val _lyrics = MutableStateFlow<com.auralis.music.data.model.Lyrics?>(null)
+    val lyrics: StateFlow<com.auralis.music.data.model.Lyrics?> = _lyrics.asStateFlow()
+
+    private val _lyricsLoading = MutableStateFlow(false)
+    val lyricsLoading: StateFlow<Boolean> = _lyricsLoading.asStateFlow()
+
+    val isPlaying = playerManager.isPlaying
+    val currentPosition = playerManager.currentPosition
+    val audioStats = playerManager.audioStats
+    val shuffleModeEnabled = playerManager.shuffleModeEnabled
+    val repeatMode = playerManager.repeatMode
+    
+    val queue = app.queueRepository.getQueue().stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    val favorites = app.favoriteRepository.getFavorites().stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    val history = app.historyRepository.getHistory().stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    val mostPlayedHistory = app.historyRepository.getMostPlayed().stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    val playlists = app.playlistRepository.getPlaylists().stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    val theme = app.settingsRepository.themeFlow.stateIn(viewModelScope, SharingStarted.Lazily, "system")
+    val dynamicArtwork = app.settingsRepository.dynamicArtworkFlow.stateIn(viewModelScope, SharingStarted.Lazily, true)
+    val playbackSpeed = app.settingsRepository.playbackSpeedFlow.stateIn(viewModelScope, SharingStarted.Lazily, 1f)
+    val skipSilence = app.settingsRepository.skipSilenceFlow.stateIn(viewModelScope, SharingStarted.Lazily, false)
+    val youtubeEnabled = app.settingsRepository.youtubeEnabledFlow.stateIn(viewModelScope, SharingStarted.Lazily, true)
+    val localEnabled = app.settingsRepository.localEnabledFlow.stateIn(viewModelScope, SharingStarted.Lazily, true)
+    val wifiCeiling = app.settingsRepository.wifiCeilingFlow.stateIn(viewModelScope, SharingStarted.Lazily, "Highest")
+    val mobileCeiling = app.settingsRepository.mobileCeilingFlow.stateIn(viewModelScope, SharingStarted.Lazily, "High")
+    val equalizerEnabled = app.settingsRepository.equalizerEnabledFlow.stateIn(viewModelScope, SharingStarted.Lazily, false)
+    val equalizerBands = app.settingsRepository.equalizerBandsFlow.stateIn(viewModelScope, SharingStarted.Lazily, "")
+    val sleepTimerEndEpochMs = app.settingsRepository.sleepTimerEndEpochMsFlow.stateIn(viewModelScope, SharingStarted.Lazily, 0L)
+    val isOfflineMode = app.settingsRepository.offlineModeFlow.stateIn(viewModelScope, SharingStarted.Lazily, false)
+    val isNetworkAvailable = com.auralis.music.util.NetworkMonitor(app).isOnline.stateIn(viewModelScope, SharingStarted.Lazily, true)
+    
+    val isEffectivelyOffline = kotlinx.coroutines.flow.combine(isOfflineMode, isNetworkAvailable) { forced, hasNetwork ->
+        forced || !hasNetwork
+    }.stateIn(viewModelScope, SharingStarted.Lazily, false)
+    
+    val downloadedSongs = app.downloadRepository.downloadedSongs.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    
+    fun canDownload(song: Song): Boolean {
+        return app.sourceRegistry.getSource(song.source)?.canDownload == true
+    }
+
+    fun downloadSong(song: Song) {
+        if (canDownload(song)) {
+            app.downloadRepository.startDownload(song)
+        }
+    }
+    
+    fun removeDownload(songId: String) {
+        app.downloadRepository.removeDownload(songId)
+    }
+
+    private var lastHistorySongId: String? = null
+
+    init {
+        playerManager.initialize()
+        loadLocalMusic()
+        loadDiscoveryMusic()
+        
+        viewModelScope.launch {
+            playerManager.isPlaying.collectLatest { playing ->
+                if (playing) {
+                    val current = currentSong.value
+                    if (current != null && current.id != lastHistorySongId) {
+                        lastHistorySongId = current.id
+                        app.historyRepository.addHistory(
+                            PlaybackHistory(
+                                songId = current.id,
+                                title = current.title,
+                                artist = current.artist,
+                                album = current.album,
+                                artworkUrl = current.artworkUrl,
+                                durationMs = current.durationMs,
+                                source = current.source,
+                                sourceId = current.sourceId,
+                                localUri = current.localUri,
+                                playedAt = System.currentTimeMillis()
+                            )
+                        )
+                    }
+                }
+            }
+        }
+        
+        viewModelScope.launch {
+            currentSong.collectLatest { song ->
+                // If song changes and is playing, the isPlaying collector will catch it.
+                // If song changes but is NOT playing, we don't record history until it plays.
+                // However, we still want to ensure lastHistorySongId is updated if they skip around quickly,
+                // but the isPlaying collectLatest handles it when playback actually begins.
+                if (song != null) {
+                    fetchLyrics(song)
+                } else {
+                    _lyrics.value = null
+                }
+            }
+        }
+    }
+
+    private fun fetchLyrics(song: Song) {
+        viewModelScope.launch {
+            _lyricsLoading.value = true
+            try {
+                _lyrics.value = app.lyricsRepository.getLyrics(song.id, song.title, song.artist)
+            } finally {
+                _lyricsLoading.value = false
+            }
+        }
+    }
+
+    private fun loadLocalMusic() {
+        viewModelScope.launch {
+            try {
+                val songs = app.sourceRegistry.searchSource("local", "").getOrNull() ?: emptyList()
+                _localMusic.value = songs
+            } catch (e: Exception) {
+                Log.e("AURALIS_ERROR", "Failed to load local music: ${e.message}")
+            }
+        }
+    }
+
+    fun loadDiscoveryMusic() {
+        viewModelScope.launch {
+            _discoveryError.value = null
+            _isLoading.value = true
+            try {
+                Log.d("AURALIS_YOUTUBE", "DISCOVERY_STARTED")
+                val songs = withTimeout(15000) {
+                    app.sourceRegistry.searchSource("youtube", "popular new music").getOrNull() ?: emptyList()
+                }
+                _discoveryMusic.value = songs
+                if (songs.isEmpty()) {
+                    Log.d("AURALIS_YOUTUBE", "DISCOVERY_EMPTY")
+                } else {
+                    Log.d("AURALIS_YOUTUBE", "DISCOVERY_SUCCESS count=${songs.size}")
+                }
+            } catch (e: TimeoutCancellationException) {
+                Log.e("AURALIS_ERROR", "DISCOVERY_FAILED error=TimeoutCancellationException")
+                _discoveryError.value = "Unable to load YouTube content. Check your connection and try again."
+            } catch (e: Exception) {
+                Log.e("AURALIS_ERROR", "DISCOVERY_FAILED error=${e.javaClass.simpleName}/${e.message}")
+                _discoveryError.value = "Unable to load YouTube content. Check your connection and try again."
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun search(query: String, useLocal: Boolean = false) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = null
+            Log.d("AURALIS_PLAYER", "SEARCH_STARTED: query='$query', useLocal=$useLocal")
+            try {
+                val results = withTimeout(15000) {
+                    if (useLocal) {
+                        app.sourceRegistry.searchSource("local", query).getOrNull() ?: emptyList()
+                    } else {
+                        if (isEffectivelyOffline.value) {
+                            throw Exception("Device is currently offline")
+                        }
+                        app.sourceRegistry.searchSource("youtube", query).getOrNull() ?: emptyList()
+                    }
+                }
+                _searchResults.value = results
+                Log.d("AURALIS_PLAYER", "SEARCH_RESULTS_COUNT: ${results.size}")
+            } catch (e: TimeoutCancellationException) {
+                Log.e("AURALIS_ERROR", "SEARCH_FAILED error=TimeoutCancellationException")
+                _error.value = "Unable to load content. Check your connection and try again."
+            } catch (e: Exception) {
+                Log.e("AURALIS_ERROR", "SEARCH_FAILED error=${e.javaClass.simpleName}/${e.message}")
+                _error.value = "Unable to load content. Check your connection and try again."
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun playSong(song: Song) {
+        viewModelScope.launch {
+            Log.d("AURALIS_PLAYER", "ITEM_SELECTED: ${song.title} (${song.id})")
+            lastHistorySongId = null // Allow intentional replay to record history
+            playerManager.setQueue(listOf(song))
+        }
+    }
+
+    fun toggleFavorite(song: Song) {
+        viewModelScope.launch {
+            val favs = favorites.value
+            val isFav = favs.any { it.songId == song.id }
+            if (isFav) {
+                app.favoriteRepository.removeFavorite(song.id)
+            } else {
+                app.favoriteRepository.addFavorite(
+                    Favorite(
+                        songId = song.id,
+                        title = song.title,
+                        artist = song.artist,
+                        album = song.album,
+                        artworkUrl = song.artworkUrl,
+                        durationMs = song.durationMs,
+                        source = song.source,
+                        sourceId = song.sourceId,
+                        localUri = song.localUri,
+                        addedAt = System.currentTimeMillis()
+                    )
+                )
+            }
+        }
+    }
+
+    fun createPlaylist(name: String) {
+        viewModelScope.launch {
+            app.playlistRepository.createPlaylist(
+                Playlist(name = name, createdAt = System.currentTimeMillis(), updatedAt = System.currentTimeMillis())
+            )
+        }
+    }
+
+    fun saveQueueAsPlaylist(name: String) {
+        viewModelScope.launch {
+            val playlistId = app.playlistRepository.createPlaylist(
+                Playlist(name = name, createdAt = System.currentTimeMillis(), updatedAt = System.currentTimeMillis())
+            )
+            val q = queue.value
+            val time = System.currentTimeMillis()
+            q.forEachIndexed { index, song ->
+                app.playlistRepository.addSongToPlaylist(
+                    PlaylistSong(
+                        playlistId = playlistId,
+                        songId = song.songId,
+                        title = song.title,
+                        artist = song.artist,
+                        album = song.album,
+                        artworkUrl = song.artworkUrl,
+                        durationMs = song.durationMs,
+                        source = song.source,
+                        sourceId = song.sourceId,
+                        localUri = song.localUri,
+                        position = index,
+                        addedAt = time
+                    )
+                )
+            }
+        }
+    }
+
+    fun addSongToPlaylist(playlistId: Long, song: Song) {
+        viewModelScope.launch {
+            app.playlistRepository.addSongToPlaylist(
+                PlaylistSong(
+                    playlistId = playlistId,
+                    songId = song.id,
+                    title = song.title,
+                    artist = song.artist,
+                    album = song.album,
+                    artworkUrl = song.artworkUrl,
+                    durationMs = song.durationMs,
+                    source = song.source,
+                    sourceId = song.sourceId,
+                    localUri = song.localUri,
+                    position = 0,
+                    addedAt = System.currentTimeMillis()
+                )
+            )
+        }
+    }
+
+    fun removeSongFromPlaylist(playlistSongId: Long) {
+        viewModelScope.launch {
+            app.playlistRepository.removeSongFromPlaylist(playlistSongId)
+        }
+    }
+
+    fun deletePlaylist(playlist: Playlist) {
+        viewModelScope.launch {
+            app.playlistRepository.deletePlaylist(playlist)
+        }
+    }
+
+    fun clearHistory() {
+        viewModelScope.launch {
+            app.historyRepository.clearHistory()
+        }
+    }
+
+    fun removeHistory(songId: String) {
+        viewModelScope.launch {
+            app.historyRepository.removeHistory(songId)
+        }
+    }
+
+    fun getPlaylistSongs(playlistId: Long) = app.playlistRepository.getPlaylistSongs(playlistId)
+
+    fun togglePlayPause() {
+        if (isPlaying.value) {
+            playerManager.pause()
+        } else {
+            playerManager.play()
+        }
+    }
+
+    fun next() {
+        playerManager.next()
+    }
+
+    fun previous() {
+        playerManager.previous()
+    }
+
+    fun setShuffle(enabled: Boolean) {
+        playerManager.setShuffle(enabled)
+    }
+
+    fun setRepeatMode(mode: Int) {
+        playerManager.setRepeatMode(mode)
+    }
+
+    fun seekTo(positionMs: Long) {
+        playerManager.seekTo(positionMs)
+    }
+
+    fun setPlaybackSpeed(speed: Float) {
+        playerManager.setPlaybackSpeed(speed)
+    }
+
+    fun enqueue(song: Song) {
+        playerManager.enqueue(song)
+    }
+
+    fun dequeue(index: Int) {
+        playerManager.dequeue(index)
+    }
+
+    fun reorderQueue(from: Int, to: Int) {
+        playerManager.reorder(from, to)
+    }
+
+    fun clearQueue() {
+        playerManager.clearQueue()
+    }
+    
+    fun playNext(song: Song) {
+        playerManager.playNext(song)
+    }
+    
+    fun clearPlayedItems() {
+        playerManager.clearPlayedItems()
+    }
+
+    fun setTheme(t: String) { viewModelScope.launch { app.settingsRepository.setTheme(t) } }
+    fun setDynamicArtwork(e: Boolean) { viewModelScope.launch { app.settingsRepository.setDynamicArtwork(e) } }
+    fun setSkipSilence(e: Boolean) { viewModelScope.launch { app.settingsRepository.setSkipSilence(e) } }
+    fun setYoutubeEnabled(e: Boolean) { viewModelScope.launch { app.settingsRepository.setYoutubeEnabled(e) } }
+    fun setLocalEnabled(e: Boolean) { viewModelScope.launch { app.settingsRepository.setLocalEnabled(e) } }
+    fun setOfflineMode(e: Boolean) { viewModelScope.launch { app.settingsRepository.setOfflineMode(e) } }
+    fun setEqualizerEnabled(e: Boolean) { viewModelScope.launch { app.settingsRepository.setEqualizerEnabled(e) } }
+    fun setEqualizerBands(b: String) { viewModelScope.launch { app.settingsRepository.setEqualizerBands(b) } }
+    fun setSleepTimerEndEpochMs(epochMs: Long) { viewModelScope.launch { app.settingsRepository.setSleepTimerEndEpochMs(epochMs) } }
+
+    override fun onCleared() {
+        super.onCleared()
+        playerManager.release()
+    }
+}

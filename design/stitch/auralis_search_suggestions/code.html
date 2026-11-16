@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Auralis - Search</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Inter Google Font -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS with Forms and Container Queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed-variant": "#004c6b",
+            "on-primary": "#462a00",
+            "surface-container-lowest": "#0d0e10",
+            "surface-container": "#1f2022",
+            "surface-container-low": "#1b1c1e",
+            "surface-container-high": "#1c1e22",
+            "surface-dim": "#121315",
+            "inverse-on-surface": "#303033",
+            "on-surface-variant": "#d7c3af",
+            "on-primary-fixed": "#2a1700",
+            "on-secondary-fixed-variant": "#5f4016",
+            "on-surface": "#f5f5f5",
+            "surface-bright": "#38393b",
+            "inverse-primary": "#855400",
+            "on-primary-container": "#fbd38d",
+            "surface-variant": "#343537",
+            "on-error-container": "#ffdad6",
+            "tertiary-fixed-dim": "#81cfff",
+            "outline": "#70737a",
+            "on-background": "#e3e2e5",
+            "inverse-surface": "#e3e2e5",
+            "error-container": "#93000a",
+            "secondary-fixed-dim": "#ecbf89",
+            "on-secondary-fixed": "#2a1700",
+            "on-tertiary-fixed": "#001e2d",
+            "background": "#121315",
+            "surface-container-highest": "#343537",
+            "on-primary-fixed-variant": "#653e00",
+            "on-tertiary": "#00344b",
+            "on-error": "#690005",
+            "info": "#38bdf8",
+            "on-info": "#0c0d0f",
+            "surface-tint": "#ffb95d",
+            "primary-container": "#2a1e0c",
+            "primary-fixed-dim": "#ffb95d",
+            "tertiary-fixed": "#c6e7ff",
+            "primary": "#ffb95d",
+            "tertiary": "#81cfff",
+            "secondary": "#ecbf89",
+            "on-tertiary-container": "#00445f",
+            "secondary-container": "#624318",
+            "on-secondary": "#462b02",
+            "primary-fixed": "#ffddb7",
+            "outline-variant": "#524435",
+            "surface": "#15171a",
+            "tertiary-container": "#36b5f2",
+            "on-secondary-container": "#ddb17c",
+            "secondary-fixed": "#ffddb7",
+            "error": "#ffb4ab"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "margin": "1rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "display-lg": ["34px", { "lineHeight": "40px", "letterSpacing": "-0.5px", "fontWeight": "700" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.4px", "fontWeight": "700" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      display: inline-block;
+      text-transform: none;
+      letter-spacing: normal;
+      word-wrap: normal;
+      white-space: nowrap;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .cursor-blink {
+      animation: blink 1s step-start infinite;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface antialiased select-none overflow-x-hidden min-h-screen flex justify-center items-center p-0 sm:p-4">
+<!-- Mobile Android Device Viewport Frame -->
+<div class="relative w-full max-w-[412px] h-[892px] max-h-[100vh] bg-surface-container-lowest flex flex-col overflow-hidden shadow-2xl border border-surface-variant/20 sm:rounded-[36px]">
+<!-- Android Status Bar -->
+<header class="w-full h-8 px-6 pt-2 flex items-center justify-between z-30 select-none">
+<span class="font-label-sm text-label-sm font-semibold tracking-tight text-on-surface">9:41</span>
+<div class="flex items-center space-x-2 text-on-surface">
+<span class="material-symbols-outlined text-[17px]">network_cell</span>
+<span class="material-symbols-outlined text-[17px]">wifi</span>
+<span class="material-symbols-outlined text-[17px]">battery_full</span>
+</div>
+</header>
+<!-- Top Search Header Component (Integrated 48dp controls & active query) -->
+<div class="w-full px-2 py-1.5 flex items-center gap-1 z-30 bg-surface/80 backdrop-blur-xl border-b border-surface-variant/20">
+<!-- Back Arrow Leading (48dp target) -->
+<button aria-label="Back" class="relative min-w-[48px] min-h-[48px] w-12 h-12 flex items-center justify-center rounded-full text-on-surface active:scale-95 transition-transform duration-150 ease-out hover:bg-surface-variant/30 group">
+<span class="material-symbols-outlined text-on-surface">arrow_back</span>
+<!-- Touch target debug anchor visual hint -->
+<span class="absolute inset-0 rounded-full border border-dashed border-primary/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></span>
+</button>
+<!-- Active Search Input Box -->
+<div class="flex-1 min-h-[48px] h-12 bg-surface-dim rounded-lg border border-primary/60 px-3.5 flex items-center justify-between shadow-inner">
+<div class="flex items-center w-full">
+<span class="material-symbols-outlined text-primary text-[20px] mr-2">search</span>
+<div class="flex items-center text-title-md font-title-md text-on-surface tracking-tight">
+<span>neo</span>
+<!-- Blinking Amber Typing Cursor -->
+<span class="w-[2px] h-5 bg-primary ml-[1px] cursor-blink inline-block"></span>
+</div>
+</div>
+<!-- Clear 'x' Icon Trailing (48dp target equivalent inside input flex) -->
+<button aria-label="Clear input" class="relative min-w-[48px] min-h-[48px] -mr-3 w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">close</span>
+<span class="absolute inset-0 rounded-full border border-dashed border-primary/20 opacity-0 hover:opacity-100 transition-opacity pointer-events-none"></span>
+</button>
+</div>
+<!-- Settings / Contextual Trailing Trigger (48dp target) -->
+<button aria-label="Voice Search" class="relative min-w-[48px] min-h-[48px] w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[22px]">mic</span>
+</button>
+</div>
+<!-- Main Content Area: Live Auto-Suggestions -->
+<main class="flex-1 overflow-y-auto w-full divide-y divide-surface-variant/10 px-2 py-1 scroll-smooth">
+<!-- Section Label / Hint -->
+<div class="px-3 pt-2 pb-1 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Live Suggestions</span>
+<span class="font-label-sm text-label-sm text-primary/80">Search filter active</span>
+</div>
+<!-- Item 1: Top Suggestion (Highlighted with 8% amber surface tint, selected state) -->
+<div class="relative w-full min-h-[56px] h-16 px-3 flex items-center justify-between rounded-lg bg-primary-container/40 border border-primary/30 transition-all">
+<!-- Lead details -->
+<div class="flex items-center space-x-3.5 flex-1 min-w-0 pr-2">
+<!-- Album Thumbnail Icon Container -->
+<div class="w-10 h-10 rounded bg-surface-container flex-shrink-0 relative overflow-hidden border border-primary/40 flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="An album cover titled Midnight Cartography by Nova Kestrel featuring a cosmic celestial star chart with an intricate glowing astrolabe in deep navy and bright warm amber illumination." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRhINQDdWw7ZaShDrhgTB9zgKKcA9m5cvwcD6NVSIwbQfSeSY6Iv8QoJi98oRV-9CAtNHHkJ5749gjXeArQrWNitkFASaSG-q-uMgdR47sUKePzxxxRtEZputjnTZ1R6h0LxGS_-vXR_A1oYLSaetTMQuMhggG9FNSB1kOzHzJ5jDKRBsVikTgXR7Sct1tFIInmKZioFjy3qBJracHDZh_OgWo2oiBa4K3xyR1jhr_bdqNvyRYokn83w"/>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="font-title-md text-title-md truncate flex items-center">
+<span class="text-primary font-bold">neo</span><span class="text-on-surface font-semibold">n Meridian</span>
+<span class="ml-2 px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/20 text-primary border border-primary/40">Best Match</span>
+</div>
+<div class="font-body-md text-body-md text-on-surface-variant truncate">
+              Song • <span class="text-on-surface">Nova Kestrel</span>
+</div>
+</div>
+</div>
+<!-- Trailing Fill Arrow (48dp touch target) -->
+<button aria-label="Fill search Neon Meridian" class="relative min-w-[48px] min-h-[48px] w-12 h-12 flex items-center justify-center rounded-full text-primary hover:bg-primary/10 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[22px]">north_west</span>
+<!-- 48dp indicator ring -->
+<span class="absolute inset-0 rounded-full border border-dashed border-primary/30 opacity-40 pointer-events-none"></span>
+</button>
+</div>
+<!-- Item 2: Neon Indian (Artist) -->
+<div class="relative w-full min-h-[56px] h-14 px-3 flex items-center justify-between hover:bg-surface-container-high/40 transition-colors rounded-lg">
+<div class="flex items-center space-x-3.5 flex-1 min-w-0 pr-2">
+<div class="w-10 h-10 rounded-full bg-surface-container flex-shrink-0 border border-outline-variant/30 flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">person</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="font-title-md text-title-md truncate">
+<span class="text-primary font-semibold">neo</span><span class="text-on-surface font-normal">n Indian</span>
+</div>
+<span class="font-body-md text-body-md text-outline">Artist</span>
+</div>
+</div>
+<!-- Trailing Fill Arrow (48dp target) -->
+<button aria-label="Fill search Neon Indian" class="relative min-w-[48px] min-h-[48px] w-12 h-12 flex items-center justify-center rounded-full text-outline hover:text-on-surface hover:bg-surface-variant/30 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]">north_west</span>
+<span class="absolute inset-0 rounded-full border border-dashed border-outline/20 opacity-0 hover:opacity-100 transition-opacity pointer-events-none"></span>
+</button>
+</div>
+<!-- Item 3: Neon Lights (Song • Kraftwerk) -->
+<div class="relative w-full min-h-[56px] h-14 px-3 flex items-center justify-between hover:bg-surface-container-high/40 transition-colors rounded-lg">
+<div class="flex items-center space-x-3.5 flex-1 min-w-0 pr-2">
+<div class="w-10 h-10 rounded bg-surface-container flex-shrink-0 border border-outline-variant/20 flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">music_note</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="font-title-md text-title-md truncate">
+<span class="text-primary font-semibold">neo</span><span class="text-on-surface font-normal">n Lights</span>
+</div>
+<span class="font-body-md text-body-md text-outline">Song • Kraftwerk</span>
+</div>
+</div>
+<!-- Trailing Fill Arrow (48dp target) -->
+<button aria-label="Fill search Neon Lights" class="relative min-w-[48px] min-h-[48px] w-12 h-12 flex items-center justify-center rounded-full text-outline hover:text-on-surface hover:bg-surface-variant/30 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]">north_west</span>
+<span class="absolute inset-0 rounded-full border border-dashed border-outline/20 opacity-0 hover:opacity-100 transition-opacity pointer-events-none"></span>
+</button>
+</div>
+<!-- Item 4: Neoclassical ambient (Genre) -->
+<div class="relative w-full min-h-[56px] h-14 px-3 flex items-center justify-between hover:bg-surface-container-high/40 transition-colors rounded-lg">
+<div class="flex items-center space-x-3.5 flex-1 min-w-0 pr-2">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex-shrink-0 border border-outline-variant/20 flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">graphic_eq</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="font-title-md text-title-md truncate">
+<span class="text-primary font-semibold">neo</span><span class="text-on-surface font-normal">classical ambient</span>
+</div>
+<span class="font-body-md text-body-md text-outline">Genre &amp; Styles</span>
+</div>
+</div>
+<!-- Search Icon Trailing (48dp target) -->
+<button aria-label="Explore Neoclassical Ambient" class="relative min-w-[48px] min-h-[48px] w-12 h-12 flex items-center justify-center rounded-full text-outline hover:text-on-surface hover:bg-surface-variant/30 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]">search</span>
+<span class="absolute inset-0 rounded-full border border-dashed border-outline/20 opacity-0 hover:opacity-100 transition-opacity pointer-events-none"></span>
+</button>
+</div>
+<!-- Item 5: Neon Cartography (Playlist) -->
+<div class="relative w-full min-h-[56px] h-14 px-3 flex items-center justify-between hover:bg-surface-container-high/40 transition-colors rounded-lg">
+<div class="flex items-center space-x-3.5 flex-1 min-w-0 pr-2">
+<div class="w-10 h-10 rounded bg-surface-container flex-shrink-0 border border-outline-variant/20 flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">queue_music</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="font-title-md text-title-md truncate">
+<span class="text-primary font-semibold">neo</span><span class="text-on-surface font-normal">n Cartography</span>
+</div>
+<span class="font-body-md text-body-md text-outline">Curated Playlist • 42 tracks</span>
+</div>
+</div>
+<!-- Trailing Fill Arrow (48dp target) -->
+<button aria-label="Fill search Neon Cartography" class="relative min-w-[48px] min-h-[48px] w-12 h-12 flex items-center justify-center rounded-full text-outline hover:text-on-surface hover:bg-surface-variant/30 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]">north_west</span>
+<span class="absolute inset-0 rounded-full border border-dashed border-outline/20 opacity-0 hover:opacity-100 transition-opacity pointer-events-none"></span>
+</button>
+</div>
+<!-- 48dp Touch Boundary Annotation Toast -->
+<div class="mt-2 p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/20 flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-outline">Target spec: 48dp minimum active boundary enforced</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-mono font-medium">48×48dp OK</span>
+</div>
+</main>
+<!-- Realistic Android On-Screen Virtual Keyboard (Docked Lower Half) -->
+<div class="w-full bg-[#15171a] border-t border-outline-variant/15 flex flex-col select-none pb-4 pt-1.5 shadow-2xl z-40">
+<!-- Suggestion Strip / Autocomplete bar above keys -->
+<div class="w-full h-10 px-3 flex items-center justify-around border-b border-surface-variant/15 text-on-surface font-title-md text-sm">
+<span class="text-outline hover:text-on-surface cursor-pointer">neon</span>
+<div class="h-4 w-[1px] bg-surface-variant/30"></div>
+<span class="text-primary font-semibold px-4 py-1 rounded bg-primary-container/40 cursor-pointer">"neon"</span>
+<div class="h-4 w-[1px] bg-surface-variant/30"></div>
+<span class="text-outline hover:text-on-surface cursor-pointer">neo</span>
+</div>
+<!-- Keyboard Keys Grid -->
+<div class="w-full px-1.5 pt-2 flex flex-col gap-2">
+<!-- Row 1: Q W E R T Y U I O P -->
+<div class="flex w-full gap-1.5 justify-center">
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">q</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">w</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">e</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">r</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">t</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">y</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">u</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">i</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-primary font-semibold ring-1 ring-primary/40 rounded-md flex items-center justify-center shadow-sm transition-transform active:scale-95">o</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">p</div>
+</div>
+<!-- Row 2: A S D F G H J K L -->
+<div class="flex w-full gap-1.5 justify-center px-3">
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">a</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">s</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">d</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">f</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">g</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">h</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">j</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">k</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">l</div>
+</div>
+<!-- Row 3: Shift, Z X C V B N M, Backspace -->
+<div class="flex w-full gap-1.5 justify-center">
+<!-- Shift Key -->
+<div class="h-11 w-12 bg-[#1c1e22] active:bg-[#282a2e] text-on-surface rounded-md flex items-center justify-center shadow-sm transition-transform active:scale-95">
+<span class="material-symbols-outlined text-[20px]">arrow_upward</span>
+</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">z</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">x</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">c</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">v</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">b</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">n</div>
+<div class="h-11 flex-1 bg-[#24262b] active:bg-[#343537] text-on-surface rounded-md flex items-center justify-center font-medium shadow-sm transition-transform active:scale-95">m</div>
+<!-- Backspace Key -->
+<div class="h-11 w-12 bg-[#1c1e22] active:bg-[#282a2e] text-on-surface rounded-md flex items-center justify-center shadow-sm transition-transform active:scale-95">
+<span class="material-symbols-outlined text-[20px]">backspace</span>
+</div>
+</div>
+<!-- Row 4: Symbols, Comma, Space Bar, Period, Enter Key (Amber Accent) -->
+<div class="flex w-full gap-1.5 justify-center pt-0.5">
+<div class="h-11 px-3 bg-[#1c1e22] active:bg-[#282a2e] text-on-surface-variant rounded-md flex items-center justify-center font-label-sm text-xs font-semibold shadow-sm transition-transform active:scale-95">
+            ?123
+          </div>
+<div class="h-11 w-10 bg-[#1c1e22] active:bg-[#282a2e] text-on-surface rounded-md flex items-center justify-center shadow-sm transition-transform active:scale-95 font-medium">
+            ,
+          </div>
+<!-- Space Bar -->
+<div class="h-11 flex-[2] bg-[#24262b] active:bg-[#343537] text-outline text-xs rounded-md flex items-center justify-center shadow-sm transition-transform active:scale-95">
+            English (US)
+          </div>
+<div class="h-11 w-10 bg-[#1c1e22] active:bg-[#282a2e] text-on-surface rounded-md flex items-center justify-center shadow-sm transition-transform active:scale-95 font-medium">
+            .
+          </div>
+<!-- Amber Action / Enter Key -->
+<div class="h-11 px-4 bg-primary text-on-primary font-semibold rounded-md flex items-center justify-center shadow-lg active:scale-95 transition-transform cursor-pointer">
+<span class="material-symbols-outlined text-[22px]">search</span>
+</div>
+</div>
+</div>
+<!-- Android System Navigation Pill Indicator -->
+<div class="w-full flex justify-center pt-3 pb-1">
+<div class="w-32 h-1 bg-surface-variant/80 rounded-full"></div>
+</div>
+</div>
+</div>
+</body></html>

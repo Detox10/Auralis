@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Auralis - Edit Playlist</title>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 with plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration verbatim from Design System -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "info": "#38bdf8",
+            "surface-variant": "#343537",
+            "surface-dim": "#121315",
+            "on-tertiary-container": "#00445f",
+            "on-primary-container": "#fbd38d",
+            "surface-container-highest": "#24262b",
+            "outline-variant": "#282a2e",
+            "surface-container-high": "#1c1e22",
+            "error": "#ffb4ab",
+            "background": "#121315",
+            "on-error": "#690005",
+            "secondary": "#ecbf89",
+            "on-tertiary": "#00344b",
+            "surface-container": "#1f2022",
+            "on-error-container": "#ffdad6",
+            "on-surface-variant": "#a7a9af",
+            "on-background": "#e3e2e5",
+            "surface-tint": "#ffb95d",
+            "surface-container-lowest": "#08080a",
+            "surface-container-low": "#1b1c1e",
+            "primary-container": "#2a1e0c",
+            "on-info": "#0c0d0f",
+            "on-surface": "#f5f5f5",
+            "secondary-fixed-dim": "#ecbf89",
+            "inverse-on-surface": "#303033",
+            "on-secondary-container": "#ddb17c",
+            "on-primary": "#462a00",
+            "secondary-fixed": "#ffddb7",
+            "outline": "#70737a",
+            "tertiary-fixed": "#c6e7ff",
+            "on-secondary-fixed-variant": "#5f4016",
+            "on-tertiary-fixed-variant": "#004c6b",
+            "secondary-container": "#624318",
+            "inverse-surface": "#e3e2e5",
+            "on-secondary-fixed": "#2a1700",
+            "primary": "#ffb95d",
+            "on-primary-fixed-variant": "#653e00",
+            "tertiary": "#81cfff",
+            "inverse-primary": "#855400",
+            "on-secondary": "#462b02",
+            "tertiary-fixed-dim": "#81cfff",
+            "primary-fixed": "#ffddb7",
+            "error-container": "#93000a",
+            "surface-bright": "#38393b",
+            "tertiary-container": "#36b5f2",
+            "on-tertiary-fixed": "#001e2d",
+            "surface": "#15171a",
+            "primary-fixed-dim": "#ffb95d",
+            "on-primary-fixed": "#2a1700"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-xl": "2rem",
+            "margin": "1rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "title-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "display-lg": ["34px", { "lineHeight": "40px", "letterSpacing": "-0.5px", "fontWeight": "700" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.4px", "fontWeight": "700" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* Material Symbols base styling */
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 22px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    
+    /* Touch target enforcement */
+    .touch-target {
+      min-width: 48px;
+      min-height: 48px;
+    }
+
+    /* Equalizer keyframe animation */
+    @keyframes eqBar1 { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+    @keyframes eqBar2 { 0%, 100% { height: 16px; } 50% { height: 6px; } }
+    @keyframes eqBar3 { 0%, 100% { height: 8px; } 50% { height: 15px; } }
+
+    .animate-eq-1 { animation: eqBar1 0.8s ease-in-out infinite; }
+    .animate-eq-2 { animation: eqBar2 0.65s ease-in-out infinite 0.15s; }
+    .animate-eq-3 { animation: eqBar3 0.9s ease-in-out infinite 0.3s; }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface antialiased min-h-screen pb-32 flex flex-col items-center select-none">
+<!-- Mobile Device Simulation Frame -->
+<div class="w-full max-w-md min-h-screen bg-surface-dim relative flex flex-col overflow-x-hidden shadow-2xl">
+<!-- Android Status Bar Simulation -->
+<div class="w-full h-7 px-5 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pt-1 z-50">
+<span class="tracking-tight">23:42</span>
+<div class="flex items-center space-x-1.5 opacity-80">
+<span class="material-symbols-outlined text-[15px]">graphic_eq</span>
+<span class="material-symbols-outlined text-[14px]">wifi</span>
+<span class="material-symbols-outlined text-[14px]">battery_full</span>
+</div>
+</div>
+<!-- Sticky Top Navigation: Edit Playlist Task Header (Suppresses Global BottomNav) -->
+<header class="sticky top-0 z-40 bg-surface/80 backdrop-blur-xl transition-colors">
+<div class="flex items-center justify-between px-space-sm h-14 w-full">
+<!-- Close / Cancel Edit Mode Button (48dp Touch Target) -->
+<button aria-label="Cancel editing" class="touch-target flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150 rounded-full">
+<span class="material-symbols-outlined">close</span>
+</button>
+<!-- Centered Context / Title -->
+<div class="flex flex-col items-center text-center">
+<span class="font-label-sm text-label-sm text-primary tracking-wide">Edit Playlist</span>
+<div class="flex items-center gap-1 group cursor-pointer">
+<span class="font-title-md text-title-md text-on-surface font-semibold max-w-[210px] truncate">
+              Late Night Ambient Odyssey
+            </span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:text-primary transition-colors">edit</span>
+</div>
+</div>
+<!-- Done / Confirm Button (48dp Touch Target, Amber Pill) -->
+<button class="touch-target flex items-center justify-center px-space-sm">
+<span class="bg-primary text-on-primary font-label-sm text-label-sm font-semibold px-4 py-1.5 rounded-full active:scale-95 transition-transform duration-150 shadow-sm hover:brightness-110">
+            Done
+          </span>
+</button>
+</div>
+<!-- Contextual Action Sub-Bar -->
+<div class="flex items-center justify-between px-space-md py-space-xs bg-surface-container/60 border-t border-outline-variant/30">
+<div class="flex items-center space-x-1">
+<!-- Rename Action (48dp Hit Target) -->
+<button class="touch-target flex items-center space-x-1.5 px-2 text-on-surface-variant hover:text-primary active:scale-95 transition-all text-left rounded-lg">
+<span class="material-symbols-outlined text-[18px]">drive_file_rename_outline</span>
+<span class="font-label-sm text-label-sm">Rename</span>
+</button>
+<!-- Delete Playlist Action (48dp Hit Target) -->
+<button class="touch-target flex items-center space-x-1.5 px-2 text-error/90 hover:text-error active:scale-95 transition-all text-left rounded-lg">
+<span class="material-symbols-outlined text-[18px]">delete_sweep</span>
+<span class="font-label-sm text-label-sm">Delete Playlist</span>
+</button>
+</div>
+<!-- Multi-Select Count Badge -->
+<div class="inline-flex items-center bg-primary-container/80 border border-primary/30 px-2.5 py-1 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-primary mr-1.5 animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-on-primary-container font-medium">3 tracks selected</span>
+</div>
+</div>
+</header>
+<!-- Main Content Area: High-Precision Track Editing Queue -->
+<main class="flex-1 px-space-sm pt-space-sm space-y-1.5">
+<!-- 1. Dedicated Action Row: "Add songs" -->
+<div class="h-14 w-full bg-surface-container-high/60 hover:bg-surface-container-high active:scale-[0.99] transition-all rounded-lg flex items-center px-space-sm border border-dashed border-outline-variant hover:border-primary/50 cursor-pointer">
+<div class="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">add</span>
+</div>
+<div class="ml-3.5 flex-1 flex flex-col justify-center">
+<span class="font-title-md text-title-md text-on-surface font-medium leading-tight">Add tracks to playlist</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Browse local library or network stream</span>
+</div>
+<div class="touch-target flex items-center justify-center text-on-surface-variant pr-1">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</div>
+</div>
+<!-- Utilitarian Track Rows Section -->
+<div class="pt-2 pb-2 space-y-1.5" role="list">
+<!-- ROW 1 (SELECTED STATE) -->
+<div class="h-16 w-full bg-surface-container hover:bg-surface-container-high rounded-lg flex items-center px-space-xs border border-outline-variant/60 transition-colors" role="listitem">
+<!-- Checkbox Selection (48dp Touch Target) -->
+<button aria-label="Deselect Neon Meridian" class="touch-target flex items-center justify-center text-primary">
+<span class="w-5 h-5 rounded bg-primary text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+</button>
+<!-- Artwork Thumbnail -->
+<div class="relative w-10 h-10 rounded overflow-hidden flex-shrink-0 bg-surface-container-lowest border border-outline-variant/40 ml-0.5">
+<img alt="Neon Meridian artwork" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1Xga7b0O12vpGAZtrVm7Ssl7TkylD2twfQBD4Hr6TZQ48I0BiKPJ6DQnOPPr7e03MY-YaudwduQfYfZ1xqTKLsV1e732RUVKnPJxvPPK1hsPlwwyyLLFtLqkwoH9fA1VmseJqKTIsGzzlB7Lz1o0N61nBq2V4AH4w4EtbiXRE1bdQW-Sn60xGQMCW7Ygy-CV4ojmo2zOzD84xMOyA_sZA0ACN5WfNdBQtklWLrz7elSoxum0vyVNo1PkRlc"/>
+</div>
+<!-- Metadata -->
+<div class="ml-3 flex-1 min-w-0 pr-1">
+<h4 class="font-title-md text-title-md text-on-surface font-medium truncate leading-snug">Neon Meridian</h4>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">Nova Kestrel • 04:18</p>
+</div>
+<!-- Quick Row Actions -->
+<div class="flex items-center flex-shrink-0">
+<!-- Trash / Remove track trigger (48dp Touch Target) -->
+<button aria-label="Remove track" class="touch-target flex items-center justify-center text-on-surface-variant hover:text-error active:scale-90 transition-all rounded-full">
+<span class="material-symbols-outlined text-[20px]">delete_outline</span>
+</button>
+<!-- 6-Dot Drag Reorder Handle (48dp Touch Target) -->
+<button aria-label="Reorder track" class="touch-target flex items-center justify-center text-on-surface-variant active:text-primary cursor-grab active:cursor-grabbing">
+<span class="material-symbols-outlined text-[22px]">drag_indicator</span>
+</button>
+</div>
+</div>
+<!-- ROW 2 (UNSELECTED STATE) -->
+<div class="h-16 w-full bg-surface rounded-lg flex items-center px-space-xs border border-outline-variant/30 hover:border-outline-variant transition-colors" role="listitem">
+<!-- Checkbox Selection (48dp Touch Target) -->
+<button aria-label="Select Slow Electric" class="touch-target flex items-center justify-center text-on-surface-variant hover:text-primary">
+<span class="w-5 h-5 rounded border-2 border-outline-variant hover:border-primary transition-colors flex items-center justify-center"></span>
+</button>
+<!-- Artwork Thumbnail -->
+<div class="relative w-10 h-10 rounded overflow-hidden flex-shrink-0 bg-surface-container-lowest border border-outline-variant/40 ml-0.5">
+<img alt="Slow Electric artwork" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1X4wrdJHEtKuE_wByc0GpBiVicoO6OwXF1giuMzIfVf_l0b_PmXOCWnJ4qZZ6SOOOa5RRlviB1FogtiZFdQLl2Sel8AdbWM-7Mln70tlIdrVyNfmXWyEdBEM94QFE627eCwRVOKBF9XTeRrIIDnwJU313VlSc-hhcQFd0-GDj6SfnOk2EPnxXIkrVM5BRpXkdKfGBN4KYTE5E5Ixm7dnSgMjAO4qmrYGLHkr8A34pgpgvt0UNSo0eIrwz8j"/>
+</div>
+<!-- Metadata -->
+<div class="ml-3 flex-1 min-w-0 pr-1">
+<h4 class="font-title-md text-title-md text-on-surface font-medium truncate leading-snug">Slow Electric</h4>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">Mira Solenne • 05:42</p>
+</div>
+<!-- 6-Dot Drag Reorder Handle (48dp Touch Target) -->
+<div class="flex items-center flex-shrink-0">
+<button aria-label="Reorder track" class="touch-target flex items-center justify-center text-on-surface-variant active:text-primary cursor-grab active:cursor-grabbing">
+<span class="material-symbols-outlined text-[22px]">drag_indicator</span>
+</button>
+</div>
+</div>
+<!-- ROW 3 (PLAYING-STATE INDICATOR IN EDIT MODE) -->
+<div class="h-16 w-full bg-[#e89a24]/[0.08] rounded-lg flex items-center px-space-xs border border-primary/40 relative overflow-hidden transition-colors" role="listitem">
+<!-- Active Left Indicator Accent Bar -->
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<!-- Checkbox Selection (Checked) -->
+<button aria-label="Deselect Paper Lanterns" class="touch-target flex items-center justify-center text-primary">
+<span class="w-5 h-5 rounded bg-primary text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+</button>
+<!-- Artwork Thumbnail with Active 3-Bar Equalizer Overlay -->
+<div class="relative w-10 h-10 rounded overflow-hidden flex-shrink-0 bg-surface-container-lowest border border-primary/30 ml-0.5">
+<img alt="Paper Lanterns artwork" class="w-full h-full object-cover opacity-60" src="https://lh3.googleusercontent.com/aida/AEtjO1VEf-VnJS72G4ayiYEu-8HirGcIBdZoX75WZ0Nu_hPxGDRA0b1vDqkAJAmIcH-xlmWMib99b5WKy4mbRCX2Up4uPFQdeg97gM0Www4Qj_-Guc9Z4-bCVEpKegiYB0a69GVpKz9HUZGMz9UVrqrntd0t71KwXzWdKhBnZ7kVpdrzFkN9DeKJz5e_r55JUf49tgC5KwKZfsaSiKFkc-NBwIqniMOb5Z-KW-rtVTRyrRXf_iF4VIX1_r2i63ht"/>
+<!-- Animated Equalizer Glyphs -->
+<div class="absolute inset-0 flex items-end justify-center gap-[2.5px] pb-2 bg-black/40">
+<span class="w-[3px] bg-primary rounded-full animate-eq-1"></span>
+<span class="w-[3px] bg-primary rounded-full animate-eq-2"></span>
+<span class="w-[3px] bg-primary rounded-full animate-eq-3"></span>
+</div>
+</div>
+<!-- Metadata with Amber Highlight -->
+<div class="ml-3 flex-1 min-w-0 pr-1">
+<div class="flex items-center space-x-1.5">
+<h4 class="font-title-md text-title-md text-primary font-semibold truncate leading-snug">Paper Lanterns</h4>
+<span class="font-label-sm text-label-sm text-primary/80 bg-primary/10 px-1 rounded text-[10px]">NOW PLAYING</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">The Velvet Hours • 03:55</p>
+</div>
+<!-- Drag Handle -->
+<div class="flex items-center flex-shrink-0">
+<button aria-label="Reorder track" class="touch-target flex items-center justify-center text-primary/80 hover:text-primary cursor-grab">
+<span class="material-symbols-outlined text-[22px]">drag_indicator</span>
+</button>
+</div>
+</div>
+<!-- ROW 4 (DISABLED / UNAVAILABLE OFFLINE STATE) -->
+<div class="h-16 w-full bg-surface-dim/40 opacity-40 rounded-lg flex items-center px-space-xs border border-outline-variant/20 select-none" role="listitem">
+<!-- Disabled Checkbox (48dp Touch Target) -->
+<div class="touch-target flex items-center justify-center text-outline cursor-not-allowed">
+<span class="w-5 h-5 rounded border border-outline/40 flex items-center justify-center bg-surface-container-highest/20"></span>
+</div>
+<!-- Artwork with Cloud Desync Overlay -->
+<div class="relative w-10 h-10 rounded overflow-hidden flex-shrink-0 bg-surface-container-highest/50 border border-outline-variant/30 ml-0.5 flex items-center justify-center">
+<img class="w-full h-full object-cover grayscale" data-alt="Dark atmospheric monochrome audio cover art with abstract subtle ripples and geometric symbols, fitting a professional audio player interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZq7GrqbrI3aCu2Hs8F7t70Ao5NqcEr4Ft7PPcTi5O67Bsg9g5qLAilPVSQh6wxhjzuSkMqC_xI40QQN70k8HO9k0FlrcEGzZX8naxSoiHW_YRe_q8zs3F9JqSmBTQ0px45FpQgeSSpFFmNnMuEnjGsmaDdxwPCZ0mK9iuPphSgrgH-mfbuClDqeuDZ1jX6RZOcQDD36Tu3obEM3aPqvoSr0k_oZwb-WKLnSe6d97EFsikNrOciCnxsQ"/>
+<div class="absolute inset-0 bg-black/60 flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">cloud_off</span>
+</div>
+</div>
+<!-- Metadata & Pending Offline Warning -->
+<div class="ml-3 flex-1 min-w-0 pr-1">
+<h4 class="font-title-md text-title-md text-on-surface-variant font-normal truncate leading-snug">Cosmic Echoes</h4>
+<p class="font-label-sm text-label-sm text-on-surface-variant/80 truncate flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">sync_problem</span>
+              Cloud sync pending (unavailable offline)
+            </p>
+</div>
+<!-- Dimmed Drag Handle -->
+<div class="flex items-center flex-shrink-0 opacity-40 cursor-not-allowed">
+<div class="touch-target flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-[22px]">drag_indicator</span>
+</div>
+</div>
+</div>
+<!-- ROW 5 (MID-REORDER / DRAGGING ACTIVE STATE) -->
+<div class="relative z-20 h-16 w-full bg-surface-container-high rounded-lg flex items-center px-space-xs border-2 border-primary shadow-[0_12px_28px_rgba(0,0,0,0.8),0_0_16px_rgba(232,154,36,0.25)] translate-x-1 -translate-y-1 rotate-[0.5deg] cursor-grabbing transition-transform" role="listitem">
+<!-- Checkbox Selection (Checked) -->
+<button aria-label="Deselect Solar Flare" class="touch-target flex items-center justify-center text-primary">
+<span class="w-5 h-5 rounded bg-primary text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+</button>
+<!-- Artwork -->
+<div class="relative w-10 h-10 rounded overflow-hidden flex-shrink-0 bg-surface-container-lowest border border-primary/50 ml-0.5">
+<img class="w-full h-full object-cover" data-alt="Vibrant amber and deep violet celestial nebula with glowing star clusters and audio wave line art, created for electronic soundscapes." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDAca934kCw2i9fMpiM006NDTu3ZyvDziM72suQlKraBj3GhtAKRt8PaOQNVnRMexqO1T0cTkCVj-8p_3Icadpl_jJSB-WoTSVP9uHGxPwX1wQAEWy7FeonOOobV95Zu9UDds7arvS58dGnIseg3Agdvuf06D-1Yy5_7T1YXg7uWMZe-pZCwBcxcWldUcMHXtEQ16Hihdz7quGFutaA8geqNU7UHQmYpPhc9lAOspP1fi_qZ48aBFICGQ"/>
+</div>
+<!-- Metadata -->
+<div class="ml-3 flex-1 min-w-0 pr-1">
+<h4 class="font-title-md text-title-md text-on-surface font-semibold truncate leading-snug">Solar Flare Synthesis</h4>
+<p class="font-body-md text-body-md text-secondary truncate">Astral Grid • 06:12</p>
+</div>
+<!-- Drag Handle Active Shifted -->
+<div class="flex items-center flex-shrink-0">
+<button aria-label="Dragging track handle" class="touch-target flex items-center justify-center text-primary scale-110">
+<span class="material-symbols-outlined text-[24px]">drag_indicator</span>
+</button>
+</div>
+</div>
+<!-- Additional Row: Utilitarian Standard Context Row -->
+<div class="h-16 w-full bg-surface rounded-lg flex items-center px-space-xs border border-outline-variant/30 hover:border-outline-variant transition-colors" role="listitem">
+<!-- Checkbox Selection (Unchecked) -->
+<button aria-label="Select Deep Drift" class="touch-target flex items-center justify-center text-on-surface-variant hover:text-primary">
+<span class="w-5 h-5 rounded border-2 border-outline-variant hover:border-primary transition-colors flex items-center justify-center"></span>
+</button>
+<!-- Artwork -->
+<div class="relative w-10 h-10 rounded overflow-hidden flex-shrink-0 bg-surface-container-lowest border border-outline-variant/40 ml-0.5">
+<img class="w-full h-full object-cover" data-alt="Minimalist deep sea bioluminescent abstract waveforms in emerald and navy tones, clean dark UI album artwork." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBv9ZfTrB36Ksz9WLuYi---S-B6f9EGb0CL75UX_SqKYso9qR6-73SFq9yaQHp1_TObQlfOFWNTl4juZQ5WVmZl2D7O9wbpA-Og0bM_81Qk-f2CanuMxA3x6b_ATjg370HLgyIiEIgL5BTnigsuLZ3pFcZRyBmWJ8Ac66jymjXExzsAvBjNLcvTZgFeczHTEMaHi_jwjrhDiMvusf4omPa6TlY-6tc4tkwGzkCTGO_bBxV1HfeWIHZ_BQ"/>
+</div>
+<!-- Metadata -->
+<div class="ml-3 flex-1 min-w-0 pr-1">
+<h4 class="font-title-md text-title-md text-on-surface font-medium truncate leading-snug">Deep Drift</h4>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">Kallisto • 04:47</p>
+</div>
+<!-- Drag Handle -->
+<div class="flex items-center flex-shrink-0">
+<button aria-label="Reorder track" class="touch-target flex items-center justify-center text-on-surface-variant active:text-primary cursor-grab">
+<span class="material-symbols-outlined text-[22px]">drag_indicator</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Tabular Queue Metadata Footer Info -->
+<div class="pt-4 pb-6 text-center text-on-surface-variant">
+<p class="font-label-sm text-label-sm tracking-wider uppercase font-semibold text-outline">
+          14 tracks • 58 min 24 sec • 320 kbps FLAC
+        </p>
+<p class="font-label-sm text-label-sm text-outline/70 mt-0.5">
+          Tap and hold handle to reorder playlist sequence
+        </p>
+</div>
+</main>
+<!-- FLOATING MULTI-SELECT ACTIONS BAR (Docked Glassmorphic Overlay) -->
+<div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-50 p-space-sm pointer-events-none">
+<div class="pointer-events-auto bg-surface-container-high/90 backdrop-blur-2xl border border-white/10 rounded-xl shadow-2xl p-2.5 flex items-center justify-between">
+<!-- Selection Counter & Dismiss -->
+<div class="flex items-center space-x-2 pl-1.5">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold whitespace-nowrap">
+            3 Selected
+          </span>
+</div>
+<!-- Action Triggers (48dp Touch Targets) -->
+<div class="flex items-center space-x-1">
+<!-- Move to Top Action -->
+<button class="touch-target px-2.5 rounded-lg flex items-center space-x-1 text-on-surface hover:text-primary hover:bg-surface-container-highest transition-colors active:scale-95" title="Move to Top">
+<span class="material-symbols-outlined text-[18px]">vertical_align_top</span>
+<span class="font-label-sm text-label-sm font-medium hidden sm:inline">Top</span>
+</button>
+<!-- Play Next Action -->
+<button class="touch-target px-2.5 rounded-lg flex items-center space-x-1 text-on-surface hover:text-primary hover:bg-surface-container-highest transition-colors active:scale-95" title="Play Next">
+<span class="material-symbols-outlined text-[18px]">playlist_play</span>
+<span class="font-label-sm text-label-sm font-medium hidden sm:inline">Play Next</span>
+</button>
+<!-- Remove Selected Batch Action (High Prominence) -->
+<button class="touch-target bg-error-container/40 border border-error/30 text-error hover:bg-error hover:text-on-error px-3 rounded-lg flex items-center space-x-1.5 transition-all active:scale-95 ml-1">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+<span class="font-label-sm text-label-sm font-semibold">Remove</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Micro-interactions Script -->
+<script>
+    // Add lightweight feedback for touch targets & reordering state
+    document.querySelectorAll('.cursor-grab').forEach(handle => {
+      handle.addEventListener('mousedown', () => {
+        handle.classList.add('text-primary');
+      });
+      handle.addEventListener('mouseup', () => {
+        handle.classList.remove('text-primary');
+      });
+    });
+  </script>
+</body></html>

@@ -1,0 +1,136 @@
+# Auralis Architecture
+
+> **Master Status Reference:** See [PROJECT_SYNC.md](file:///c:/Projects/Auralis/PROJECT_SYNC.md) for master implementation status and backlog.
+
+## High-Level Architecture Flow
+
+```text
+Compose UI (Screens & Components)
+   │
+   ▼
+ViewModel / StateFlow (MainViewModel)
+   │
+   ├──> Repositories (Favorite, History, Playlist, Queue, Settings, Lyrics, Download)
+   │       │
+   │       ├──> Local Persistence (Room Database v2 / DataStore Preferences)
+   │       │
+   │       └──> Source Registry (LocalMusicSource / YouTubeMusicSource)
+   │
+   ▼
+PlayerManager (Playback Façade & Controller)
+   │
+   ▼
+MediaSessionService (PlaybackService)
+   │
+   ├──> Media3 ExoPlayer Engine
+   │
+   └──> ResolvingDataSource (JIT URI resolution via SourceRegistry)
+           │
+           └──> CacheDataSource (DownloadCacheManager)
+```
+
+---
+
+## Actual Repository Package Structure
+
+```text
+com.auralis.music/
+├── AuralisApplication.kt         # Application class; DI initialization
+├── MainActivity.kt               # Single Activity host for Compose
+├── MainViewModel.kt              # Central ViewModel coordinating UI state
+├── data/
+│   ├── local/
+│   │   ├── DownloadCacheManager.kt   # Media3 SimpleCache & DatabaseProvider
+│   │   ├── datastore/
+│   │   │   └── UserPreferences.kt    # DataStore keys & preferences extension
+│   │   └── room/
+│   │       ├── AuralisDatabase.kt    # Room database (v2, 7 entities)
+│   │       ├── dao/                  # DownloadRecord, Favorite, PlaybackHistory,
+│   │       │                         # Playlist, Queue, SourceConfig DAOs
+│   │       └── entity/               # Corresponding Room entity definitions
+│   ├── model/
+│   │   └── Lyrics.kt                 # Lyrics & LyricLine models
+│   ├── remote/
+│   │   └── LrcLibLyricsProvider.kt   # LRCLIB HTTP API integration
+│   └── repository/                   # Download, Favorite, History, Lyrics,
+│                                     # Playlist, Queue, Settings Repositories
+├── domain/
+│   ├── Song.kt                       # Core domain entity
+│   └── StreamResult.kt               # Playable stream metadata model
+├── player/
+│   ├── EqualizerUtil.kt              # System audio effect inspection & helper
+│   ├── PlaybackService.kt            # MediaSessionService & ExoPlayer host
+│   └── PlayerManager.kt              # MediaController client & playback façade
+├── service/
+│   └── AuralisDownloadService.kt     # Media3 offline download background service
+├── source/
+│   ├── AppDownloader.kt              # NewPipe Downloader HTTP client wrapper
+│   ├── LocalMusicSource.kt           # MediaStore audio query implementation
+│   ├── MusicSource.kt                # Pluggable music source contract
+│   ├── SourceRegistry.kt             # Source manager, health checks & routing
+│   └── YouTubeMusicSource.kt         # NewPipeExtractor YouTube adapter
+├── ui/
+│   ├── AuralisApp.kt                 # Scaffold, MiniPlayer & NavHost routing
+│   ├── components/                   # BottomBar, MiniPlayer, SongRow, SongCard,
+│   │                                 # StateViews, PlaylistComponents, QueueSheet,
+│   │                                 # SongContextMenu
+│   ├── screens/                      # Home, Search, Library, NowPlaying, Lyrics,
+│   │                                 # Downloads, Equalizer, Storage, Diagnostics
+│   └── theme/                        # Color tokens, Material 3 Theme, Typography
+└── util/
+    └── NetworkMonitor.kt             # ConnectivityManager online status Flow
+```
+
+---
+
+## Subsystem Details
+
+### 1. Source Abstraction & Isolation
+All audio providers implement the `MusicSource` interface:
+
+```kotlin
+interface MusicSource {
+    val id: String
+    val displayName: String
+    val canSearch: Boolean
+    val canStream: Boolean
+    val canDownload: Boolean
+    val hasMetadata: Boolean
+    val hasLyrics: Boolean
+    val supportsQualitySelection: Boolean
+    val requiresAuthentication: Boolean
+
+    suspend fun search(query: String): List<Song>
+    suspend fun getStream(song: Song): StreamResult?
+    fun isAvailable(): Boolean
+    suspend fun healthCheck(): Boolean
+}
+```
+
+- **Local Source:** Queries Android `MediaStore.Audio.Media` using `ContentResolver`. Plays via direct `content://` URIs.
+- **YouTube Source:** Uses `NewPipeExtractor:v0.26.5` behind `YouTubeMusicSource`. Zero extractor-specific classes or models leak into UI or database entities.
+- **Error Boundary:** Remote extractor failures throw caught exceptions mapped to user-facing error messages in `MainViewModel`. Local music playback is completely isolated from remote outages.
+
+### 2. Just-in-Time Stream Resolution
+To avoid caching short-lived YouTube CDN URLs in the persistent queue, tracks in the queue use an internal URI scheme:
+```text
+auralis://<source>/?id=<encoded_track_id>
+```
+ExoPlayer uses a `ResolvingDataSource.Factory` in `PlaybackService.kt`. When playback of an item begins, the data source intercepts the `auralis://` URI and resolves it dynamically via `SourceRegistry.getStream()`.
+
+### 3. Persistence Layer
+- **Room Database (`AuralisDatabase` v2):**
+  - Manages `QueueItem`, `PlaybackHistory`, `Favorite`, `Playlist`, `PlaylistSong`, `DownloadRecord`, and `SourceConfig`.
+  - Configured with `fallbackToDestructiveMigration()` during active development.
+- **Preferences DataStore:**
+  - Persists non-relational settings: active theme, playback speed, skip silence, source toggles, offline mode, equalizer bands, shuffle/repeat modes, queue active index and seek position, and sleep timer epoch.
+
+### 4. Playback Façade (`PlayerManager`)
+UI layers do not touch `MediaSession` or `ExoPlayer` directly. `PlayerManager` wraps `MediaController`, providing:
+- Kotlin StateFlows for `isPlaying`, `currentPosition`, `currentSong`, and `audioStats`.
+- Methods for queue manipulation (`enqueue`, `dequeue`, `reorder`, `playNext`, `clearPlayedItems`).
+- Automated persistence of queue changes and position restoration to Room/DataStore.
+
+### 5. Offline Download Architecture & Current Discrepancy
+- Media3 offline architecture is integrated: `AuralisDownloadService` extends `DownloadService`, backed by `DownloadCacheManager.getCache()`.
+- **Known Discrepancy (AUR-004):** Both `YouTubeMusicSource` and `LocalMusicSource` set `canDownload = false`. YouTube temporary stream URLs cannot be safely downloaded as permanent offline files without expiration and container handling. Downloads from remote sources remain blocked pending the AUR-004 offline strategy.

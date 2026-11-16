@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Auralis</string>
+    <string name="download_channel_name">Downloads</string>
+    <string name="download_channel_description">Notifications for music downloads</string>
+</resources>

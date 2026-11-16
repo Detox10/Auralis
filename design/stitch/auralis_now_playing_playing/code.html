@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Auralis - Now Playing</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-tint": "#ffb95d",
+            "on-primary-fixed": "#2a1700",
+            "surface-container-high": "#292a2c",
+            "primary-container": "#2a1e0c",
+            "on-primary": "#462a00",
+            "on-surface-variant": "#a7a9af",
+            "on-surface": "#e3e2e5",
+            "surface-container": "#1f2022",
+            "surface-bright": "#38393b",
+            "secondary-fixed-dim": "#ecbf89",
+            "on-primary-fixed-variant": "#653e00",
+            "surface-variant": "#343537",
+            "inverse-on-surface": "#303033",
+            "on-error": "#690005",
+            "on-secondary-container": "#ddb17c",
+            "tertiary-fixed": "#c6e7ff",
+            "error-container": "#93000a",
+            "inverse-primary": "#855400",
+            "on-tertiary-fixed-variant": "#004c6b",
+            "on-secondary-fixed": "#2a1700",
+            "outline-variant": "#282a2e",
+            "surface-container-low": "#121315",
+            "error": "#ffb4ab",
+            "surface-dim": "#121315",
+            "surface-container-highest": "#343537",
+            "surface-container-lowest": "#08080a",
+            "surface": "#15171a",
+            "background": "#121315",
+            "tertiary": "#81cfff",
+            "secondary": "#ecbf89",
+            "on-tertiary-fixed": "#001e2d",
+            "primary-fixed": "#ffddb7",
+            "secondary-fixed": "#ffddb7",
+            "outline": "#70737a",
+            "tertiary-fixed-dim": "#81cfff",
+            "on-secondary": "#462b02",
+            "on-background": "#e3e2e5",
+            "tertiary-container": "#36b5f2",
+            "on-primary-container": "#5a3700",
+            "on-error-container": "#ffdad6",
+            "on-tertiary": "#00344b",
+            "primary-fixed-dim": "#ffb95d",
+            "secondary-container": "#624318",
+            "info": "#38bdf8",
+            "inverse-surface": "#e3e2e5",
+            "on-secondary-fixed-variant": "#5f4016",
+            "on-info": "#0c0d0f",
+            "on-tertiary-container": "#00445f",
+            "primary": "#ffb95d"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem"
+          },
+          fontFamily: {
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "display-lg": ["Inter"]
+          },
+          fontSize: {
+            "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "label-sm": ["12px", { lineHeight: "16px", fontWeight: "500" }],
+            "title-md": ["16px", { lineHeight: "22px", fontWeight: "500" }],
+            "headline-md": ["22px", { lineHeight: "28px", fontWeight: "600" }],
+            "display-lg-mobile": ["28px", { lineHeight: "34px", letterSpacing: "-0.4px", fontWeight: "700" }],
+            "display-lg": ["34px", { lineHeight: "40px", letterSpacing: "-0.5px", fontWeight: "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .material-symbols-fill {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-[#0C0D0F] text-on-surface antialiased select-none overflow-hidden min-h-screen flex justify-center items-center">
+<!-- Mobile Viewport Frame (Native Android Shell Container) -->
+<main class="w-full max-w-[428px] h-screen max-h-[926px] bg-[#0C0D0F] relative flex flex-col justify-between overflow-hidden shadow-2xl">
+<!-- Ambient Diffuse Glow Backdrop -->
+<div class="absolute top-[18%] left-1/2 -translate-x-1/2 w-[320px] h-[320px] bg-gradient-to-tr from-[#1a1236] via-[#2f1b4e]/40 to-[#e89a24]/20 rounded-full blur-[80px] pointer-events-none -z-0 opacity-70"></div>
+<!-- 1. Native Status Bar -->
+<header class="w-full px-6 pt-3 pb-1 flex justify-between items-center z-20 text-on-surface-variant font-label-sm text-label-sm">
+<span class="tracking-tight font-medium text-on-surface">9:41</span>
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[16px]">wifi</span>
+<span class="material-symbols-outlined text-[18px]">battery_full</span>
+</div>
+</header>
+<!-- 2. Sticky Top Navigation Bar -->
+<nav aria-label="Playback Header Navigation" class="w-full px-4 h-14 flex items-center justify-between z-20">
+<!-- Collapse chevron down (min 48dp target) -->
+<button aria-label="Collapse player" class="w-12 h-12 flex items-center justify-center text-on-surface hover:text-primary active:scale-95 transition-all">
+<span class="material-symbols-outlined text-2xl">expand_more</span>
+</button>
+<!-- Center Neutral Source Chip -->
+<div class="px-3.5 py-1.5 rounded-full bg-surface-container border border-outline-variant flex items-center space-x-1.5 backdrop-blur-md">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant tracking-normal">Streaming via online source</span>
+</div>
+<!-- Overflow context menu (min 48dp target) -->
+<button aria-label="More options" class="w-12 h-12 flex items-center justify-center text-on-surface hover:text-primary active:scale-95 transition-all">
+<span class="material-symbols-outlined text-2xl">more_vert</span>
+</button>
+</nav>
+<!-- 3. Artwork Hero Section -->
+<section class="flex-1 flex flex-col items-center justify-center px-6 z-10 my-auto">
+<div class="relative w-[82%] aspect-square max-w-[320px] group">
+<!-- Diffuse ambient aura strictly under the cover -->
+<div class="absolute inset-0 rounded-[20px] bg-[#E89A24]/15 blur-2xl transform scale-95 translate-y-3 pointer-events-none"></div>
+<!-- Album Artwork Container -->
+<div class="relative w-full h-full rounded-[20px] overflow-hidden border border-white/10 shadow-[0_16px_36px_rgba(0,0,0,0.65)] bg-surface-container-low">
+<img alt="Midnight Cartography album cover by Nova Kestrel featuring astronomical celestial cartography with golden luminous nexus and wanderer" class="w-full h-full object-cover select-none pointer-events-none transition-transform duration-700 ease-out group-hover:scale-[1.02]" src="https://lh3.googleusercontent.com/aida/AEtjO1Xga7b0O12vpGAZtrVm7Ssl7TkylD2twfQBD4Hr6TZQ48I0BiKPJ6DQnOPPr7e03MY-YaudwduQfYfZ1xqTKLsV1e732RUVKnPJxvPPK1hsPlwwyyLLFtLqkwoH9fA1VmseJqKTIsGzzlB7Lz1o0N61nBq2V4AH4w4EtbiXRE1bdQW-Sn60xGQMCW7Ygy-CV4ojmo2zOzD84xMOyA_sZA0ACN5WfNdBQtklWLrz7elSoxum0vyVNo1PkRlc"/>
+<!-- Subtle interactive touch hint banner anchored inside artwork base -->
+<div class="absolute inset-x-0 bottom-0 py-2.5 bg-gradient-to-t from-[#0C0D0F]/90 via-[#0C0D0F]/40 to-transparent flex items-center justify-center backdrop-blur-[2px]">
+<span class="font-label-sm text-[11px] text-on-surface-variant/80 tracking-wide flex items-center space-x-1">
+<span class="material-symbols-outlined text-[13px] opacity-70">touch_app</span>
+<span>Double-tap edges to skip ±10s</span>
+</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Track Metadata & Playback Engine Shell -->
+<section class="w-full px-6 flex flex-col z-20 pb-2">
+<!-- Title & Favorite Row -->
+<div class="flex items-center justify-between mb-1.5">
+<div class="flex-1 pr-3 truncate">
+<h1 class="text-[24px] leading-7 font-bold text-on-surface tracking-tight truncate">Neon Meridian</h1>
+<p class="font-title-md text-title-md text-on-surface-variant font-normal mt-0.5 truncate">Nova Kestrel</p>
+</div>
+<!-- Favorite Action (48dp target) -->
+<button aria-label="Favorite track" class="w-12 h-12 -mr-2 flex items-center justify-center text-primary active:scale-90 transition-transform">
+<span class="material-symbols-outlined material-symbols-fill text-2xl text-primary">favorite</span>
+</button>
+</div>
+<!-- Tappable Quiet Technical Spec Chip -->
+<div class="flex items-center mb-6">
+<button aria-label="View audio quality details" class="inline-flex items-center space-x-1 px-2.5 py-1 rounded bg-surface border border-outline-variant/60 hover:border-outline-variant active:bg-surface-variant transition-colors">
+<span class="font-label-sm text-[11px] text-on-surface-variant tracking-wider font-medium">FLAC 24-bit / 96 kHz • Hi-Res Audio</span>
+<span class="material-symbols-outlined text-[13px] text-on-surface-variant ml-0.5">info</span>
+</button>
+</div>
+<!-- Scrubber Timeline Progress Bar -->
+<div class="w-full flex flex-col mb-4">
+<!-- Interactive Range Track -->
+<div aria-label="Audio scrubber" aria-valuemax="301" aria-valuemin="0" aria-valuenow="134" class="relative w-full h-6 flex items-center cursor-pointer group" role="slider">
+<div class="w-full h-1 bg-[#24262B] rounded-full overflow-hidden relative">
+<div class="h-full bg-primary rounded-full relative" style="width: 44.5%;"></div>
+</div>
+<!-- Scrubber Thumb -->
+<div class="absolute left-[44.5%] -translate-x-1/2 w-3.5 h-3.5 bg-primary rounded-full shadow-[0_0_10px_rgba(232,154,36,0.6)] group-hover:scale-125 transition-transform"></div>
+</div>
+<!-- Timestamps in Tabular Mono Figures -->
+<div class="flex justify-between items-center font-label-sm text-[12px] text-on-surface-variant -mt-0.5 font-mono tracking-tight">
+<span>2:14</span>
+<span>-2:47</span>
+</div>
+</div>
+<!-- Dominant Primary Transport Control Row -->
+<div class="flex items-center justify-between px-6 mb-7">
+<!-- Previous Track Button (48dp hit area) -->
+<button aria-label="Previous track" class="w-12 h-12 flex items-center justify-center text-on-surface hover:text-primary active:scale-90 transition-all">
+<span class="material-symbols-outlined text-[32px]">skip_previous</span>
+</button>
+<!-- Center Play/Pause Dominant Anchor (72dp tactile filled circle) -->
+<button aria-label="Pause playback" class="w-[72px] h-[72px] rounded-full bg-primary hover:bg-[#ffa938] flex items-center justify-center text-[#0C0D0F] shadow-[0_4px_24px_rgba(232,154,36,0.35)] active:scale-95 transition-all">
+<span class="material-symbols-outlined material-symbols-fill text-[36px] text-[#0C0D0F]">pause</span>
+</button>
+<!-- Next Track Button (48dp hit area) -->
+<button aria-label="Next track" class="w-12 h-12 flex items-center justify-center text-on-surface hover:text-primary active:scale-90 transition-all">
+<span class="material-symbols-outlined text-[32px]">skip_next</span>
+</button>
+</div>
+<!-- Secondary Utility Quick-Access Bar (Exactly 4 icons with labels) -->
+<div class="w-full flex justify-between items-center border-t border-outline-variant/30 pt-3 mb-1">
+<!-- Lyrics -->
+<button aria-label="Lyrics" class="flex-1 flex flex-col items-center justify-center min-h-[48px] text-on-surface-variant hover:text-primary active:scale-95 transition-all group">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">lyrics</span>
+<span class="font-label-sm text-[11px] tracking-tight mt-1 text-on-surface-variant group-hover:text-primary transition-colors">Lyrics</span>
+</button>
+<!-- Queue -->
+<button aria-label="Queue" class="flex-1 flex flex-col items-center justify-center min-h-[48px] text-on-surface-variant hover:text-primary active:scale-95 transition-all group">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">queue_music</span>
+<span class="font-label-sm text-[11px] tracking-tight mt-1 text-on-surface-variant group-hover:text-primary transition-colors">Queue</span>
+</button>
+<!-- Sleep -->
+<button aria-label="Sleep timer" class="flex-1 flex flex-col items-center justify-center min-h-[48px] text-on-surface-variant hover:text-primary active:scale-95 transition-all group">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">timer</span>
+<span class="font-label-sm text-[11px] tracking-tight mt-1 text-on-surface-variant group-hover:text-primary transition-colors">Sleep</span>
+</button>
+<!-- Output -->
+<button aria-label="Audio output" class="flex-1 flex flex-col items-center justify-center min-h-[48px] text-on-surface-variant hover:text-primary active:scale-95 transition-all group">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">headphones</span>
+<span class="font-label-sm text-[11px] tracking-tight mt-1 text-on-surface-variant group-hover:text-primary transition-colors">Output</span>
+</button>
+</div>
+</section>
+<!-- 5. Native Gesture Pill Bar -->
+<footer class="w-full flex justify-center pb-2 pt-1 z-20">
+<div class="w-32 h-1 bg-white/20 rounded-full"></div>
+</footer>
+</main>
+</body></html>
