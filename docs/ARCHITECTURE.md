@@ -131,6 +131,8 @@ UI layers do not touch `MediaSession` or `ExoPlayer` directly. `PlayerManager` w
 - Methods for queue manipulation (`enqueue`, `dequeue`, `reorder`, `playNext`, `clearPlayedItems`).
 - Automated persistence of queue changes and position restoration to Room/DataStore.
 
-### 5. Offline Download Architecture & Current Discrepancy
-- Media3 offline architecture is integrated: `AuralisDownloadService` extends `DownloadService`, backed by `DownloadCacheManager.getCache()`.
-- **Known Discrepancy (AUR-004):** Both `YouTubeMusicSource` and `LocalMusicSource` set `canDownload = false`. YouTube temporary stream URLs cannot be safely downloaded as permanent offline files without expiration and container handling. Downloads from remote sources remain blocked pending the AUR-004 offline strategy.
+### 5. Dual-Storage Offline Strategy (AUR-004 Resolved)
+- **Dual-Storage Boundary:**
+  - **Transient Stream Cache:** Media3 `SimpleCache` in `DownloadCacheManager.kt` bounded by `LeastRecentlyUsedCacheEvictor(200L * 1024L * 1024L)` (200 MB maximum size). Streamed audio is automatically cached using deterministic cache keys (`auralis_${source}_${cleanTrackId}`). When offline or during poor connectivity, `PlaybackService` resolves directly to cached media chunks without network requests.
+  - **Permanent User Downloads:** Managed by `DownloadRepository` and `AuralisDownloadService` for compliant sources where `canDownload = true` (e.g. user-imported audio via SAF).
+  - **Policy Enforcement:** `YouTubeMusicSource.canDownload = false` prevents saving raw expiring CDN URLs directly to permanent disk, protecting platform compliance and preventing broken expired files. `DownloadRepository.startDownload` rejects non-downloadable sources with clear user-facing messages.

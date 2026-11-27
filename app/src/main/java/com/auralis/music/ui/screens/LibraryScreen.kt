@@ -56,7 +56,8 @@ fun LibraryScreen(viewModel: MainViewModel, modifier: Modifier = Modifier) {
                     onAddToPlaylist = { playlistId -> viewModel.addSongToPlaylist(playlistId, song) },
                     onCreatePlaylist = { showCreateDialog = true },
                     onToggleFavorite = { viewModel.toggleFavorite(song) },
-                    onDownload = if (viewModel.canDownload(song)) { { viewModel.downloadSong(song) } } else null
+                    canDownload = viewModel.canDownload(song),
+                    onDownload = { viewModel.downloadSong(song) }
                 )
             }
         )

@@ -77,7 +77,8 @@ fun HomeScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modifier:
                             onAddToPlaylist = { playlistId -> viewModel.addSongToPlaylist(playlistId, currentSong!!) },
                             onCreatePlaylist = { showCreateDialog = true },
                             onToggleFavorite = { viewModel.toggleFavorite(currentSong!!) },
-                            onDownload = if (viewModel.canDownload(currentSong!!)) { { viewModel.downloadSong(currentSong!!) } } else null
+                            canDownload = viewModel.canDownload(currentSong!!),
+                            onDownload = { viewModel.downloadSong(currentSong!!) }
                         )
                     }
                 )
@@ -170,7 +171,8 @@ fun HomeScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modifier:
                                     onAddToPlaylist = { playlistId -> viewModel.addSongToPlaylist(playlistId, song) },
                                     onCreatePlaylist = { showCreateDialog = true },
                                     onToggleFavorite = { viewModel.toggleFavorite(song) },
-                                    onDownload = if (viewModel.canDownload(song)) { { viewModel.downloadSong(song) } } else null
+                                    canDownload = viewModel.canDownload(song),
+                                    onDownload = { viewModel.downloadSong(song) }
                                 )
                             }
                         )

@@ -8,10 +8,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -29,11 +28,12 @@ fun DownloadsScreen(
 ) {
     val downloadedSongs by viewModel.downloadedSongs.collectAsState()
     val activeDownloads by viewModel.app.downloadRepository.activeDownloads.collectAsState()
+    var streamCacheSizeMB by remember { mutableStateOf(viewModel.getStreamCacheSizeMB()) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Downloads") },
+                title = { Text("Downloads & Storage") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
@@ -42,52 +42,129 @@ fun DownloadsScreen(
             )
         }
     ) { paddingValues ->
-        if (downloadedSongs.isEmpty() && activeDownloads.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize().padding(paddingValues), contentAlignment = Alignment.Center) {
-                Text("No downloads yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = paddingValues
-            ) {
-                if (activeDownloads.isNotEmpty()) {
-                    item {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+            contentPadding = PaddingValues(16.dp)
+        ) {
+            // Stream Cache Info Card
+            item {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.Storage,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Stream Cache (Offline)",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            TextButton(
+                                onClick = {
+                                    viewModel.clearStreamCache()
+                                    streamCacheSizeMB = viewModel.getStreamCacheSizeMB()
+                                }
+                            ) {
+                                Text("Clear", color = MaterialTheme.colorScheme.error)
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Active Downloads",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(16.dp)
+                            text = "$streamCacheSizeMB MB used / 200 MB LRU Limit",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
                         )
-                    }
-                    items(activeDownloads) { stateInfo ->
-                        ActiveDownloadItem(
-                            stateInfo = stateInfo,
-                            onCancel = { viewModel.removeDownload(stateInfo.songId) },
-                            onRetry = { viewModel.downloadSong(stateInfo.song) }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Tracks streamed from YouTube are automatically saved here for smooth offline listening without storing expiring URLs.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
+            }
 
-                if (downloadedSongs.isNotEmpty()) {
-                    item {
-                        Text(
-                            text = "Completed",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(16.dp)
-                        )
-                    }
-                    items(downloadedSongs) { song ->
-                        AuralisSongRow(
-                            song = song,
-                            onClick = { viewModel.playSong(song) },
-                            trailingIcon = {
-                                IconButton(onClick = { viewModel.removeDownload(song.id) }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Delete")
-                                }
+            // Active Downloads Section
+            if (activeDownloads.isNotEmpty()) {
+                item {
+                    Text(
+                        text = "Active Downloads",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    )
+                }
+                items(activeDownloads) { stateInfo ->
+                    ActiveDownloadItem(
+                        stateInfo = stateInfo,
+                        onCancel = { viewModel.removeDownload(stateInfo.songId) },
+                        onRetry = { viewModel.downloadSong(stateInfo.song) }
+                    )
+                }
+            }
+
+            // Completed Downloads Section
+            if (downloadedSongs.isNotEmpty()) {
+                item {
+                    Text(
+                        text = "Permanent Offline Files",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    )
+                }
+                items(downloadedSongs) { song ->
+                    AuralisSongRow(
+                        song = song,
+                        onClick = { viewModel.playSong(song) },
+                        trailingIcon = {
+                            IconButton(onClick = { viewModel.removeDownload(song.id) }) {
+                                Icon(Icons.Default.Delete, contentDescription = "Delete")
                             }
-                        )
+                        }
+                    )
+                }
+            } else if (activeDownloads.isEmpty()) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = "No Permanent Downloads",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Permanent downloads are reserved for user-imported and permissive files. All streamed tracks are auto-cached above.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 24.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -104,7 +181,7 @@ fun ActiveDownloadItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {

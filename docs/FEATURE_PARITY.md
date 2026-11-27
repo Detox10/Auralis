@@ -83,10 +83,10 @@ Status Definitions:
 
 | Feature | Status | Implementation Details |
 |---|:---:|---|
-| Media3 DownloadManager integration | `IMPLEMENTED` | `AuralisDownloadService.kt` and `DownloadCacheManager.kt` |
-| Downloads manager UI | `IMPLEMENTED` | `DownloadsScreen.kt` with progress bars, retry, and delete |
-| Source download enablement | `BLOCKED` | Both sources report `canDownload=false` (AUR-004) |
-| Offline mode switch & network auto-detect | `IMPLEMENTED` | `NetworkMonitor.kt` triggers local-only mode |
+| Media3 DownloadManager integration | `VERIFIED` | `AuralisDownloadService.kt` and `DownloadCacheManager.kt` |
+| Downloads & Stream Cache UI | `VERIFIED` | `DownloadsScreen.kt` with cache card, active downloads, and clear controls |
+| Dual-Storage Offline Strategy | `VERIFIED` | Transient 200 MB LRU stream cache with deterministic cache keys (`auralis_youtube_<id>`); permanent downloads for compliant sources (`canDownload`); verified in `OfflineDownloadStrategyTest` and device playback |
+| Offline mode switch & network auto-detect | `VERIFIED` | `NetworkMonitor.kt` switches app to offline cache fallback; tested in `OfflineDownloadStrategyTest` |
 
 ---
 

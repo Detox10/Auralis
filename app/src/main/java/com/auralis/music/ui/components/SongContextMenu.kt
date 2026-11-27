@@ -26,6 +26,7 @@ fun SongContextMenu(
     onAddToPlaylist: (Long) -> Unit,
     onCreatePlaylist: () -> Unit,
     onToggleFavorite: () -> Unit,
+    canDownload: Boolean = false,
     onDownload: (() -> Unit)? = null,
     onRemove: (() -> Unit)? = null
 ) {
@@ -77,13 +78,28 @@ fun SongContextMenu(
             )
             if (onDownload != null) {
                 DropdownMenuItem(
-                    text = { Text("Download") },
+                    text = {
+                        androidx.compose.foundation.layout.Column {
+                            Text("Download")
+                            if (!canDownload) {
+                                Text(
+                                    text = "Auto-cached on playback",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    },
                     onClick = {
                         onDownload()
                         expanded = false
                     },
                     leadingIcon = {
-                        Icon(Icons.Default.ArrowDownward, contentDescription = null)
+                        Icon(
+                            imageVector = Icons.Default.ArrowDownward,
+                            contentDescription = null,
+                            tint = if (canDownload) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 )
             }

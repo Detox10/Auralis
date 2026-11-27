@@ -34,6 +34,7 @@ fun StorageScreen(
                 if (cacheDir != null && cacheDir.exists()) {
                     totalSize += cacheDir.walkTopDown().filter { it.isFile }.map { it.length() }.sum()
                 }
+                totalSize += com.auralis.music.data.local.DownloadCacheManager.getCacheSize(context)
                 totalSize
             }
             cacheSize = if (size > 1024 * 1024) {
@@ -92,6 +93,7 @@ fun StorageScreen(
                             coroutineScope.launch {
                                 withContext(Dispatchers.IO) {
                                     context.cacheDir?.deleteRecursively()
+                                    com.auralis.music.data.local.DownloadCacheManager.clearCache(context)
                                 }
                                 calculateCacheSize()
                             }

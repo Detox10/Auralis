@@ -53,17 +53,18 @@ class PlaybackService : MediaSessionService() {
         ) { dataSpec ->
             val uri = dataSpec.uri
             if (uri.scheme == "auralis") {
-                val sourceId = uri.host
-                val trackId = uri.getQueryParameter("id")
+                val sourceId = uri.host ?: "unknown"
+                val trackId = uri.getQueryParameter("id") ?: ""
+                val customCacheKey = com.auralis.music.data.local.DownloadCacheManager.buildCacheKey(sourceId, trackId)
                 
-                Log.d("AURALIS_PLAYER", "Resolving URI just-in-time: $uri")
+                Log.d("AURALIS_PLAYER", "Resolving URI just-in-time: $uri (cacheKey: $customCacheKey)")
                 
                 val song = Song(
-                    id = trackId ?: "",
+                    id = trackId,
                     title = "",
                     artist = "",
-                    source = sourceId ?: "",
-                    sourceId = trackId ?: "",
+                    source = sourceId,
+                    sourceId = trackId,
                     durationMs = 0L
                 )
                 
@@ -73,8 +74,20 @@ class PlaybackService : MediaSessionService() {
                 }
                 
                 if (streamResult != null) {
-                    Log.d("AURALIS_PLAYER", "Resolved to: ${streamResult.mediaUri}")
-                    return@Factory dataSpec.buildUpon().setUri(streamResult.mediaUri).build()
+                    Log.d("AURALIS_PLAYER", "Resolved to remote: ${streamResult.mediaUri}")
+                    return@Factory dataSpec.buildUpon()
+                        .setUri(streamResult.mediaUri)
+                        .setKey(customCacheKey)
+                        .build()
+                } else {
+                    // Check if stream exists in offline cache
+                    if (downloadCache.keys.contains(customCacheKey)) {
+                        Log.d("AURALIS_PLAYER", "Resolved to offline stream cache: $customCacheKey")
+                        return@Factory dataSpec.buildUpon()
+                            .setUri("cache://$customCacheKey")
+                            .setKey(customCacheKey)
+                            .build()
+                    }
                 }
             }
             dataSpec

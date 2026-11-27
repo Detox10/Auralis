@@ -92,6 +92,33 @@
   - Verified ADB connection to attached physical device: Motorola Edge 50 Neo (`ZD222Q29LX`, Android 16).
 - **Result:** AUR-003 complete. 60 unit tests pass cleanly, build verified, documentation updated. Awaiting user approval for AUR-004.
 
+## 2026-11-28 (AUR-004 Legitimate Offline-Download & Source Strategy)
+
+- **Dual-Storage Boundary Architecture:**
+  - Established clean boundary between transient media caching (managed automatically by Media3 `SimpleCache`) and permanent user downloads.
+  - Replaced `NoOpCacheEvictor` with bounded `LeastRecentlyUsedCacheEvictor(200L * 1024L * 1024L)` (200 MB LRU ceiling) per `docs/STORAGE_BUDGET.md`.
+  - Added deterministic custom cache key helper `DownloadCacheManager.buildCacheKey(source, trackId)` generating stable keys (`auralis_youtube_<trackId>`) across expiring URLs.
+  - Updated JIT stream resolution in `PlaybackService.kt`: tags incoming Media3 requests with `setKey(customCacheKey)`, and falls back to offline cache chunks when network is unavailable.
+- **Source Capabilities & Rejection Contract:**
+  - YouTube streaming source maintains `canDownload = false` to comply with platform policies against saving expiring raw CDN URLs.
+  - Local music source maintains `canDownload = false` (already stored directly on device).
+  - Permanent downloads reserved for compliant / user-imported sources.
+  - `DownloadRepository.startDownload` rejects non-downloadable sources with descriptive explanation instead of attempting broken downloads.
+- **UI Integration & Storage Management:**
+  - `DownloadsScreen.kt`: Added Stream Cache card displaying current cache usage, 200 MB LRU limit, and "Clear" action; updated empty state with clear guidance.
+  - `StorageScreen.kt`: Updated `calculateCacheSize` and clear action to account for `DownloadCacheManager` media cache in addition to app cache.
+  - `SongContextMenu.kt`: Added `canDownload` property; shows informative "Auto-cached on playback" subtitle on non-downloadable streaming sources.
+  - `HomeScreen.kt`, `SearchScreen.kt`, and `LibraryScreen.kt`: Wired to `viewModel.canDownload(song)` and `viewModel.downloadSong(song)`.
+- **Automated Unit Tests & Verification:**
+  - Added `OfflineDownloadStrategyTest` (8 tests): YouTube/Local download prohibition, permissive source allowance, deterministic cache key extraction, 200 MB eviction ceiling, offline evaluation truth table, and download rejection messaging.
+  - All 68 automated unit tests across 6 test classes passing with 100% pass rate.
+  - Debug APK built and measured: 24,489,749 bytes (~24.49 MB / 23.36 MiB).
+- **Physical Device Validation (Motorola Edge 50 Neo, Android 16, serial `ZD222Q29LX`):**
+  - `installDebug`: PASS (Installed on device in 27s).
+  - App launched and streaming verified.
+  - Stream cache playback verified in device logcat: `Resolved to offline stream cache: auralis_youtube_TXeRh2HA-n4`.
+- **Result:** AUR-004 complete. Awaiting user approval for AUR-005.
+
 ## Future entries
 
 Every meaningful project change should add:

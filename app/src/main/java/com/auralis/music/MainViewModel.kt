@@ -86,13 +86,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val downloadedSongs = app.downloadRepository.downloadedSongs.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
     
     fun canDownload(song: Song): Boolean {
-        return app.sourceRegistry.getSource(song.source)?.canDownload == true
+        return app.downloadRepository.canDownload(song)
     }
 
     fun downloadSong(song: Song) {
-        if (canDownload(song)) {
-            app.downloadRepository.startDownload(song)
+        val result = app.downloadRepository.startDownload(song)
+        if (result.isFailure) {
+            _error.value = result.exceptionOrNull()?.message ?: "Download not supported for this source"
         }
+    }
+
+    fun isSongCached(song: Song): Boolean {
+        return com.auralis.music.data.local.DownloadCacheManager.isCached(app, song)
+    }
+
+    fun getStreamCacheSizeMB(): Long {
+        return com.auralis.music.data.local.DownloadCacheManager.getCacheSize(app) / (1024 * 1024)
+    }
+
+    fun clearStreamCache() {
+        com.auralis.music.data.local.DownloadCacheManager.clearCache(app)
     }
     
     fun removeDownload(songId: String) {

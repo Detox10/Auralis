@@ -135,7 +135,23 @@ class DownloadRepository(private val context: Context) {
         _activeDownloads.value = list
     }
     
-    fun startDownload(song: Song) {
+    fun canDownload(song: Song): Boolean {
+        val source = app.sourceRegistry.getSource(song.source)
+        return source != null && source.canDownload
+    }
+
+    fun startDownload(song: Song): Result<Unit> {
+        if (!canDownload(song)) {
+            val reason = if (song.source == "youtube") {
+                "Direct download of YouTube streams is disabled to comply with platform policies. Tracks are automatically saved to your transient Stream Cache during playback."
+            } else if (song.source == "local") {
+                "Local files are already stored directly on your device."
+            } else {
+                "Direct download is not supported for source '${song.source}'."
+            }
+            return Result.failure(IllegalArgumentException(reason))
+        }
+
         queuedMetadata[song.id] = song
         val mediaUri = android.net.Uri.parse("auralis://${song.source}?id=${song.id}")
         
@@ -148,6 +164,7 @@ class DownloadRepository(private val context: Context) {
             request,
             false
         )
+        return Result.success(Unit)
     }
     
     fun removeDownload(songId: String) {
