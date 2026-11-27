@@ -66,8 +66,31 @@
 - **Git Version Control Initialized:** Initialized Git repository on branch `main` with verified Git identity (`Detox10`).
 - **Secret Scan Executed:** Scanned all candidate source and configuration files; verified zero API keys, private tokens, signing credentials, or passwords exist.
 - **Reproducible Baseline Filter:** Created comprehensive root `.gitignore` excluding build intermediates (`**/build/`), `.gradle/`, `.idea/`, memory dumps (`*.hprof`), JVM crash logs (`hs_err_pid*.log`, `replay_pid*.log`), loose log files, scratch test files (`TestUri.*`), and archives (`gradle.zip`).
-- **Baseline Commit Established:** Staged all verified source files, Stitch design assets, documentation, and Gradle build configurations. Created baseline commit with message `chore: establish Auralis project baseline` (hash: `dc1fb3e`).
-- **Result:** AUR-002 complete. Working tree clean. Baseline commit: `dc1fb3e`.
+- **Baseline Commit Established:** Staged all verified source files, Stitch design assets, documentation, and Gradle build configurations. Created baseline commit with message `chore: establish Auralis project baseline` (hash: `8aaf5ea`).
+- **Result:** AUR-002 complete. Working tree clean. Baseline commit: `8aaf5ea`.
+
+## 2026-11-28 (AUR-003 Testing Foundation)
+
+- **Gradle Diagnostics & Recovery:**
+  - Diagnosed Gradle daemon IPC loopback constraints in standard AppContainer sandbox.
+  - Diagnosed JVM C2 compiler arena exhaustion on 7GB host during dexBuilder; configured `--max-workers=2` for stable execution.
+- **Automated Unit Test Suites (60 Tests, 100% Pass Rate):**
+  - `PersistenceRepositoryTest` (12 tests): Playlists CRUD, membership, ordering, cascade deletion; Favorites CRUD; Playback History ranking & duplicate count; Queue persistence, replacement & clear.
+  - `SettingsRepositoryTest` (13 tests): Default preferences; Theme; Speed (1.5x); Skip silence; Shuffle; Repeat modes; Crossfade seconds; Sleep timer epoch; Queue active index & position; Offline mode; Wi-Fi & Mobile quality ceilings.
+  - `LyricsParsingTest` (8 tests): Millisecond timestamp parsing `[mm:ss.xx]`, `[mm:ss:xx]`, 3-digit ms; multi-timestamp line ordering; malformed input resilience; plain-text fallback; active line window detection; repository fallback.
+  - `PlaybackQueueLogicTest` (15 tests): Deterministic queue ordering: enqueue, playNext insertion, dequeue with index shifts, reorder, clearPlayed history removal; next/prev logic under repeat modes (OFF, ALL, ONE); previous threshold (3000ms); restoration bounds checking.
+  - `SourceRegistryTest` (12 tests): Default source enabling; dynamic disabling/enabling; searchAll failure isolation (remote error does not fail local source); source availability; searchSource; stream resolution; health check crash isolation.
+- **Minimal Testability Refactorings (Zero Production Behavior Changes):**
+  - Added `testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")` in `app/build.gradle.kts`.
+  - Added primary constructor `(sources: Map<String, MusicSource>)` in `SourceRegistry.kt`.
+  - Added primary constructor `(dataStore: DataStore<Preferences>)` in `SettingsRepository.kt`.
+  - Changed `parseLrc` visibility from `private` to `internal` in `LrcLibLyricsProvider.kt`.
+- **Debug Artifact Verification:**
+  - Built debug APK via `.\gradlew.bat :app:assembleDebug --max-workers=2` (**BUILD SUCCESSFUL**).
+  - Measured APK artifact: `app/build/outputs/apk/debug/app-debug.apk` = 24,489,749 bytes (~24.49 MB / 23.36 MiB), well below 100 MB target and 200 MB hard ceiling.
+- **Hardware Device Connection:**
+  - Verified ADB connection to attached physical device: Motorola Edge 50 Neo (`ZD222Q29LX`, Android 16).
+- **Result:** AUR-003 complete. 60 unit tests pass cleanly, build verified, documentation updated. Awaiting user approval for AUR-004.
 
 ## Future entries
 

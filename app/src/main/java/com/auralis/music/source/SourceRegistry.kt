@@ -6,12 +6,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 class SourceRegistry(
-    private val localMusicSource: LocalMusicSource,
-    private val youTubeMusicSource: YouTubeMusicSource
+    private val sources: Map<String, MusicSource>
 ) {
-    private val sources = mapOf(
-        localMusicSource.id to localMusicSource,
-        youTubeMusicSource.id to youTubeMusicSource
+    constructor(
+        localMusicSource: LocalMusicSource,
+        youTubeMusicSource: YouTubeMusicSource
+    ) : this(
+        mapOf(
+            localMusicSource.id to localMusicSource,
+            youTubeMusicSource.id to youTubeMusicSource
+        )
     )
 
     private val _enabledSources = MutableStateFlow(sources.keys)

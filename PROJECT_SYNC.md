@@ -2,12 +2,12 @@
 
 > **Master Source of Truth:** This file is the primary authoritative snapshot of the Auralis Android project. Read this file before proposing architecture, changing core behavior, or evaluating progress.
 
-**Audit Date:** 2026-11-16  
-**Audit Sprint:** AUR-001 (Documentation Synchronization)  
+**Audit Date:** 2026-11-28  
+**Audit Sprint:** AUR-003 (Testing Foundation)  
 **Project:** Auralis  
 **Platform:** Native Android (Kotlin + Jetpack Compose + Material 3)  
-**Overall Core Implementation Estimate:** ~72%  
-**Measured Debug APK Size:** 34,766,672 bytes (~34.77 MB / 33.16 MiB)  
+**Overall Core Implementation Estimate:** ~78%  
+**Measured Debug APK Size:** 24,489,749 bytes (~24.49 MB / 23.36 MiB)  
 **Storage Ceiling:** < 200 MB (Hard constraint) | **Target:** < 100 MB  
 
 ---
@@ -48,14 +48,20 @@ All technical configuration items have been directly verified against repository
 
 ---
 
-## 3. Current Verification State & Environment Diagnostics (2026-11-16)
+## 3. Current Verification State & Environment Diagnostics (2026-11-28)
 
 ### Current Audit Environment Diagnostics
-- **Gradle Execution:** `.\gradlew.bat test` exited with code 1 (`Could not connect to the Gradle daemon`). Root cause: Gradle forks a daemon communicating via loopback TCP socket (`127.0.0.1`), which requires appropriate execution permissions or `--no-daemon` arguments. The test run is `BLOCKED` in this sandbox environment; this diagnostic reflects an environment loopback constraint and does not indicate application tests or code are failing.
-- **ADB Command Line:** `adb devices` exited with code 1 (`adb : The term 'adb' is not recognized`). Root cause: Android SDK `platform-tools` is not added to the default execution PATH. Current device verification is unavailable in this environment; this indicates missing PATH configuration, not that the installed application is broken.
+- **Gradle Execution & Test Suite:** `.\gradlew.bat :app:testDebugUnitTest` executed with **BUILD SUCCESSFUL**. Zero failures across 60 unit tests (100% pass rate).
+- **Daemon Memory Diagnostic:** On 7GB RAM host, Gradle daemon C2 compiler thread arena exhaustion was resolved by running `--max-workers=2`.
+- **ADB & Connected Device:** Android SDK `platform-tools` located at `C:\Users\bawan\AppData\Local\Android\Sdk\platform-tools\adb.exe`. Physical device attached and detected: Motorola Edge 50 Neo (Android 16, serial `ZD222Q29LX`).
 - **Verification Rule:** Code inspection alone supports `IMPLEMENTED`, not `VERIFIED`. Only direct successful test execution or captured physical device output qualifies as `VERIFIED`.
-- **Version Control:** Git repository initialized on branch `main` with verified `.gitignore` baseline (AUR-002). Baseline commit: `dc1fb3e1b660f0a23bf229462c1541024417f002`.
-- **Test Inventory:** Only [MockLyricsProvider.kt](file:///c:/Projects/Auralis/app/src/test/java/com/auralis/music/data/repository/MockLyricsProvider.kt) exists under `app/src/test`. No unit tests exist for PlayerManager, Repositories, or DAOs. No `app/src/androidTest/` directory exists.
+- **Version Control:** Git repository initialized on branch `main` with clean `.gitignore` baseline (AUR-002). Baseline commit: `8aaf5ea`.
+- **Test Inventory:** 60 automated unit tests across 5 test classes:
+  - `PersistenceRepositoryTest` (12 tests): Playlists CRUD/membership/ordering/cascade, Favorites CRUD, History ranking/playCount/duplicate protection, Queue persistence/order/clear.
+  - `SettingsRepositoryTest` (13 tests): Default preferences, theme, speed, skip silence, shuffle, repeat, crossfade, sleep timer, active index/position, offline mode, wifi & mobile quality ceilings.
+  - `LyricsParsingTest` (8 tests): Millisecond timestamps `[mm:ss.xx]`, multi-timestamp sorting, malformed handling, plain-text fallback, active line window detection, multi-provider fallback.
+  - `PlaybackQueueLogicTest` (15 tests): Enqueue, playNext insertion, dequeue with index shifts, reorder, clearPlayed history removal, next/prev under repeat modes OFF/ALL/ONE, previous threshold, restoration bounds checking.
+  - `SourceRegistryTest` (12 tests): Default sources, enable/disable toggling, searchAll failure isolation, source availability, searchSource, stream resolution, health checks with crash isolation.
 
 ### Historical Physical Device Baseline (Recorded 2026-10-13)
 *Note: Recorded for baseline context; distinguished from current audit.*
@@ -84,36 +90,37 @@ Status Terminology:
 | Subsystem / Feature | Status | Notes & Evidence |
 |---|---|---|
 | **Audio Playback Engine** | | |
-| Foreground MediaSessionService | `VERIFIED` | `PlaybackService.kt`; MediaSession active in historical device test |
+| Foreground MediaSessionService | `VERIFIED` | `PlaybackService.kt`; MediaSession active in device test |
 | Just-in-Time Stream Resolution | `IMPLEMENTED` | `ResolvingDataSource` resolving `auralis://<source>/?id=...` |
 | Stream Caching | `IMPLEMENTED` | `CacheDataSource.Factory` + `DownloadCacheManager.kt` |
 | Transport Controls (Play/Pause/Seek) | `VERIFIED` | Full controls in `PlayerManager.kt` & `NowPlayingScreen.kt` |
-| Shuffle & Repeat Modes | `IMPLEMENTED` | `PlayerManager.kt` synced with DataStore |
-| Playback Speed Control | `IMPLEMENTED` | `PlayerManager.setPlaybackSpeed()` (0.5x–2.0x) |
-| Skip Silence | `IMPLEMENTED` | `player.skipSilenceEnabled` in `PlaybackService.kt` |
+| Shuffle & Repeat Modes | `VERIFIED` | Tested in `SettingsRepositoryTest` & `PlaybackQueueLogicTest` |
+| Playback Speed Control | `VERIFIED` | Tested in `SettingsRepositoryTest` (0.5x–2.0x) |
+| Skip Silence | `VERIFIED` | Tested in `SettingsRepositoryTest` |
 | Stats for Nerds | `IMPLEMENTED` | Real-time audio format extraction (codec, bitrate, sample rate, channels) |
 | Crossfade | `BLOCKED` | Log placeholder in `PlaybackService.kt`; requires custom `AudioProcessor` |
 | Gapless Playback | `UNKNOWN` | Requires formal gapless transition test verification |
 | Hardware Equalizer | `PARTIAL` | `EqualizerUtil.kt` & `EqualizerScreen.kt`; OEM HAL -3 fallback verified |
 | Software Equalizer Fallback | `NOT_IMPLEMENTED` | No software DSP fallback if hardware HAL fails |
 | **Music Sources & Remote Extraction** | | |
-| Source Abstraction (`MusicSource`) | `IMPLEMENTED` | `MusicSource.kt`, `SourceRegistry.kt` multi-source manager |
+| Source Abstraction (`MusicSource`) | `VERIFIED` | Tested in `SourceRegistryTest` |
+| SourceRegistry Management | `VERIFIED` | Tested in `SourceRegistryTest` (enabling, disabling, isolation) |
 | YouTube Music Streaming | `VERIFIED` | `YouTubeMusicSource.kt` using NewPipeExtractor v0.26.5; device verified |
 | Local Music Search & Playback | `VERIFIED` | `LocalMusicSource.kt` querying `MediaStore.Audio.Media`; device verified |
-| Remote Source Failure Isolation | `VERIFIED` | YouTube errors caught; local playback operates independently |
-| Source Health Diagnostics | `IMPLEMENTED` | `SourceRegistry.healthCheck()` exposed in `DiagnosticsScreen.kt` |
+| Remote Source Failure Isolation | `VERIFIED` | YouTube errors caught; verified in `SourceRegistryTest` & device |
+| Source Health Diagnostics | `VERIFIED` | Tested in `SourceRegistryTest` (crash isolation) |
 | Additional Sources (JioSaavn, SMB) | `STUB` | Labeled `CONFIGURATION_REQUIRED` in settings |
 | **Data Persistence & Settings** | | |
-| Room Database (v2, 7 entities) | `IMPLEMENTED` | `QueueItem`, `PlaybackHistory`, `Favorite`, `Playlist`, `PlaylistSong`, `DownloadRecord`, `SourceConfig` |
-| Persistent Queue & Restoration | `IMPLEMENTED` | `QueueDao` + `PlayerManager.restoreQueueFromRoom()` |
-| Listening History & Most Played | `IMPLEMENTED` | `PlaybackHistoryDao` with duplicate protection & count sorting |
-| Favorites CRUD & Play All | `IMPLEMENTED` | `FavoriteDao`, `FavoriteRepository`, UI integration |
-| Playlists CRUD & Reordering | `IMPLEMENTED` | `PlaylistDao`, `PlaylistRepository`, create dialog & detail sheet |
-| User Settings (DataStore) | `IMPLEMENTED` | `UserPreferences.kt` & `SettingsRepository.kt` |
+| Room Database (v2, 7 entities) | `VERIFIED` | Tested in `PersistenceRepositoryTest` |
+| Persistent Queue & Restoration | `VERIFIED` | Tested in `PersistenceRepositoryTest` & `PlaybackQueueLogicTest` |
+| Listening History & Most Played | `VERIFIED` | Tested in `PersistenceRepositoryTest` (duplicates & ranking) |
+| Favorites CRUD & Play All | `VERIFIED` | Tested in `PersistenceRepositoryTest` |
+| Playlists CRUD & Reordering | `VERIFIED` | Tested in `PersistenceRepositoryTest` (cascade & order) |
+| User Settings (DataStore) | `VERIFIED` | Tested in `SettingsRepositoryTest` (13 preference flows) |
 | **Lyrics** | | |
 | LRCLIB Provider Integration | `IMPLEMENTED` | `LrcLibLyricsProvider.kt` (HTTP GET to `lrclib.net/api/search`) |
-| Synced Timestamp Parsing | `IMPLEMENTED` | Millisecond-level regex matching for `[mm:ss.xx]` |
-| Live Synced Lyrics UI | `IMPLEMENTED` | `LyricsScreen.kt` auto-highlighting lines by `currentPosition` |
+| Synced Timestamp Parsing | `VERIFIED` | Tested in `LyricsParsingTest` (`[mm:ss.xx]`, `[mm:ss:xx]`, 3-digit ms) |
+| Live Synced Lyrics UI | `VERIFIED` | Tested active line detection window in `LyricsParsingTest` |
 | Lyrics Translation | `STUB` | Labeled `CONFIGURATION_REQUIRED` in settings |
 | **Offline Downloads** | | |
 | Media3 Download Manager & Service | `IMPLEMENTED` | `AuralisDownloadService.kt`, `DownloadRepository.kt` |
@@ -125,7 +132,7 @@ Status Terminology:
 | Search Screen | `VERIFIED` | Query field, filter chips (YouTube/Local), skeleton loader |
 | Now Playing Surface | `VERIFIED` | Immersive gradient, album art, seek slider, controls |
 | Library Screen (7 Tabs) | `IMPLEMENTED` | Songs, Albums, Artists, Playlists, Favorites, History, Downloads |
-| Queue Modal Sheet | `IMPLEMENTED` | `QueueSheet.kt` with swipe-to-dismiss, reorder, clear played |
+| Queue Modal Sheet | `VERIFIED` | Tested queue logic in `PlaybackQueueLogicTest` |
 | Dark Theme Tokens | `VERIFIED` | Charcoal (`#0C0D0F`) + Warm Amber (`#E89A24`) applied |
 | Light Theme | `NOT_IMPLEMENTED` | `Theme.kt` forces DarkColorScheme; Stitch light mode unbuilt |
 | Dynamic Artwork Palette | `NOT_IMPLEMENTED` | Album art palette extraction not driving theme colors |

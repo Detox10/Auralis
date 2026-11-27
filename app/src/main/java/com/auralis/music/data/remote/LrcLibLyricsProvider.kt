@@ -66,7 +66,7 @@ class LrcLibLyricsProvider : LyricsProvider {
         }
     }
 
-    private fun parseLrc(songId: String, lrc: String, rawText: String): Lyrics {
+    internal fun parseLrc(songId: String, lrc: String, rawText: String): Lyrics {
         val lines = mutableListOf<LyricLine>()
         // Match [mm:ss.xx] or [mm:ss:xx] or [mm:ss]
         val pattern = Pattern.compile("\\[(\\d{2,}):(\\d{2})(?:[\\.:](\\d{2,3}))?\\](.*)")
