@@ -416,6 +416,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setYoutubeEnabled(e: Boolean) { viewModelScope.launch { app.settingsRepository.setYoutubeEnabled(e) } }
     fun setLocalEnabled(e: Boolean) { viewModelScope.launch { app.settingsRepository.setLocalEnabled(e) } }
     fun setOfflineMode(e: Boolean) { viewModelScope.launch { app.settingsRepository.setOfflineMode(e) } }
+    fun setWifiCeiling(ceiling: String) { viewModelScope.launch { app.settingsRepository.setWifiCeiling(ceiling) } }
+    fun setMobileCeiling(ceiling: String) { viewModelScope.launch { app.settingsRepository.setMobileCeiling(ceiling) } }
     fun setEqualizerEnabled(e: Boolean) { viewModelScope.launch { app.settingsRepository.setEqualizerEnabled(e) } }
     fun setEqualizerBands(b: String) { viewModelScope.launch { app.settingsRepository.setEqualizerBands(b) } }
     fun setSleepTimerEndEpochMs(epochMs: Long) { viewModelScope.launch { app.settingsRepository.setSleepTimerEndEpochMs(epochMs) } }

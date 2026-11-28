@@ -59,7 +59,7 @@ class AuralisApplication : Application() {
         playlistRepository = PlaylistRepository(database.playlistDao())
 
         val localSource = com.auralis.music.source.LocalMusicSource(this)
-        val youtubeSource = com.auralis.music.source.YouTubeMusicSource(this)
+        val youtubeSource = com.auralis.music.source.YouTubeMusicSource(this, settingsRepository)
         sourceRegistry = com.auralis.music.source.SourceRegistry(localSource, youtubeSource)
 
         lyricsRepository = com.auralis.music.data.repository.LyricsRepository(

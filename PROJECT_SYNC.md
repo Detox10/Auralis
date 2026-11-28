@@ -3,10 +3,10 @@
 > **Master Source of Truth:** This file is the primary authoritative snapshot of the Auralis Android project. Read this file before proposing architecture, changing core behavior, or evaluating progress.
 
 **Audit Date:** 2026-11-28  
-**Audit Sprint:** AUR-004 (Legitimate Offline-Download & Source Strategy)  
+**Audit Sprint:** AUR-005 (Quality Selection & Software Equalizer Fallback)  
 **Project:** Auralis  
 **Platform:** Native Android (Kotlin + Jetpack Compose + Material 3)  
-**Overall Core Implementation Estimate:** ~82%  
+**Overall Core Implementation Estimate:** ~85%  
 **Measured Debug APK Size:** 24,489,749 bytes (~24.49 MB / 23.36 MiB)  
 **Storage Ceiling:** < 200 MB (Hard constraint) | **Target:** < 100 MB  
 
@@ -51,7 +51,7 @@ All technical configuration items have been directly verified against repository
 ## 3. Current Verification State & Environment Diagnostics (2026-11-28)
 
 ### Current Audit Environment Diagnostics
-- **Gradle Execution & Test Suite:** `.\gradlew.bat :app:testDebugUnitTest` executed with **BUILD SUCCESSFUL**. Zero failures across 60 unit tests (100% pass rate).
+- **Gradle Execution & Test Suite:** `.\gradlew.bat :app:testDebugUnitTest --max-workers=2` executed with **BUILD SUCCESSFUL**. Zero failures across 79 unit tests (100% pass rate).
 - **Daemon Memory Diagnostic:** On 7GB RAM host, Gradle daemon C2 compiler thread arena exhaustion was resolved by running `--max-workers=2`.
 - **ADB & Connected Device:** Android SDK `platform-tools` located at `C:\Users\bawan\AppData\Local\Android\Sdk\platform-tools\adb.exe`. Physical device attached and detected: Motorola Edge 50 Neo (Android 16, serial `ZD222Q29LX`).
 - **Verification Rule:** Code inspection alone supports `IMPLEMENTED`, not `VERIFIED`. Only direct successful test execution or captured physical device output qualifies as `VERIFIED`.
@@ -101,7 +101,8 @@ Status Terminology:
 | Crossfade | `BLOCKED` | Log placeholder in `PlaybackService.kt`; requires custom `AudioProcessor` |
 | Gapless Playback | `UNKNOWN` | Requires formal gapless transition test verification |
 | Hardware Equalizer | `PARTIAL` | `EqualizerUtil.kt` & `EqualizerScreen.kt`; OEM HAL -3 fallback verified |
-| Software Equalizer Fallback | `NOT_IMPLEMENTED` | No software DSP fallback if hardware HAL fails |
+| Software Equalizer Fallback | `VERIFIED` | `SoftwareEqualizerAudioProcessor.kt` (5-band biquad PCM DSP) attached to `DefaultAudioSink` in `PlaybackService.kt`; verified in `SoftwareEqualizerTest` |
+| Audio Quality Ceilings (Wi-Fi / Mobile) | `VERIFIED` | `AudioQualitySelector.kt`, `NetworkMonitor.isWifiConnected()`, `YouTubeMusicSource.kt`, and `SettingsScreen.kt` quality dialogs; verified in `QualitySelectionTest` and on device (`ZD222Q29LX`) |
 | **Music Sources & Remote Extraction** | | |
 | Source Abstraction (`MusicSource`) | `VERIFIED` | Tested in `SourceRegistryTest` |
 | SourceRegistry Management | `VERIFIED` | Tested in `SourceRegistryTest` (enabling, disabling, isolation) |
@@ -212,13 +213,14 @@ AUR-006 (Crossfade)           AUR-007 (Automix)
   - `DownloadsScreen.kt` and `StorageScreen.kt` updated with stream cache management and clear controls.
 - **Status:** **COMPLETE** (Verified via unit tests, build, and physical device test).
 
-### AUR-005: Quality Selection and Equalizer Completion
-- **Description:** Wire Wi-Fi and Mobile Data quality ceiling preferences to stream selection, and implement software equalizer fallback when hardware audio effects are unavailable.
+### AUR-005: Quality Selection and Equalizer Completion [COMPLETED]
+- **Description:** Wired Wi-Fi and Mobile Data quality ceiling preferences (`Low`, `Medium`, `High`, `Highest`) to `YouTubeMusicSource` stream selection via `AudioQualitySelector` and `NetworkMonitor`, added interactive quality dialogs in `SettingsScreen.kt`, and implemented a 5-band biquad `SoftwareEqualizerAudioProcessor` fallback in `PlaybackService.kt` when hardware `Equalizer` HAL initialization fails.
 - **Dependencies:** AUR-003.
-- **Acceptance Criteria:**
-  - Network-aware stream selector chooses target bitrate according to `wifi_quality_ceiling` and `mobile_quality_ceiling`.
-  - Equalizer provides software DSP fallback or clean disabled state on devices where hardware HAL returns error codes (e.g. `-3`).
-- **Blockers:** Hardware dependency on specific OEM chips.
+- **Acceptance Criteria & Verification:**
+  - Network-aware stream selector chooses target bitrate according to `wifi_ceiling` and `mobile_ceiling` (`QualitySelectionTest`: 7/7 tests passing).
+  - Equalizer provides 5-band software DSP fallback (`SoftwareEqualizerTest`: 4/4 tests passing) and software mode indicator in `EqualizerScreen.kt`.
+  - Live physical device verified on Motorola Edge 50 Neo (`ZD222Q29LX`): `EXTRACTION_SUCCESS network=wifi ceiling=Highest bitrate=160` and `READY`.
+- **Status:** **COMPLETE** (Verified via 79 unit tests, `assembleDebug`, and physical device test).
 
 ### AUR-006: Crossfade
 - **Description:** Implement gapless audio crossfade between consecutive tracks.

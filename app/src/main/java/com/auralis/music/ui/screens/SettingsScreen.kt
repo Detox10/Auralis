@@ -10,7 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.auralis.music.MainViewModel
+import com.auralis.music.source.AudioQualitySelector
 
 @Composable
 fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modifier: Modifier = Modifier) {
@@ -21,6 +25,10 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
     val localEnabled by viewModel.localEnabled.collectAsState()
     val playbackSpeed by viewModel.playbackSpeed.collectAsState()
     val isOffline by viewModel.isOfflineMode.collectAsState()
+    val wifiCeiling by viewModel.wifiCeiling.collectAsState()
+    val mobileCeiling by viewModel.mobileCeiling.collectAsState()
+
+    var qualityDialogTarget by remember { mutableStateOf<String?>(null) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -48,8 +56,20 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
         item { SettingsSwitchRow("Sleep Timer", false, enabled = false, subtitle = "NOT_IMPLEMENTED") }
 
         item { SettingsSectionTitle("Audio Quality") }
-        item { SettingsActionRow("Wi-Fi Quality", "AUTO (NOT_IMPLEMENTED)", onClick = null) }
-        item { SettingsActionRow("Mobile Data Quality", "AUTO (NOT_IMPLEMENTED)", onClick = null) }
+        item {
+            SettingsActionRow(
+                title = "Wi-Fi Quality",
+                actionText = "$wifiCeiling >",
+                onClick = { qualityDialogTarget = "wifi" }
+            )
+        }
+        item {
+            SettingsActionRow(
+                title = "Mobile Data Quality",
+                actionText = "$mobileCeiling >",
+                onClick = { qualityDialogTarget = "mobile" }
+            )
+        }
 
         item { SettingsSectionTitle("Lyrics") }
         item { SettingsSwitchRow("Lyrics Provider", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
@@ -114,6 +134,55 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
         item { SettingsActionRow("Check for Updates", ">", onClick = {}) }
         item { SettingsActionRow("Diagnostics (Dev)", ">", onClick = { onNavigate("Diagnostics") }) }
         item { SettingsActionRow("About & Open Source", ">", onClick = {}) }
+    }
+
+    if (qualityDialogTarget != null) {
+        val isWifi = qualityDialogTarget == "wifi"
+        val currentSelection = if (isWifi) wifiCeiling else mobileCeiling
+        AlertDialog(
+            onDismissRequest = { qualityDialogTarget = null },
+            title = { Text(if (isWifi) "Wi-Fi Audio Quality" else "Mobile Data Audio Quality") },
+            text = {
+                Column {
+                    AudioQualitySelector.QUALITY_OPTIONS.forEach { option ->
+                        val subtitle = when (option) {
+                            "Low" -> "Up to 64 kbps (Data Saver)"
+                            "Medium" -> "Up to 128 kbps (Balanced)"
+                            "High" -> "Up to 192 kbps (High)"
+                            else -> "Best available stream"
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    if (isWifi) viewModel.setWifiCeiling(option) else viewModel.setMobileCeiling(option)
+                                    qualityDialogTarget = null
+                                }
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = currentSelection.equals(option, ignoreCase = true),
+                                onClick = {
+                                    if (isWifi) viewModel.setWifiCeiling(option) else viewModel.setMobileCeiling(option)
+                                    qualityDialogTarget = null
+                                }
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column {
+                                Text(text = option, style = MaterialTheme.typography.bodyLarge)
+                                Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { qualityDialogTarget = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
 

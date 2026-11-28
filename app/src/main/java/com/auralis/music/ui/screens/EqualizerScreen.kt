@@ -32,7 +32,7 @@ fun EqualizerScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             )
         }
     ) { padding ->
-        if (eqInfo == null || !eqInfo.isAvailable) {
+        if (!eqInfo.isAvailable) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Text("Equalizer is not supported on this device.")
             }
@@ -40,6 +40,21 @@ fun EqualizerScreen(viewModel: MainViewModel, onBack: () -> Unit) {
         }
 
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
+            if (eqInfo.isSoftwareFallback) {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+                ) {
+                    Text(
+                        text = "Software DSP Mode (Hardware Equalizer unavailable)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
+                }
+            }
+
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("Enable Equalizer", style = MaterialTheme.typography.titleMedium)
                 Switch(checked = isEnabled, onCheckedChange = { viewModel.setEqualizerEnabled(it) })

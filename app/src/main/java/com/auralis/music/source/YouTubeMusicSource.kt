@@ -1,8 +1,11 @@
 package com.auralis.music.source
 
+import com.auralis.music.data.repository.SettingsRepository
 import com.auralis.music.domain.Song
 import com.auralis.music.domain.StreamResult
+import com.auralis.music.util.NetworkMonitor
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
@@ -11,7 +14,10 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Log
 
-class YouTubeMusicSource(private val context: Context) : MusicSource {
+class YouTubeMusicSource(
+    private val context: Context,
+    private val settingsRepository: SettingsRepository? = null
+) : MusicSource {
     override val id = "youtube"
     override val displayName = "YouTube Music"
 
@@ -77,10 +83,28 @@ class YouTubeMusicSource(private val context: Context) : MusicSource {
                 return@withContext null
             }
             
-            // Prefer m4a or best available
-            val bestAudio = audioStreams.maxByOrNull { it.averageBitrate } ?: audioStreams.first()
-            
-            Log.d("AURALIS_YOUTUBE", "EXTRACTION_SUCCESS")
+            val isWifi = NetworkMonitor(context).isWifiConnected()
+            val qualityCeiling = if (isWifi) {
+                settingsRepository?.wifiCeilingFlow?.first() ?: "Highest"
+            } else {
+                settingsRepository?.mobileCeilingFlow?.first() ?: "High"
+            }
+
+            val candidates = audioStreams.map { stream ->
+                val mime = stream.format?.mimeType?.lowercase() ?: ""
+                AudioQualitySelector.StreamCandidate(
+                    item = stream,
+                    bitrateKbps = AudioQualitySelector.normalizeBitrateKbps(stream.averageBitrate),
+                    isPreferredContainer = mime.contains("mp4") || mime.contains("m4a")
+                )
+            }
+            val bestAudio = AudioQualitySelector.selectStream(candidates, qualityCeiling)?.item
+                ?: audioStreams.first()
+
+            Log.d(
+                "AURALIS_YOUTUBE",
+                "EXTRACTION_SUCCESS network=${if (isWifi) "wifi" else "mobile"} ceiling=$qualityCeiling bitrate=${bestAudio.averageBitrate}"
+            )
             StreamResult(
                 mediaUri = bestAudio.content,
                 title = song.title,

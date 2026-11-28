@@ -58,14 +58,16 @@ com.auralis.music/
 │   ├── Song.kt                       # Core domain entity
 │   └── StreamResult.kt               # Playable stream metadata model
 ├── player/
-│   ├── EqualizerUtil.kt              # System audio effect inspection & helper
-│   ├── PlaybackService.kt            # MediaSessionService & ExoPlayer host
-│   └── PlayerManager.kt              # MediaController client & playback façade
+│   ├── EqualizerUtil.kt                    # System audio effect inspection & software fallback info
+│   ├── PlaybackService.kt                  # MediaSessionService, ExoPlayer & AudioSink DSP host
+│   ├── PlayerManager.kt                    # MediaController client & playback façade
+│   └── SoftwareEqualizerAudioProcessor.kt  # 5-band biquad peaking EQ software DSP fallback
 ├── service/
-│   └── AuralisDownloadService.kt     # Media3 offline download background service
+│   └── AuralisDownloadService.kt           # Media3 offline download background service
 ├── source/
-│   ├── AppDownloader.kt              # NewPipe Downloader HTTP client wrapper
-│   ├── LocalMusicSource.kt           # MediaStore audio query implementation
+│   ├── AppDownloader.kt                    # NewPipe Downloader HTTP client wrapper
+│   ├── AudioQualitySelector.kt             # Network-aware bitrate ceiling stream selector
+│   ├── LocalMusicSource.kt                 # MediaStore audio query implementation
 │   ├── MusicSource.kt                # Pluggable music source contract
 │   ├── SourceRegistry.kt             # Source manager, health checks & routing
 │   └── YouTubeMusicSource.kt         # NewPipeExtractor YouTube adapter

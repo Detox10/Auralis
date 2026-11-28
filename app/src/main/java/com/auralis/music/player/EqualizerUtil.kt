@@ -5,6 +5,7 @@ import android.util.Log
 
 data class EqualizerInfo(
     val isAvailable: Boolean,
+    val isSoftwareFallback: Boolean = false,
     val numBands: Short,
     val minLevel: Short,
     val maxLevel: Short,
@@ -12,7 +13,16 @@ data class EqualizerInfo(
 )
 
 object EqualizerUtil {
-    fun getEqualizerInfo(): EqualizerInfo? {
+    fun softwareFallbackInfo(): EqualizerInfo = EqualizerInfo(
+        isAvailable = true,
+        isSoftwareFallback = true,
+        numBands = SoftwareEqualizerAudioProcessor.NUM_BANDS.toShort(),
+        minLevel = SoftwareEqualizerAudioProcessor.MIN_LEVEL_MB,
+        maxLevel = SoftwareEqualizerAudioProcessor.MAX_LEVEL_MB,
+        bandFrequencies = SoftwareEqualizerAudioProcessor.CENTER_FREQUENCIES_MILLIHZ
+    )
+
+    fun getEqualizerInfo(): EqualizerInfo {
         var eq: Equalizer? = null
         return try {
             eq = Equalizer(0, 0)
@@ -25,14 +35,15 @@ object EqualizerUtil {
             }
             EqualizerInfo(
                 isAvailable = true,
+                isSoftwareFallback = false,
                 numBands = numBands,
                 minLevel = minLevel,
                 maxLevel = maxLevel,
                 bandFrequencies = freqs
             )
         } catch (e: Exception) {
-            Log.e("AURALIS_EQ", "Equalizer not available or failed to init: ${e.message}")
-            null
+            Log.w("AURALIS_EQ", "Hardware Equalizer unavailable (${e.message}); using software DSP fallback.")
+            softwareFallbackInfo()
         } finally {
             try { eq?.release() } catch (e: Exception) {}
         }

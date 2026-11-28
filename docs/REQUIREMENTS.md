@@ -52,9 +52,9 @@
 | **Lyrics** | Synchronized lyrics provider | `IMPLEMENTED` | `LrcLibLyricsProvider.kt` with live timestamp sync |
 | | Lyrics translation | `STUB` | Labeled `CONFIGURATION_REQUIRED` in settings |
 | **Playback & Audio** | Sleep timer | `IMPLEMENTED` | Dialog in `NowPlayingScreen.kt` wired to `PlaybackService.kt` |
-| | System / Hardware Equalizer | `PARTIAL` | `EqualizerUtil.kt`; OEM HAL -3 handled, no software DSP |
+| | System / Hardware Equalizer | `VERIFIED` | `EqualizerUtil.kt` + `SoftwareEqualizerAudioProcessor.kt`; 5-band biquad DSP fallback when OEM HAL fails |
 | | Skip silence | `IMPLEMENTED` | ExoPlayer skip silence enabled |
-| | Audio quality ceilings (Wi-Fi vs Mobile) | `PARTIAL` | Settings UI saved in DataStore, unhooked in stream selector |
+| | Audio quality ceilings (Wi-Fi vs Mobile) | `VERIFIED` | `AudioQualitySelector.kt` + `YouTubeMusicSource.kt` + `SettingsScreen.kt` dialogs |
 | **Downloads / Offline** | Offline media manager UI | `IMPLEMENTED` | `DownloadsScreen.kt` with progress indicators |
 | | Offline media download execution | `BLOCKED` | Both sources report `canDownload=false` (AUR-004 backlog) |
 | | Forced offline mode & network auto-detection | `IMPLEMENTED` | `NetworkMonitor.kt` switches app to local mode |

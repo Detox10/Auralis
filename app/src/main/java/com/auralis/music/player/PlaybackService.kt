@@ -1,9 +1,15 @@
 package com.auralis.music.player
 
+import android.content.Context
 import android.content.Intent
+import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -29,6 +35,8 @@ class PlaybackService : MediaSessionService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var sleepTimerJob: Job? = null
     private var equalizer: Equalizer? = null
+    private val softwareEqProcessor = SoftwareEqualizerAudioProcessor()
+    private var useSoftwareEq: Boolean = false
     private var currentEqBands: String = ""
     private var eqEnabled: Boolean = false
 
@@ -96,7 +104,21 @@ class PlaybackService : MediaSessionService() {
         val mediaSourceFactory = DefaultMediaSourceFactory(this)
             .setDataSourceFactory(resolvingDataSourceFactory)
 
-        player = ExoPlayer.Builder(this)
+        val renderersFactory = @OptIn(UnstableApi::class) object : DefaultRenderersFactory(this) {
+            override fun buildAudioSink(
+                context: Context,
+                enableFloatOutput: Boolean,
+                enableAudioTrackPlaybackParams: Boolean
+            ): AudioSink {
+                return DefaultAudioSink.Builder(context)
+                    .setEnableFloatOutput(enableFloatOutput)
+                    .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                    .setAudioProcessors(arrayOf(softwareEqProcessor))
+                    .build()
+            }
+        }
+
+        player = ExoPlayer.Builder(this, renderersFactory)
             .setAudioAttributes(audioAttributes, true)
             .setHandleAudioBecomingNoisy(true)
             .setMediaSourceFactory(mediaSourceFactory)
@@ -157,7 +179,11 @@ class PlaybackService : MediaSessionService() {
         serviceScope.launch {
             settings.equalizerEnabledFlow.collect { enabled ->
                 eqEnabled = enabled
-                try { equalizer?.enabled = enabled } catch (e: Exception) { }
+                if (useSoftwareEq) {
+                    softwareEqProcessor.setEnabled(enabled)
+                } else {
+                    try { equalizer?.enabled = enabled } catch (e: Exception) { }
+                }
             }
         }
 
@@ -208,11 +234,17 @@ class PlaybackService : MediaSessionService() {
                     try {
                         equalizer?.release()
                         equalizer = Equalizer(0, audioSessionId)
+                        useSoftwareEq = false
+                        softwareEqProcessor.setEnabled(false)
                         equalizer?.enabled = eqEnabled
                         applyEqualizerBands()
                         Log.d("AURALIS_PLAYER", "Equalizer bound to audio session: $audioSessionId")
                     } catch (e: Exception) {
-                        Log.e("AURALIS_ERROR", "Failed to bind equalizer: ${e.message}")
+                        equalizer = null
+                        useSoftwareEq = true
+                        softwareEqProcessor.setEnabled(eqEnabled)
+                        applyEqualizerBands()
+                        Log.w("AURALIS_PLAYER", "Hardware Equalizer failed (${e.message}); falling back to Software DSP EQ.")
                     }
                 }
             }
@@ -220,10 +252,14 @@ class PlaybackService : MediaSessionService() {
     }
 
     private fun applyEqualizerBands() {
+        if (useSoftwareEq) {
+            softwareEqProcessor.setBandLevelsFromString(currentEqBands)
+            return
+        }
         val eq = equalizer ?: return
         if (currentEqBands.isEmpty()) return
         try {
-            val levels = currentEqBands.split(",").map { it.toShort() }
+            val levels = currentEqBands.split(",").mapNotNull { it.trim().toShortOrNull() }
             val numBands = eq.numberOfBands.toInt()
             for (i in 0 until minOf(levels.size, numBands)) {
                 eq.setBandLevel(i.toShort(), levels[i])

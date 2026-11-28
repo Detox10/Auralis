@@ -119,6 +119,26 @@
   - Stream cache playback verified in device logcat: `Resolved to offline stream cache: auralis_youtube_TXeRh2HA-n4`.
 - **Result:** AUR-004 complete. Awaiting user approval for AUR-005.
 
+## 2026-11-28 (AUR-005 Quality Selection & Software Equalizer Fallback)
+
+- **Network-Aware Audio Quality Selection:**
+  - Created `AudioQualitySelector.kt` supporting `"Low"` (<= 64 kbps), `"Medium"` (<= 128 kbps), `"High"` (<= 192 kbps), and `"Highest"` (best available) ceilings with m4a container tie-breaking and lowest-bitrate fallback when all streams exceed the cap.
+  - Added `NetworkMonitor.isWifiConnected()` to distinguish Wi-Fi/Ethernet from cellular connections.
+  - Wired `SettingsRepository` into `YouTubeMusicSource.getStream()` (`AuralisApplication.kt`) to apply `wifiCeilingFlow` or `mobileCeilingFlow` dynamically during stream extraction.
+  - Added `setWifiCeiling` and `setMobileCeiling` in `MainViewModel.kt` and interactive Material 3 quality selection dialogs in `SettingsScreen.kt`.
+- **5-Band Software Equalizer DSP Fallback:**
+  - Implemented `SoftwareEqualizerAudioProcessor.kt` (Media3 `BaseAudioProcessor` using 5-band biquad peaking EQ filters at 60 Hz, 230 Hz, 910 Hz, 3.6 kHz, and 14 kHz for 16-bit PCM).
+  - Updated `PlaybackService.kt` with a `DefaultRenderersFactory` attaching `SoftwareEqualizerAudioProcessor` to `DefaultAudioSink`, automatically falling back to software DSP if hardware `Equalizer(0, audioSessionId)` fails (e.g., OEM HAL error `-3`).
+  - Updated `EqualizerUtil.kt` with `softwareFallbackInfo()` and `EqualizerScreen.kt` with a `"Software DSP Mode"` indicator banner.
+- **Automated Unit Tests & Verification:**
+  - Added `QualitySelectionTest` (7 tests) and `SoftwareEqualizerTest` (4 tests).
+  - All 79 automated unit tests across 8 test classes passing with 100% pass rate.
+  - Debug APK built and measured: 24,489,749 bytes (~24.49 MB / 23.36 MiB).
+- **Physical Device Validation (Motorola Edge 50 Neo, Android 16, serial `ZD222Q29LX`):**
+  - `installDebug`: PASS.
+  - Stream extraction with active network/quality logging verified in device logcat: `EXTRACTION_SUCCESS network=wifi ceiling=Highest bitrate=160` and `READY`.
+- **Result:** AUR-005 complete. Awaiting user approval for AUR-006.
+
 ## Future entries
 
 Every meaningful project change should add:
