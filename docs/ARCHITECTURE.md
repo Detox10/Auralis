@@ -58,6 +58,8 @@ com.auralis.music/
 │   ├── Song.kt                       # Core domain entity
 │   └── StreamResult.kt               # Playable stream metadata model
 ├── player/
+│   ├── AutomixAudioProcessor.kt            # Pass-through 100ms RMS & onset beat analyzer
+│   ├── AutomixEngine.kt                    # Outro cue detection & beat-aligned fade planner
 │   ├── CrossfadeCalculator.kt              # Equal-power fade curve & transition trigger math
 │   ├── EqualizerUtil.kt                    # System audio effect inspection & software fallback info
 │   ├── PlaybackService.kt                  # MediaSessionService, ExoPlayer & AudioSink DSP host

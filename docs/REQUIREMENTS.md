@@ -74,7 +74,7 @@
 | Feature | Requirement | Current Status | Notes |
 |---|---|---|---|
 | **Crossfade** | Gapless audio crossfade between tracks | `VERIFIED` | Dual-ExoPlayer equal-power fade (1–12s) in `PlaybackService.kt` + `CrossfadeCalculator.kt` |
-| **Automix** | Beat-matched intelligent song transitions | `NOT_IMPLEMENTED` | Labeled `NOT_IMPLEMENTED` in settings |
+| **Automix** | Beat-matched intelligent song transitions | `VERIFIED` | `AutomixAudioProcessor.kt` + `AutomixEngine.kt` (outro energy cue & beat-aligned crossfade) |
 | **Listen Together** | Synchronized multi-user listening | `STUB` | Settings toggle labeled `CONFIGURATION_REQUIRED` |
 | **Smart Playlists** | Dynamic rule-based playlist generation | `NOT_IMPLEMENTED` | Labeled `NOT_IMPLEMENTED` in settings |
 | **Cloud Backup** | Backup and restore of user playlists/favorites | `NOT_IMPLEMENTED` | Labeled `NOT_IMPLEMENTED` in settings |

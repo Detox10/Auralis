@@ -28,6 +28,7 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
     val localEnabled by viewModel.localEnabled.collectAsState()
     val playbackSpeed by viewModel.playbackSpeed.collectAsState()
     val crossfadeSeconds by viewModel.crossfadeSeconds.collectAsState()
+    val automixEnabled by viewModel.automixEnabled.collectAsState()
     val isOffline by viewModel.isOfflineMode.collectAsState()
     val wifiCeiling by viewModel.wifiCeiling.collectAsState()
     val mobileCeiling by viewModel.mobileCeiling.collectAsState()
@@ -128,7 +129,14 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
         item { SettingsActionRow("Listening Statistics", "NOT_IMPLEMENTED", onClick = null) }
         item { SettingsActionRow("History", "NOT_IMPLEMENTED", onClick = null) }
         item { SettingsActionRow("Smart Playlists", "NOT_IMPLEMENTED", onClick = null) }
-        item { SettingsSwitchRow("Automix", false, enabled = false, subtitle = "NOT_IMPLEMENTED") }
+        item {
+            SettingsSwitchRow(
+                title = "Automix",
+                checked = automixEnabled,
+                onCheckedChange = { viewModel.setAutomixEnabled(it) },
+                subtitle = "Smart outro cue detection & beat-matched transitions"
+            )
+        }
         
         item { SettingsSectionTitle("Integrations") }
         item { SettingsSwitchRow("Last.fm Scrobbling", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }

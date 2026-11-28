@@ -38,10 +38,12 @@ class PlaybackService : MediaSessionService() {
     private var crossfadeMonitorJob: Job? = null
     private var crossfadeTransitionJob: Job? = null
     private var crossfadeSeconds: Int = 0
+    private var automixEnabled: Boolean = false
     private var isCrossfading: Boolean = false
     private var ignoreNextTransitionCancel: Boolean = false
     private var equalizer: Equalizer? = null
     private val softwareEqProcessor = SoftwareEqualizerAudioProcessor()
+    private val automixProcessor = AutomixAudioProcessor()
     private var useSoftwareEq: Boolean = false
     private var currentEqBands: String = ""
     private var eqEnabled: Boolean = false
@@ -110,7 +112,21 @@ class PlaybackService : MediaSessionService() {
         val mediaSourceFactory = DefaultMediaSourceFactory(this)
             .setDataSourceFactory(resolvingDataSourceFactory)
 
-        val renderersFactory = @OptIn(UnstableApi::class) object : DefaultRenderersFactory(this) {
+        val primaryRenderersFactory = @OptIn(UnstableApi::class) object : DefaultRenderersFactory(this) {
+            override fun buildAudioSink(
+                context: Context,
+                enableFloatOutput: Boolean,
+                enableAudioTrackPlaybackParams: Boolean
+            ): AudioSink {
+                return DefaultAudioSink.Builder(context)
+                    .setEnableFloatOutput(enableFloatOutput)
+                    .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                    .setAudioProcessors(arrayOf(softwareEqProcessor, automixProcessor))
+                    .build()
+            }
+        }
+
+        val fadeOutRenderersFactory = @OptIn(UnstableApi::class) object : DefaultRenderersFactory(this) {
             override fun buildAudioSink(
                 context: Context,
                 enableFloatOutput: Boolean,
@@ -124,14 +140,14 @@ class PlaybackService : MediaSessionService() {
             }
         }
 
-        player = ExoPlayer.Builder(this, renderersFactory)
+        player = ExoPlayer.Builder(this, primaryRenderersFactory)
             .setAudioAttributes(audioAttributes, true)
             .setHandleAudioBecomingNoisy(true)
             .setMediaSourceFactory(mediaSourceFactory)
             .build()
 
         // Secondary player for overlapping outgoing crossfade; must not request audio focus.
-        fadeOutPlayer = ExoPlayer.Builder(this, renderersFactory)
+        fadeOutPlayer = ExoPlayer.Builder(this, fadeOutRenderersFactory)
             .setAudioAttributes(audioAttributes, false)
             .setMediaSourceFactory(mediaSourceFactory)
             .build()
@@ -183,12 +199,28 @@ class PlaybackService : MediaSessionService() {
         serviceScope.launch {
             settings.crossfadeSecondsFlow.collect { seconds ->
                 crossfadeSeconds = CrossfadeCalculator.clampCrossfadeSeconds(seconds)
-                if (crossfadeSeconds <= 0) {
+                if (crossfadeSeconds <= 0 && !automixEnabled) {
                     cancelCrossfade()
                     crossfadeMonitorJob?.cancel()
                     crossfadeMonitorJob = null
                 } else {
-                    Log.d("AURALIS_PLAYER", "Crossfade enabled: ${crossfadeSeconds}s")
+                    Log.d("AURALIS_PLAYER", "Crossfade updated: ${crossfadeSeconds}s (automix=$automixEnabled)")
+                    if (player.isPlaying) {
+                        startCrossfadeMonitor()
+                    }
+                }
+            }
+        }
+
+        serviceScope.launch {
+            settings.automixEnabledFlow.collect { enabled ->
+                automixEnabled = enabled
+                if (!enabled && crossfadeSeconds <= 0) {
+                    cancelCrossfade()
+                    crossfadeMonitorJob?.cancel()
+                    crossfadeMonitorJob = null
+                } else if (enabled) {
+                    Log.d("AURALIS_PLAYER", "Automix enabled")
                     if (player.isPlaying) {
                         startCrossfadeMonitor()
                     }
@@ -217,6 +249,7 @@ class PlaybackService : MediaSessionService() {
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
                 super.onMediaItemTransition(mediaItem, reason)
                 Log.d("AURALIS_PLAYER", "MEDIA_ITEM_SET: ${mediaItem?.mediaId}")
+                automixProcessor.resetAnalysis()
                 if (ignoreNextTransitionCancel) {
                     ignoreNextTransitionCancel = false
                 } else if (isCrossfading) {
@@ -256,7 +289,7 @@ class PlaybackService : MediaSessionService() {
                 super.onIsPlayingChanged(isPlaying)
                 if (isPlaying) {
                     Log.d("AURALIS_PLAYER", "PLAY_STARTED")
-                    if (crossfadeSeconds > 0) {
+                    if (crossfadeSeconds > 0 || automixEnabled) {
                         startCrossfadeMonitor()
                     }
                 } else {
@@ -330,19 +363,42 @@ class PlaybackService : MediaSessionService() {
             while (true) {
                 val duration = player.duration
                 val position = player.currentPosition
-                val shouldTrigger = CrossfadeCalculator.shouldTriggerCrossfade(
-                    isPlaying = player.isPlaying,
-                    crossfadeSeconds = crossfadeSeconds,
-                    durationMs = duration,
-                    positionMs = position,
-                    hasNextItem = player.hasNextMediaItem(),
-                    repeatModeOne = player.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE,
-                    isAlreadyCrossfading = isCrossfading
-                )
-                if (shouldTrigger) {
-                    val fadeMs = CrossfadeCalculator.effectiveCrossfadeMs(crossfadeSeconds, duration)
-                    if (fadeMs > 0L) {
-                        startCrossfadeTransition(fadeMs)
+                val hasNext = player.hasNextMediaItem()
+                val repeatOne = player.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE
+
+                if (automixEnabled) {
+                    val decision = AutomixEngine.evaluateTransition(
+                        isPlaying = player.isPlaying,
+                        automixEnabled = true,
+                        configuredCrossfadeSeconds = crossfadeSeconds,
+                        durationMs = duration,
+                        positionMs = position,
+                        hasNextItem = hasNext,
+                        repeatModeOne = repeatOne,
+                        isAlreadyCrossfading = isCrossfading,
+                        recentRmsDb = automixProcessor.recentRmsDb,
+                        consecutiveQuietWindows = automixProcessor.consecutiveQuietWindows,
+                        estimatedBeatIntervalMs = automixProcessor.estimatedBeatIntervalMs
+                    )
+                    if (decision.shouldTrigger && decision.fadeDurationMs > 0L) {
+                        Log.d("AURALIS_PLAYER", "AUTOMIX_TRIGGER reason=${decision.reason} fadeMs=${decision.fadeDurationMs}")
+                        startCrossfadeTransition(decision.fadeDurationMs)
+                    }
+                } else if (crossfadeSeconds > 0) {
+                    val shouldTrigger = CrossfadeCalculator.shouldTriggerCrossfade(
+                        isPlaying = player.isPlaying,
+                        crossfadeSeconds = crossfadeSeconds,
+                        durationMs = duration,
+                        positionMs = position,
+                        hasNextItem = hasNext,
+                        repeatModeOne = repeatOne,
+                        isAlreadyCrossfading = isCrossfading
+                    )
+                    if (shouldTrigger) {
+                        val fadeMs = CrossfadeCalculator.effectiveCrossfadeMs(crossfadeSeconds, duration)
+                        if (fadeMs > 0L) {
+                            startCrossfadeTransition(fadeMs)
+                        }
                     }
                 }
                 delay(250L)

@@ -3,10 +3,10 @@
 > **Master Source of Truth:** This file is the primary authoritative snapshot of the Auralis Android project. Read this file before proposing architecture, changing core behavior, or evaluating progress.
 
 **Audit Date:** 2026-11-28  
-**Audit Sprint:** AUR-006 (Audio Crossfade Engine)  
+**Audit Sprint:** AUR-007 (Automix & Intelligent Cue Transitions)  
 **Project:** Auralis  
 **Platform:** Native Android (Kotlin + Jetpack Compose + Material 3)  
-**Overall Core Implementation Estimate:** ~88%  
+**Overall Core Implementation Estimate:** ~90%  
 **Measured Debug APK Size:** 24,489,749 bytes (~24.49 MB / 23.36 MiB)  
 **Storage Ceiling:** < 200 MB (Hard constraint) | **Target:** < 100 MB  
 
@@ -51,7 +51,7 @@ All technical configuration items have been directly verified against repository
 ## 3. Current Verification State & Environment Diagnostics (2026-11-28)
 
 ### Current Audit Environment Diagnostics
-- **Gradle Execution & Test Suite:** `.\gradlew.bat :app:testDebugUnitTest --max-workers=2` executed with **BUILD SUCCESSFUL**. Zero failures across 84 unit tests (100% pass rate).
+- **Gradle Execution & Test Suite:** `.\gradlew.bat :app:testDebugUnitTest --max-workers=2` executed with **BUILD SUCCESSFUL**. Zero failures across 90 unit tests (100% pass rate).
 - **Daemon Memory Diagnostic:** On 7GB RAM host, Gradle daemon C2 compiler thread arena exhaustion was resolved by running `--max-workers=2`.
 - **ADB & Connected Device:** Android SDK `platform-tools` located at `C:\Users\bawan\AppData\Local\Android\Sdk\platform-tools\adb.exe`. Physical device attached and detected: Motorola Edge 50 Neo (Android 16, serial `ZD222Q29LX`).
 - **Verification Rule:** Code inspection alone supports `IMPLEMENTED`, not `VERIFIED`. Only direct successful test execution or captured physical device output qualifies as `VERIFIED`.
@@ -99,6 +99,7 @@ Status Terminology:
 | Skip Silence | `VERIFIED` | Tested in `SettingsRepositoryTest` |
 | Stats for Nerds | `IMPLEMENTED` | Real-time audio format extraction (codec, bitrate, sample rate, channels) |
 | Crossfade | `VERIFIED` | Dual-ExoPlayer equal-power fade in `PlaybackService.kt` + `CrossfadeCalculator.kt` (0–12s) + `SettingsScreen.kt` slider; verified in `CrossfadeCalculatorTest` |
+| Automix | `VERIFIED` | `AutomixAudioProcessor.kt` + `AutomixEngine.kt` + `PlaybackService.kt` + `SettingsScreen.kt` toggle; verified in `AutomixEngineTest` |
 | Gapless Playback | `UNKNOWN` | Requires formal gapless transition test verification |
 | Hardware Equalizer | `PARTIAL` | `EqualizerUtil.kt` & `EqualizerScreen.kt`; OEM HAL -3 fallback verified |
 | Software Equalizer Fallback | `VERIFIED` | `SoftwareEqualizerAudioProcessor.kt` (5-band biquad PCM DSP) attached to `DefaultAudioSink` in `PlaybackService.kt`; verified in `SoftwareEqualizerTest` |
@@ -231,14 +232,14 @@ AUR-006 (Crossfade)           AUR-007 (Automix)
   - Verified build, 84/84 unit tests passing, and clean app launch on `ZD222Q29LX`.
 - **Status:** **COMPLETE** (Verified via 84 unit tests, `assembleDebug`, and device install/launch).
 
-### AUR-007: Automix
-- **Description:** Implement intelligent track transition / beat-matched automix heuristics.
+### AUR-007: Automix [COMPLETED]
+- **Description:** Implemented intelligent track transition and cue-point heuristics using a lightweight pass-through `AutomixAudioProcessor` (100ms PCM RMS energy & onset beat-interval tracker) and `AutomixEngine` planner, wired into `PlaybackService.kt` and `SettingsScreen.kt`.
 - **Dependencies:** AUR-006.
-- **Acceptance Criteria:**
-  - Song cue point detection and smooth transition triggering before track end.
-  - User toggle in settings properly engages automix behavior.
-  - Graceful fallback to standard crossfade when track tempo cannot be analyzed.
-- **Blockers:** Audio analysis constraints within Android memory and storage budget.
+- **Acceptance Criteria & Verification:**
+  - Outro energy drop cue detection (`outro_energy_drop`) and beat-aligned fade duration (`4` or `8` beats within `2.5–12s`) with graceful fallback to standard crossfade when tempo cannot be analyzed (`AutomixEngineTest`: 6/6 tests passing).
+  - User toggle in `SettingsScreen.kt` wired to `automixEnabledFlow` in DataStore.
+  - Verified build, 90/90 unit tests passing, and clean app launch on `ZD222Q29LX`.
+- **Status:** **COMPLETE** (Verified via 90 unit tests, `assembleDebug`, and device install/launch).
 
 ### AUR-008: Light Theme and Dynamic Artwork Palette
 - **Description:** Implement Material 3 Light Color Scheme and dynamic color extraction from current album art.

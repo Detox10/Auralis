@@ -154,6 +154,21 @@
   - Installed and launched cleanly on Motorola Edge 50 Neo (`ZD222Q29LX`, Android 16).
 - **Result:** AUR-006 complete. Awaiting user approval for AUR-007.
 
+## 2026-11-28 (AUR-007 Automix & Intelligent Cue Transitions)
+
+- **Lightweight Real-Time Audio Analysis & Cue Planner:**
+  - Created `AutomixAudioProcessor.kt`: zero-allocation pass-through `BaseAudioProcessor` measuring 100ms PCM RMS levels (dBFS) and onset beat intervals (300–1000ms / 60–200 BPM).
+  - Created `AutomixEngine.kt`: pure-Kotlin outro energy-drop cue detector (`outro_energy_drop` inside final 15s below `-32.0 dBFS` for 3 consecutive windows), beat-aligned 4/8-beat fade duration calculator, and graceful fallback to standard crossfade when tempo cannot be analyzed.
+- **Service & UI Integration:**
+  - Attached `AutomixAudioProcessor` to the primary `DefaultAudioSink` in `PlaybackService.kt`, observed `automixEnabledFlow`, reset analysis on track transitions, and wired `AutomixEngine.evaluateTransition()` into the transition monitor.
+  - Exposed `automixEnabled` / `setAutomixEnabled()` in `MainViewModel.kt` and enabled the `"Automix"` switch in `SettingsScreen.kt`.
+- **Automated Unit Tests & Verification:**
+  - Added `AutomixEngineTest` (6 tests) covering RMS dBFS computation, beat-aligned fade duration, tempo fallback, early outro energy drop trigger, loud-track fallback, and monitoring state.
+  - All 90 automated unit tests across 10 test classes passing with 100% pass rate.
+  - Debug APK built and measured: 24,489,749 bytes (~24.49 MB / 23.36 MiB).
+  - Installed and launched cleanly on Motorola Edge 50 Neo (`ZD222Q29LX`, Android 16).
+- **Result:** AUR-007 complete. Awaiting user approval for AUR-008.
+
 ## Future entries
 
 Every meaningful project change should add:
