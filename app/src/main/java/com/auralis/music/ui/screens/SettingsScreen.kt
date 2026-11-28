@@ -10,11 +10,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.auralis.music.MainViewModel
+import com.auralis.music.player.CrossfadeCalculator
 import com.auralis.music.source.AudioQualitySelector
+import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modifier: Modifier = Modifier) {
@@ -24,11 +27,13 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
     val youtubeEnabled by viewModel.youtubeEnabled.collectAsState()
     val localEnabled by viewModel.localEnabled.collectAsState()
     val playbackSpeed by viewModel.playbackSpeed.collectAsState()
+    val crossfadeSeconds by viewModel.crossfadeSeconds.collectAsState()
     val isOffline by viewModel.isOfflineMode.collectAsState()
     val wifiCeiling by viewModel.wifiCeiling.collectAsState()
     val mobileCeiling by viewModel.mobileCeiling.collectAsState()
 
     var qualityDialogTarget by remember { mutableStateOf<String?>(null) }
+    var showCrossfadeDialog by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -52,6 +57,13 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
                 checked = skipSilence, 
                 onCheckedChange = { viewModel.setSkipSilence(it) }
             ) 
+        }
+        item {
+            SettingsActionRow(
+                title = "Crossfade",
+                actionText = if (crossfadeSeconds == 0) "Off >" else "${crossfadeSeconds}s >",
+                onClick = { showCrossfadeDialog = true }
+            )
         }
         item { SettingsSwitchRow("Sleep Timer", false, enabled = false, subtitle = "NOT_IMPLEMENTED") }
 
@@ -179,6 +191,50 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
             },
             confirmButton = {
                 TextButton(onClick = { qualityDialogTarget = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showCrossfadeDialog) {
+        var sliderSeconds by remember(crossfadeSeconds) { mutableIntStateOf(crossfadeSeconds) }
+        AlertDialog(
+            onDismissRequest = { showCrossfadeDialog = false },
+            title = { Text("Crossfade Duration") },
+            text = {
+                Column {
+                    Text(
+                        text = if (sliderSeconds == 0) "Off (Gapless)" else "$sliderSeconds seconds",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Slider(
+                        value = sliderSeconds.toFloat(),
+                        onValueChange = { sliderSeconds = it.roundToInt() },
+                        valueRange = CrossfadeCalculator.MIN_CROSSFADE_SECONDS.toFloat()..CrossfadeCalculator.MAX_CROSSFADE_SECONDS.toFloat(),
+                        steps = CrossfadeCalculator.MAX_CROSSFADE_SECONDS - 1
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("12s", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.setCrossfadeSeconds(sliderSeconds)
+                    showCrossfadeDialog = false
+                }) {
+                    Text("Apply")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCrossfadeDialog = false }) {
                     Text("Cancel")
                 }
             }

@@ -69,6 +69,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val dynamicArtwork = app.settingsRepository.dynamicArtworkFlow.stateIn(viewModelScope, SharingStarted.Lazily, true)
     val playbackSpeed = app.settingsRepository.playbackSpeedFlow.stateIn(viewModelScope, SharingStarted.Lazily, 1f)
     val skipSilence = app.settingsRepository.skipSilenceFlow.stateIn(viewModelScope, SharingStarted.Lazily, false)
+    val crossfadeSeconds = app.settingsRepository.crossfadeSecondsFlow.stateIn(viewModelScope, SharingStarted.Lazily, 0)
     val youtubeEnabled = app.settingsRepository.youtubeEnabledFlow.stateIn(viewModelScope, SharingStarted.Lazily, true)
     val localEnabled = app.settingsRepository.localEnabledFlow.stateIn(viewModelScope, SharingStarted.Lazily, true)
     val wifiCeiling = app.settingsRepository.wifiCeilingFlow.stateIn(viewModelScope, SharingStarted.Lazily, "Highest")
@@ -413,6 +414,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setTheme(t: String) { viewModelScope.launch { app.settingsRepository.setTheme(t) } }
     fun setDynamicArtwork(e: Boolean) { viewModelScope.launch { app.settingsRepository.setDynamicArtwork(e) } }
     fun setSkipSilence(e: Boolean) { viewModelScope.launch { app.settingsRepository.setSkipSilence(e) } }
+    fun setCrossfadeSeconds(seconds: Int) { viewModelScope.launch { app.settingsRepository.setCrossfadeSeconds(seconds) } }
     fun setYoutubeEnabled(e: Boolean) { viewModelScope.launch { app.settingsRepository.setYoutubeEnabled(e) } }
     fun setLocalEnabled(e: Boolean) { viewModelScope.launch { app.settingsRepository.setLocalEnabled(e) } }
     fun setOfflineMode(e: Boolean) { viewModelScope.launch { app.settingsRepository.setOfflineMode(e) } }

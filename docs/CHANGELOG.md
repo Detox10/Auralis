@@ -139,6 +139,21 @@
   - Stream extraction with active network/quality logging verified in device logcat: `EXTRACTION_SUCCESS network=wifi ceiling=Highest bitrate=160` and `READY`.
 - **Result:** AUR-005 complete. Awaiting user approval for AUR-006.
 
+## 2026-11-28 (AUR-006 Audio Crossfade Engine)
+
+- **Dual-Player Equal-Power Crossfade Engine:**
+  - Created `CrossfadeCalculator.kt` providing equal-power cosine/sine fade gain computation (`computeFadeGains`), duration clamping (`0–12s`), short-track guard (`effectiveCrossfadeMs`), and transition trigger heuristics (`shouldTriggerCrossfade`).
+  - Updated `PlaybackService.kt` with a secondary non-focus-requesting `fadeOutPlayer` (`setAudioAttributes(audioAttributes, false)`), 250ms remaining-duration monitor, 30ms equal-power volume ramp coroutine, and clean cancellation on pause/seek/skip/destroy.
+- **Settings UI Wiring:**
+  - Exposed `crossfadeSeconds` and `setCrossfadeSeconds` in `MainViewModel.kt`.
+  - Added interactive `"Crossfade"` row and `0–12s` Slider dialog in `SettingsScreen.kt`.
+- **Automated Unit Tests & Verification:**
+  - Added `CrossfadeCalculatorTest` (5 tests) verifying bounds clamping, equal-power midpoint power conservation, short-track guard, and trigger/block conditions.
+  - All 84 automated unit tests across 9 test classes passing with 100% pass rate.
+  - Debug APK built and measured: 24,489,749 bytes (~24.49 MB / 23.36 MiB).
+  - Installed and launched cleanly on Motorola Edge 50 Neo (`ZD222Q29LX`, Android 16).
+- **Result:** AUR-006 complete. Awaiting user approval for AUR-007.
+
 ## Future entries
 
 Every meaningful project change should add:

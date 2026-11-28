@@ -32,8 +32,14 @@ class PlaybackService : MediaSessionService() {
 
     private var mediaSession: MediaSession? = null
     private lateinit var player: ExoPlayer
+    private lateinit var fadeOutPlayer: ExoPlayer
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var sleepTimerJob: Job? = null
+    private var crossfadeMonitorJob: Job? = null
+    private var crossfadeTransitionJob: Job? = null
+    private var crossfadeSeconds: Int = 0
+    private var isCrossfading: Boolean = false
+    private var ignoreNextTransitionCancel: Boolean = false
     private var equalizer: Equalizer? = null
     private val softwareEqProcessor = SoftwareEqualizerAudioProcessor()
     private var useSoftwareEq: Boolean = false
@@ -123,7 +129,13 @@ class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .setMediaSourceFactory(mediaSourceFactory)
             .build()
-            
+
+        // Secondary player for overlapping outgoing crossfade; must not request audio focus.
+        fadeOutPlayer = ExoPlayer.Builder(this, renderersFactory)
+            .setAudioAttributes(audioAttributes, false)
+            .setMediaSourceFactory(mediaSourceFactory)
+            .build()
+
         mediaSession = MediaSession.Builder(this, player).build()
         
         observeSettings()
@@ -170,9 +182,16 @@ class PlaybackService : MediaSessionService() {
         
         serviceScope.launch {
             settings.crossfadeSecondsFlow.collect { seconds ->
-                if (seconds > 0) {
-                    Log.d("AURALIS_PLAYER", "Crossfade requested: $seconds seconds. Requires custom AudioProcessor or double-player setup.")
-                    // Placeholder for future AudioProcessor implementation
+                crossfadeSeconds = CrossfadeCalculator.clampCrossfadeSeconds(seconds)
+                if (crossfadeSeconds <= 0) {
+                    cancelCrossfade()
+                    crossfadeMonitorJob?.cancel()
+                    crossfadeMonitorJob = null
+                } else {
+                    Log.d("AURALIS_PLAYER", "Crossfade enabled: ${crossfadeSeconds}s")
+                    if (player.isPlaying) {
+                        startCrossfadeMonitor()
+                    }
                 }
             }
         }
@@ -198,6 +217,22 @@ class PlaybackService : MediaSessionService() {
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
                 super.onMediaItemTransition(mediaItem, reason)
                 Log.d("AURALIS_PLAYER", "MEDIA_ITEM_SET: ${mediaItem?.mediaId}")
+                if (ignoreNextTransitionCancel) {
+                    ignoreNextTransitionCancel = false
+                } else if (isCrossfading) {
+                    cancelCrossfade()
+                }
+            }
+
+            override fun onPositionDiscontinuity(
+                oldPosition: androidx.media3.common.Player.PositionInfo,
+                newPosition: androidx.media3.common.Player.PositionInfo,
+                reason: Int
+            ) {
+                super.onPositionDiscontinuity(oldPosition, newPosition, reason)
+                if (reason == androidx.media3.common.Player.DISCONTINUITY_REASON_SEEK && isCrossfading) {
+                    cancelCrossfade()
+                }
             }
 
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
@@ -221,6 +256,15 @@ class PlaybackService : MediaSessionService() {
                 super.onIsPlayingChanged(isPlaying)
                 if (isPlaying) {
                     Log.d("AURALIS_PLAYER", "PLAY_STARTED")
+                    if (crossfadeSeconds > 0) {
+                        startCrossfadeMonitor()
+                    }
+                } else {
+                    crossfadeMonitorJob?.cancel()
+                    crossfadeMonitorJob = null
+                    if (isCrossfading) {
+                        cancelCrossfade()
+                    }
                 }
             }
 
@@ -280,7 +324,94 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
+    private fun startCrossfadeMonitor() {
+        if (crossfadeMonitorJob?.isActive == true) return
+        crossfadeMonitorJob = serviceScope.launch {
+            while (true) {
+                val duration = player.duration
+                val position = player.currentPosition
+                val shouldTrigger = CrossfadeCalculator.shouldTriggerCrossfade(
+                    isPlaying = player.isPlaying,
+                    crossfadeSeconds = crossfadeSeconds,
+                    durationMs = duration,
+                    positionMs = position,
+                    hasNextItem = player.hasNextMediaItem(),
+                    repeatModeOne = player.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE,
+                    isAlreadyCrossfading = isCrossfading
+                )
+                if (shouldTrigger) {
+                    val fadeMs = CrossfadeCalculator.effectiveCrossfadeMs(crossfadeSeconds, duration)
+                    if (fadeMs > 0L) {
+                        startCrossfadeTransition(fadeMs)
+                    }
+                }
+                delay(250L)
+            }
+        }
+    }
+
+    private fun startCrossfadeTransition(fadeDurationMs: Long) {
+        val outgoingItem = player.currentMediaItem ?: return
+        val outgoingPos = player.currentPosition
+        val speed = player.playbackParameters.speed
+
+        isCrossfading = true
+        ignoreNextTransitionCancel = true
+        Log.d("AURALIS_PLAYER", "CROSSFADE_START durationMs=$fadeDurationMs outgoing=${outgoingItem.mediaId}")
+
+        fadeOutPlayer.stop()
+        fadeOutPlayer.setMediaItem(outgoingItem, outgoingPos)
+        fadeOutPlayer.setPlaybackSpeed(speed)
+        fadeOutPlayer.volume = 1f
+        fadeOutPlayer.prepare()
+        fadeOutPlayer.play()
+
+        player.volume = 0f
+        player.seekToNextMediaItem()
+        player.play()
+
+        crossfadeTransitionJob?.cancel()
+        crossfadeTransitionJob = serviceScope.launch {
+            val startTime = System.currentTimeMillis()
+            try {
+                while (true) {
+                    val elapsed = System.currentTimeMillis() - startTime
+                    val progress = (elapsed.toFloat() / fadeDurationMs.toFloat()).coerceIn(0f, 1f)
+                    val gains = CrossfadeCalculator.computeFadeGains(progress)
+                    fadeOutPlayer.volume = gains.fadeOutVolume
+                    player.volume = gains.fadeInVolume
+                    if (progress >= 1f) break
+                    delay(30L)
+                }
+            } finally {
+                fadeOutPlayer.stop()
+                fadeOutPlayer.clearMediaItems()
+                player.volume = 1f
+                isCrossfading = false
+                Log.d("AURALIS_PLAYER", "CROSSFADE_END")
+            }
+        }
+    }
+
+    private fun cancelCrossfade() {
+        crossfadeTransitionJob?.cancel()
+        crossfadeTransitionJob = null
+        if (::fadeOutPlayer.isInitialized) {
+            fadeOutPlayer.stop()
+            fadeOutPlayer.clearMediaItems()
+        }
+        if (::player.isInitialized) {
+            player.volume = 1f
+        }
+        isCrossfading = false
+    }
+
     override fun onDestroy() {
+        cancelCrossfade()
+        crossfadeMonitorJob?.cancel()
+        if (::fadeOutPlayer.isInitialized) {
+            fadeOutPlayer.release()
+        }
         equalizer?.release()
         equalizer = null
         mediaSession?.run {

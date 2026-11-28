@@ -58,6 +58,7 @@ com.auralis.music/
 │   ├── Song.kt                       # Core domain entity
 │   └── StreamResult.kt               # Playable stream metadata model
 ├── player/
+│   ├── CrossfadeCalculator.kt              # Equal-power fade curve & transition trigger math
 │   ├── EqualizerUtil.kt                    # System audio effect inspection & software fallback info
 │   ├── PlaybackService.kt                  # MediaSessionService, ExoPlayer & AudioSink DSP host
 │   ├── PlayerManager.kt                    # MediaController client & playback façade
