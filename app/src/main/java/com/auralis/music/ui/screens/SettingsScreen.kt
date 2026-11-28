@@ -151,14 +151,14 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
         item { SettingsSwitchRow("Listen Together", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
 
         item { SettingsSectionTitle("Data & Privacy") }
-        item { SettingsActionRow("Backup/Restore", "NOT_IMPLEMENTED", onClick = null) }
-        item { SettingsActionRow("Privacy Settings", "NOT_IMPLEMENTED", onClick = null) }
+        item { SettingsActionRow("Backup/Restore", ">", onClick = { onNavigate("BackupPrivacy") }) }
+        item { SettingsActionRow("Privacy Settings", ">", onClick = { onNavigate("BackupPrivacy") }) }
 
         item { SettingsSectionTitle("System") }
         item { SettingsActionRow("Version", "1.0.0 (Alpha)") }
         item { SettingsActionRow("Check for Updates", ">", onClick = {}) }
         item { SettingsActionRow("Diagnostics (Dev)", ">", onClick = { onNavigate("Diagnostics") }) }
-        item { SettingsActionRow("About & Open Source", ">", onClick = {}) }
+        item { SettingsActionRow("About & Open Source", ">", onClick = { onNavigate("Licenses") }) }
     }
 
     if (qualityDialogTarget != null) {

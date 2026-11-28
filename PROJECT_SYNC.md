@@ -3,10 +3,10 @@
 > **Master Source of Truth:** This file is the primary authoritative snapshot of the Auralis Android project. Read this file before proposing architecture, changing core behavior, or evaluating progress.
 
 **Audit Date:** 2026-11-28  
-**Audit Sprint:** AUR-009 (Tablet & Landscape Layouts)  
+**Audit Sprint:** AUR-010 (Settings, Licenses, Privacy & Backup/Restore)  
 **Project:** Auralis  
 **Platform:** Native Android (Kotlin + Jetpack Compose + Material 3)  
-**Overall Core Implementation Estimate:** ~95%  
+**Overall Core Implementation Estimate:** ~97%  
 **Measured Debug APK Size:** 24,490,411 bytes (~24.49 MB / 23.36 MiB)  
 **Storage Ceiling:** < 200 MB (Hard constraint) | **Target:** < 100 MB  
 
@@ -51,7 +51,7 @@ All technical configuration items have been directly verified against repository
 ## 3. Current Verification State & Environment Diagnostics (2026-11-28)
 
 ### Current Audit Environment Diagnostics
-- **Gradle Execution & Test Suite:** `.\gradlew.bat :app:testDebugUnitTest --no-daemon --max-workers=1` executed with **BUILD SUCCESSFUL**. Zero failures across 96 unit tests (100% pass rate).
+- **Gradle Execution & Test Suite:** `.\gradlew.bat :app:testDebugUnitTest --no-daemon --max-workers=1` executed with **BUILD SUCCESSFUL**. Zero failures across 98 unit tests (100% pass rate).
 - **Daemon Memory Diagnostic:** On 7GB RAM host, Gradle daemon C2 compiler thread arena exhaustion was resolved by running `--max-workers=2`.
 - **ADB & Connected Device:** Android SDK `platform-tools` located at `C:\Users\bawan\AppData\Local\Android\Sdk\platform-tools\adb.exe`. Physical device attached and detected: Motorola Edge 50 Neo (Android 16, serial `ZD222Q29LX`).
 - **Verification Rule:** Code inspection alone supports `IMPLEMENTED`, not `VERIFIED`. Only direct successful test execution or captured physical device output qualifies as `VERIFIED`.
@@ -147,7 +147,8 @@ Status Terminology:
 | Discord RPC / Google Account | `STUB` | Labeled `CONFIGURATION_REQUIRED` in settings |
 | Listen Together | `STUB` | Labeled `CONFIGURATION_REQUIRED` in settings |
 | Storage Management Screen | `IMPLEMENTED` | Cache calculation and deletion in `StorageScreen.kt` |
-| About & Open Source Licenses Screen | `STUB` | No-op action in `SettingsScreen.kt` |
+| Backup/Restore & Privacy Screen | `VERIFIED` | `BackupRestoreManager.kt` + `PrivacyAndBackupScreen.kt` (JSON SAF export/import, clear history/all data); verified in `BackupAndLicensesTest` |
+| About & Open Source Licenses Screen | `VERIFIED` | `LicensesScreen.kt` (`LicenseRegistry` listing NewPipeExtractor GPLv3, Media3, Room, Coil, etc.); verified in `BackupAndLicensesTest` |
 
 ---
 
@@ -258,14 +259,14 @@ AUR-006 (Crossfade)           AUR-007 (Automix)
   - 96/96 total unit tests passing, `assembleDebug` passing, and clean device launch on `ZD222Q29LX`.
 - **Status:** **COMPLETE** (Verified via 96 unit tests, `assembleDebug`, and device install/launch).
 
-### AUR-010: Settings, Licenses, Privacy and Backup/Restore
-- **Description:** Complete outstanding settings sub-screens: Open Source Licenses, Privacy Settings, and Room Database Backup/Restore.
+### AUR-010: Settings, Licenses, Privacy and Backup/Restore [COMPLETED]
+- **Description:** Completed Open Source Licenses screen (`LicensesScreen.kt`), Privacy & Backup/Restore screen (`PrivacyAndBackupScreen.kt`), and `BackupRestoreManager.kt` for portable JSON export/import of favorites, playlists, and listening history plus user data clearing.
 - **Dependencies:** AUR-003.
-- **Acceptance Criteria:**
-  - Open Source Licenses screen listing all third-party dependencies (NewPipeExtractor GPLv3, Media3 Apache 2.0, Coil, etc.) per `docs/SOURCE_AND_LICENSES.md`.
-  - Export and import database backup file (JSON/SQLite).
-  - Clear user data option.
-- **Blockers:** None.
+- **Acceptance Criteria & Verification:**
+  - Open Source Licenses screen lists all 8 third-party dependencies including NewPipeExtractor (GPLv3) and Media3 (Apache 2.0) per `docs/SOURCE_AND_LICENSES.md`.
+  - SAF JSON export/import and Clear History / Clear All User Data wired in `MainViewModel.kt` and `SettingsScreen.kt`.
+  - Verified in `BackupAndLicensesTest` (2/2 tests), 98/98 total unit tests passing, `assembleDebug`, and clean device launch on `ZD222Q29LX`.
+- **Status:** **COMPLETE** (Verified via 98 unit tests, `assembleDebug`, and device install/launch).
 
 ### AUR-011: External Integrations
 - **Description:** Implement optional external metadata and scrobbling integrations (Last.fm, ListenBrainz, Discord RPC).

@@ -148,6 +148,17 @@ fun AuralisApp(viewModel: MainViewModel) {
                         onBack = { navController.popBackStack() }
                     )
                 }
+                composable("BackupPrivacy") {
+                    com.auralis.music.ui.screens.PrivacyAndBackupScreen(
+                        viewModel = viewModel,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+                composable("Licenses") {
+                    com.auralis.music.ui.screens.LicensesScreen(
+                        onBack = { navController.popBackStack() }
+                    )
+                }
                 composable(Screen.NowPlaying.name) {
                     NowPlayingScreen(
                         viewModel = viewModel,

@@ -417,6 +417,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setSkipSilence(e: Boolean) { viewModelScope.launch { app.settingsRepository.setSkipSilence(e) } }
     fun setCrossfadeSeconds(seconds: Int) { viewModelScope.launch { app.settingsRepository.setCrossfadeSeconds(seconds) } }
     fun setAutomixEnabled(enabled: Boolean) { viewModelScope.launch { app.settingsRepository.setAutomixEnabled(enabled) } }
+
+    suspend fun exportBackupJson(): String {
+        return com.auralis.music.data.repository.BackupRestoreManager.exportToJson(app.database)
+    }
+
+    suspend fun importBackupJson(json: String): Result<com.auralis.music.data.repository.BackupSummary> {
+        return com.auralis.music.data.repository.BackupRestoreManager.importFromJson(app.database, json)
+    }
+
+    fun clearListeningHistory() {
+        viewModelScope.launch { app.historyRepository.clearHistory() }
+    }
+
+    fun clearAllUserData() {
+        viewModelScope.launch {
+            com.auralis.music.data.repository.BackupRestoreManager.clearAllUserData(app, app.database)
+        }
+    }
     fun setYoutubeEnabled(e: Boolean) { viewModelScope.launch { app.settingsRepository.setYoutubeEnabled(e) } }
     fun setLocalEnabled(e: Boolean) { viewModelScope.launch { app.settingsRepository.setLocalEnabled(e) } }
     fun setOfflineMode(e: Boolean) { viewModelScope.launch { app.settingsRepository.setOfflineMode(e) } }

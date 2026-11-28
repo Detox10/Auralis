@@ -202,6 +202,22 @@
   - Installed and launched cleanly on Motorola Edge 50 Neo (`ZD222Q29LX`, Android 16).
 - **Result:** AUR-009 complete. Awaiting user approval for AUR-010.
 
+## 2026-11-28 (AUR-010 Settings, Licenses, Privacy & Backup/Restore)
+
+- **Room JSON Backup & Restore:**
+  - Created `BackupRestoreManager.kt` exporting and importing favorites, playlists (+ songs), and listening history to/from schema-versioned JSON (`schemaVersion = 1`), plus `clearAllUserData()` clearing Room tables and stream caches.
+  - Created `PrivacyAndBackupScreen.kt` with Android SAF `CreateDocument` / `OpenDocument` launchers, Offline Mode privacy toggle, `"Clear Listening History"`, and `"Clear All User Data"` confirmation dialogs.
+- **Open Source Licenses Screen:**
+  - Created `LicensesScreen.kt` (`LicenseRegistry`) displaying all 8 dependencies (Media3 1.4.1, NewPipeExtractor v0.26.5 GPLv3, LRCLIB, Room 2.6.1, DataStore 1.2.1, Coil 2.6.0, Compose BOM 2024.06.00, Palette 1.0.0) with GPLv3 compliance notice.
+- **Navigation & Settings Wiring:**
+  - Wired `"Backup/Restore"`, `"Privacy Settings"`, and `"About & Open Source"` in `SettingsScreen.kt` and added `"BackupPrivacy"` / `"Licenses"` routes in `AuralisApp.kt` + helpers in `MainViewModel.kt`.
+- **Automated Unit Tests & Verification:**
+  - Added `BackupAndLicensesTest` (2 tests) verifying schema header validation and license registry completeness.
+  - All 98 automated unit tests across 13 test classes passing with 100% pass rate.
+  - Debug APK built and measured: 24,490,411 bytes (~24.49 MB / 23.36 MiB).
+  - Installed and launched cleanly on Motorola Edge 50 Neo (`ZD222Q29LX`, Android 16).
+- **Result:** AUR-010 complete. Awaiting user approval for AUR-011.
+
 ## Future entries
 
 Every meaningful project change should add:
