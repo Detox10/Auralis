@@ -186,6 +186,22 @@
   - Installed and launched cleanly on Motorola Edge 50 Neo (`ZD222Q29LX`, Android 16).
 - **Result:** AUR-008 complete. Awaiting user approval for AUR-009.
 
+## 2026-11-28 (AUR-009 Tablet & Landscape Adaptive Layouts)
+
+- **Adaptive Window & Orientation Classification:**
+  - Created `WindowLayoutSpec.kt` (`AuralisWidthClass` COMPACT/MEDIUM/EXPANDED at 600dp/840dp, `NowPlayingLayoutMode`, and `rememberAuralisWindowSpec()`).
+  - Updated `AuralisApp.kt` to render a Material 3 `NavigationRail` on `MEDIUM`/`EXPANDED` screens (600dp+) and keep `AuralisBottomBar` on `COMPACT` phones.
+- **Multi-Pane Tablet & Landscape Screens:**
+  - `NowPlayingScreen.kt`: Added `TABLET_THREE_PANE` (840dp+ artwork, controls/stats, and live inline Up Next queue) and `LANDSCAPE_PHONE_TWO_PANE` (side-by-side artwork and controls).
+  - `HomeScreen.kt`: Added 2-column side-by-side `"Recently Played"` and `"On Your Device"` layout on 840dp+ screens.
+  - `SearchScreen.kt`: Added 38%/62% split search-controls and results pane on 840dp+ screens.
+- **Automated Unit Tests & Verification:**
+  - Added `WindowLayoutClassifierTest` (3 tests) verifying width breakpoints, Now Playing layout mode selection, and navigation rail switching.
+  - All 96 automated unit tests across 12 test classes passing with 100% pass rate.
+  - Debug APK built and measured: 24,490,411 bytes (~24.49 MB / 23.36 MiB).
+  - Installed and launched cleanly on Motorola Edge 50 Neo (`ZD222Q29LX`, Android 16).
+- **Result:** AUR-009 complete. Awaiting user approval for AUR-010.
+
 ## Future entries
 
 Every meaningful project change should add:

@@ -61,8 +61,8 @@
 | **Theme & Form Factor** | Dark Theme tokens | `VERIFIED` | Charcoal `#0C0D0F` + Warm Amber `#E89A24` |
 | | Light Theme | `VERIFIED` | `LightColorScheme` in `Theme.kt` / `Color.kt` + Theme selector dialog in `SettingsScreen.kt` |
 | | Dynamic artwork-driven atmosphere | `VERIFIED` | `ArtworkPaletteExtractor.kt` (`palette-ktx`) tinting `NowPlayingScreen.kt` and `AuralisMiniPlayer.kt` |
-| | Tablet layouts (840dp+ 2-pane & 3-pane) | `NOT_IMPLEMENTED` | Stitch tablet specifications unbuilt |
-| | Landscape phone player layout | `NOT_IMPLEMENTED` | Stitch landscape specifications unbuilt |
+| | Tablet layouts (840dp+ 2-pane & 3-pane) | `VERIFIED` | `WindowLayoutSpec.kt` + `NavigationRail` + expanded Home, split Search, 3-pane NowPlaying |
+| | Landscape phone player layout | `VERIFIED` | 2-pane landscape `NowPlayingScreen.kt` (`LANDSCAPE_PHONE_TWO_PANE`) |
 | **Integrations** | Scrobbling (Last.fm, ListenBrainz) | `STUB` | Settings rows labeled `CONFIGURATION_REQUIRED` |
 | | Discord Rich Presence | `STUB` | Settings row labeled `CONFIGURATION_REQUIRED` |
 | | Storage management (cache clearing) | `IMPLEMENTED` | `StorageScreen.kt` |

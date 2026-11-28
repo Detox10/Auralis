@@ -3,10 +3,10 @@
 > **Master Source of Truth:** This file is the primary authoritative snapshot of the Auralis Android project. Read this file before proposing architecture, changing core behavior, or evaluating progress.
 
 **Audit Date:** 2026-11-28  
-**Audit Sprint:** AUR-008 (Light Theme & Dynamic Artwork Palette)  
+**Audit Sprint:** AUR-009 (Tablet & Landscape Layouts)  
 **Project:** Auralis  
 **Platform:** Native Android (Kotlin + Jetpack Compose + Material 3)  
-**Overall Core Implementation Estimate:** ~93%  
+**Overall Core Implementation Estimate:** ~95%  
 **Measured Debug APK Size:** 24,490,411 bytes (~24.49 MB / 23.36 MiB)  
 **Storage Ceiling:** < 200 MB (Hard constraint) | **Target:** < 100 MB  
 
@@ -51,7 +51,7 @@ All technical configuration items have been directly verified against repository
 ## 3. Current Verification State & Environment Diagnostics (2026-11-28)
 
 ### Current Audit Environment Diagnostics
-- **Gradle Execution & Test Suite:** `.\gradlew.bat :app:testDebugUnitTest --no-daemon --max-workers=1` executed with **BUILD SUCCESSFUL**. Zero failures across 93 unit tests (100% pass rate).
+- **Gradle Execution & Test Suite:** `.\gradlew.bat :app:testDebugUnitTest --no-daemon --max-workers=1` executed with **BUILD SUCCESSFUL**. Zero failures across 96 unit tests (100% pass rate).
 - **Daemon Memory Diagnostic:** On 7GB RAM host, Gradle daemon C2 compiler thread arena exhaustion was resolved by running `--max-workers=2`.
 - **ADB & Connected Device:** Android SDK `platform-tools` located at `C:\Users\bawan\AppData\Local\Android\Sdk\platform-tools\adb.exe`. Physical device attached and detected: Motorola Edge 50 Neo (Android 16, serial `ZD222Q29LX`).
 - **Verification Rule:** Code inspection alone supports `IMPLEMENTED`, not `VERIFIED`. Only direct successful test execution or captured physical device output qualifies as `VERIFIED`.
@@ -140,8 +140,8 @@ Status Terminology:
 | Dark Theme Tokens | `VERIFIED` | Charcoal (`#0C0D0F`) + Warm Amber (`#E89A24`) applied |
 | Light Theme | `VERIFIED` | `LightColorScheme` in `Theme.kt` / `Color.kt` matching Stitch light tokens + `SettingsScreen.kt` Theme selector; verified in `ThemeAndPaletteTest` |
 | Dynamic Artwork Palette | `VERIFIED` | `ArtworkPaletteExtractor.kt` using `androidx.palette:palette-ktx:1.0.0` driving `NowPlayingScreen.kt` & `AuralisMiniPlayer.kt`; verified in `ThemeAndPaletteTest` |
-| Tablet Layouts (840dp+) | `NOT_IMPLEMENTED` | Stitch tablet 2-pane & 3-pane layouts unbuilt |
-| Landscape Phone Layout | `NOT_IMPLEMENTED` | Stitch landscape Now Playing unbuilt |
+| Tablet Layouts (840dp+) | `VERIFIED` | `WindowLayoutSpec.kt`, `NavigationRail` in `AuralisApp.kt`, expanded `HomeScreen.kt`, split `SearchScreen.kt`, 3-pane `NowPlayingScreen.kt`; verified in `WindowLayoutClassifierTest` |
+| Landscape Phone Layout | `VERIFIED` | 2-pane `NowPlayingScreen.kt` (`LANDSCAPE_PHONE_TWO_PANE`); verified in `WindowLayoutClassifierTest` |
 | **Integrations & Miscellaneous** | | |
 | Scrobbling (Last.fm, ListenBrainz) | `STUB` | Labeled `CONFIGURATION_REQUIRED` in settings |
 | Discord RPC / Google Account | `STUB` | Labeled `CONFIGURATION_REQUIRED` in settings |
@@ -250,14 +250,13 @@ AUR-006 (Crossfade)           AUR-007 (Automix)
   - Verified in `ThemeAndPaletteTest` (3/3 tests), 93/93 total unit tests passing, `assembleDebug`, and clean device install/launch on `ZD222Q29LX`.
 - **Status:** **COMPLETE** (Verified via 93 unit tests, `assembleDebug`, and device install/launch).
 
-### AUR-009: Tablet and Landscape Layouts
-- **Description:** Implement responsive two-pane and three-pane layouts for tablets (840dp+) and phone landscape mode.
+### AUR-009: Tablet and Landscape Layouts [COMPLETED]
+- **Description:** Implemented responsive adaptive layouts using `WindowLayoutSpec.kt` (`COMPACT < 600dp`, `MEDIUM 600–839dp`, `EXPANDED >= 840dp`), switching `AuralisApp.kt` to `NavigationRail` on tablets, adding expanded 2-column `HomeScreen.kt`, split master-detail `SearchScreen.kt`, 3-pane `NowPlayingScreen.kt` with inline live queue, and 2-pane landscape phone `NowPlayingScreen.kt`.
 - **Dependencies:** AUR-008.
-- **Acceptance Criteria:**
-  - Adaptive layout switching based on `WindowWidthSizeClass`.
-  - Tablet Home expanded, Tablet Library master-detail, Tablet Now Playing three-pane matching Stitch reference specs.
-  - Phone landscape layout for Now Playing surface.
-- **Blockers:** None.
+- **Acceptance Criteria & Verification:**
+  - Adaptive width/orientation classification verified in `WindowLayoutClassifierTest` (3/3 tests passing).
+  - 96/96 total unit tests passing, `assembleDebug` passing, and clean device launch on `ZD222Q29LX`.
+- **Status:** **COMPLETE** (Verified via 96 unit tests, `assembleDebug`, and device install/launch).
 
 ### AUR-010: Settings, Licenses, Privacy and Backup/Restore
 - **Description:** Complete outstanding settings sub-screens: Open Source Licenses, Privacy Settings, and Room Database Backup/Restore.

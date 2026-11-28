@@ -3,9 +3,21 @@ package com.auralis.music.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -45,9 +57,41 @@ fun AuralisApp(viewModel: MainViewModel) {
     val currentSong by viewModel.currentSong.collectAsState()
     val isPlaying by viewModel.isPlaying.collectAsState()
     val dynamicArtwork by viewModel.dynamicArtwork.collectAsState()
+    val windowSpec = rememberAuralisWindowSpec()
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    val navigateTab: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(navController.graph.startDestinationId) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    Row(modifier = Modifier.fillMaxSize()) {
+        if (windowSpec.useNavigationRail && !isNowPlayingOpen) {
+            NavigationRail(
+                modifier = Modifier.fillMaxHeight(),
+                containerColor = MaterialTheme.colorScheme.surface
+            ) {
+                val navItems = listOf(
+                    Triple(Screen.Home.name, "Home", Icons.Default.Home),
+                    Triple(Screen.Search.name, "Search", Icons.Default.Search),
+                    Triple(Screen.Library.name, "Library", Icons.Default.LibraryMusic),
+                    Triple(Screen.Settings.name, "Settings", Icons.Default.Settings)
+                )
+                navItems.forEach { (route, label, icon) ->
+                    NavigationRailItem(
+                        selected = currentRoute == route,
+                        onClick = { navigateTab(route) },
+                        icon = { Icon(icon, contentDescription = label) },
+                        label = { Text(label) }
+                    )
+                }
+            }
+        }
+
         Scaffold(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
             bottomBar = {
                 if (!isNowPlayingOpen) {
                     Column {
@@ -58,16 +102,12 @@ fun AuralisApp(viewModel: MainViewModel) {
                             onClick = { navController.navigate(Screen.NowPlaying.name) },
                             dynamicArtworkEnabled = dynamicArtwork
                         )
-                        AuralisBottomBar(
-                            currentRoute = currentRoute,
-                            onNavigate = { route ->
-                                navController.navigate(route) {
-                                    popUpTo(navController.graph.startDestinationId) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            }
-                        )
+                        if (!windowSpec.useNavigationRail) {
+                            AuralisBottomBar(
+                                currentRoute = currentRoute,
+                                onNavigate = navigateTab
+                            )
+                        }
                     }
                 }
             }

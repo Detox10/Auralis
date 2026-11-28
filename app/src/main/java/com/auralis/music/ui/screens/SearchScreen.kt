@@ -13,10 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.auralis.music.MainViewModel
+import com.auralis.music.ui.AuralisWidthClass
 import com.auralis.music.ui.components.AuralisErrorState
 import com.auralis.music.ui.components.AuralisSkeleton
 import com.auralis.music.ui.components.AuralisEmptyState
 import com.auralis.music.ui.components.AuralisSongRow
+import com.auralis.music.ui.rememberAuralisWindowSpec
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -24,6 +26,8 @@ fun SearchScreen(
     viewModel: MainViewModel,
     modifier: Modifier = Modifier
 ) {
+    val windowSpec = rememberAuralisWindowSpec()
+    val isExpanded = windowSpec.widthClass == AuralisWidthClass.EXPANDED
     var query by remember { mutableStateOf("") }
     var searchLocal by remember { mutableStateOf(false) }
 
@@ -39,84 +43,73 @@ fun SearchScreen(
         }
     }
 
-    Column(
-        modifier = modifier.fillMaxSize().padding(horizontal = 16.dp)
-    ) {
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = "Search",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        
-        if (isOffline) {
+    @Composable
+    fun SearchControlsPane(paneModifier: Modifier) {
+        Column(modifier = paneModifier) {
+            Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Offline Mode - Search restricted to local music",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
+                text = "Search",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground
             )
-        }
-        
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Polished Search Field
-        TextField(
-            value = query,
-            onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Search songs, artists, or albums") },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            singleLine = true,
-            shape = RoundedCornerShape(24.dp),
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
+            if (isOffline) {
+                Text(
+                    text = "Offline Mode - Search restricted to local music",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            TextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Search songs, artists, or albums") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                singleLine = true,
+                shape = RoundedCornerShape(24.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
             )
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Source Selector
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            FilterChip(
-                selected = !searchLocal,
-                onClick = { if (!isOffline) searchLocal = false },
-                label = { Text("YouTube") },
-                enabled = !isOffline
-            )
-            FilterChip(
-                selected = searchLocal,
-                onClick = { searchLocal = true },
-                label = { Text("Local Music") }
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            Button(
-                onClick = { viewModel.search(query, searchLocal) },
-                enabled = query.isNotBlank() && !isLoading
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Search")
+                FilterChip(
+                    selected = !searchLocal,
+                    onClick = { if (!isOffline) searchLocal = false },
+                    label = { Text("YouTube") },
+                    enabled = !isOffline
+                )
+                FilterChip(
+                    selected = searchLocal,
+                    onClick = { searchLocal = true },
+                    label = { Text("Local Music") }
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Button(
+                    onClick = { viewModel.search(query, searchLocal) },
+                    enabled = query.isNotBlank() && !isLoading
+                ) {
+                    Text("Search")
+                }
             }
         }
+    }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Results area
-        Box(modifier = Modifier.fillMaxSize()) {
+    @Composable
+    fun SearchResultsPane(paneModifier: Modifier) {
+        Box(modifier = paneModifier) {
             when {
-                isLoading -> {
-                    AuralisSkeleton()
-                }
-                error != null -> {
-                    AuralisErrorState(error = error!!)
-                }
+                isLoading -> AuralisSkeleton()
+                error != null -> AuralisErrorState(error = error!!)
                 searchResults.isEmpty() && query.isNotEmpty() && !isLoading -> {
                     AuralisEmptyState(message = "No results found for \"$query\"")
                 }
@@ -158,10 +151,24 @@ fun SearchScreen(
                         }
                     }
                 }
-                else -> {
-                    AuralisEmptyState(message = "What do you want to listen to?")
-                }
+                else -> AuralisEmptyState(message = "What do you want to listen to?")
             }
+        }
+    }
+
+    if (isExpanded) {
+        Row(
+            modifier = modifier.fillMaxSize().padding(horizontal = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(24.dp)
+        ) {
+            SearchControlsPane(Modifier.weight(0.38f).fillMaxHeight())
+            SearchResultsPane(Modifier.weight(0.62f).fillMaxHeight().padding(top = 16.dp))
+        }
+    } else {
+        Column(modifier = modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            SearchControlsPane(Modifier.fillMaxWidth())
+            Spacer(modifier = Modifier.height(16.dp))
+            SearchResultsPane(Modifier.fillMaxSize())
         }
     }
 }

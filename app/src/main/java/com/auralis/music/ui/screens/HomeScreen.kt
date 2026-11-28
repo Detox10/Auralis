@@ -12,13 +12,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.auralis.music.MainViewModel
+import com.auralis.music.ui.AuralisWidthClass
 import com.auralis.music.ui.components.AuralisEmptyState
 import com.auralis.music.ui.components.AuralisSongRow
 import com.auralis.music.ui.components.AuralisSongCard
+import com.auralis.music.ui.rememberAuralisWindowSpec
 import androidx.compose.runtime.setValue
 
 @Composable
 fun HomeScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modifier: Modifier = Modifier) {
+    val windowSpec = rememberAuralisWindowSpec()
+    val isExpanded = windowSpec.widthClass == AuralisWidthClass.EXPANDED
     val localMusic by viewModel.localMusic.collectAsState()
     val discoveryMusic by viewModel.discoveryMusic.collectAsState()
     val discoveryError by viewModel.discoveryError.collectAsState()
@@ -120,6 +124,70 @@ fun HomeScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modifier:
         }
         }
 
+        if (isExpanded) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        SectionHeader(title = "Recently Played")
+                        if (history.isNotEmpty()) {
+                            history.take(5).forEach { historyItem ->
+                                val song = com.auralis.music.domain.Song(
+                                    id = historyItem.songId,
+                                    title = historyItem.title,
+                                    artist = historyItem.artist,
+                                    album = historyItem.album,
+                                    artworkUrl = historyItem.artworkUrl,
+                                    durationMs = historyItem.durationMs,
+                                    source = historyItem.source,
+                                    sourceId = historyItem.sourceId,
+                                    localUri = historyItem.localUri
+                                )
+                                AuralisSongRow(song = song, onClick = { viewModel.playSong(song) })
+                            }
+                        } else {
+                            AuralisEmptyState(
+                                message = "Your listening history will appear here.",
+                                modifier = Modifier.padding(vertical = 16.dp).height(120.dp)
+                            )
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        SectionHeader(title = "On Your Device")
+                        if (localMusic.isNotEmpty()) {
+                            localMusic.take(5).forEach { song ->
+                                AuralisSongRow(
+                                    song = song,
+                                    onClick = { viewModel.playSong(song) },
+                                    trailingIcon = {
+                                        com.auralis.music.ui.components.SongContextMenu(
+                                            song = song,
+                                            playlists = playlists,
+                                            favorites = favorites,
+                                            onPlayNext = { viewModel.playNext(song) },
+                                            onAddToQueue = { viewModel.enqueue(song) },
+                                            onAddToPlaylist = { playlistId -> viewModel.addSongToPlaylist(playlistId, song) },
+                                            onCreatePlaylist = { showCreateDialog = true },
+                                            onToggleFavorite = { viewModel.toggleFavorite(song) },
+                                            canDownload = viewModel.canDownload(song),
+                                            onDownload = { viewModel.downloadSong(song) }
+                                        )
+                                    }
+                                )
+                            }
+                        } else {
+                            AuralisEmptyState(
+                                message = "No local music found on your device.",
+                                modifier = Modifier.padding(vertical = 16.dp).height(120.dp)
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(32.dp))
+            }
+        } else {
         item {
             SectionHeader(title = "Recently Played")
             if (history.isNotEmpty()) {
@@ -186,7 +254,8 @@ fun HomeScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modifier:
             }
             Spacer(modifier = Modifier.height(32.dp))
         }
-        
+        }
+
         item {
             SectionHeader(title = "Quick Access")
             LazyRow(
