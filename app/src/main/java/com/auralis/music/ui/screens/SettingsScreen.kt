@@ -35,6 +35,7 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
 
     var qualityDialogTarget by remember { mutableStateOf<String?>(null) }
     var showCrossfadeDialog by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -113,8 +114,12 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
         item { SettingsActionRow("Manage Storage", ">", onClick = { onNavigate("Storage") }) }
 
         item { SettingsSectionTitle("Appearance") }
-        item { 
-            SettingsActionRow("Theme", "${theme.replaceFirstChar { it.uppercase() }} >") 
+        item {
+            SettingsActionRow(
+                title = "Theme",
+                actionText = "${theme.replaceFirstChar { it.uppercase() }} >",
+                onClick = { showThemeDialog = true }
+            )
         }
         item { 
             SettingsSwitchRow(
@@ -243,6 +248,45 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
             },
             dismissButton = {
                 TextButton(onClick = { showCrossfadeDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showThemeDialog) {
+        val themeOptions = listOf("system" to "System Default", "dark" to "Dark (Obsidian)", "light" to "Light (Warm Cream)")
+        AlertDialog(
+            onDismissRequest = { showThemeDialog = false },
+            title = { Text("App Theme") },
+            text = {
+                Column {
+                    themeOptions.forEach { (key, label) ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    viewModel.setTheme(key)
+                                    showThemeDialog = false
+                                }
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = theme.equals(key, ignoreCase = true),
+                                onClick = {
+                                    viewModel.setTheme(key)
+                                    showThemeDialog = false
+                                }
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(text = label, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showThemeDialog = false }) {
                     Text("Cancel")
                 }
             }

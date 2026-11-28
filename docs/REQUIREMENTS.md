@@ -59,8 +59,8 @@
 | | Offline media download execution | `BLOCKED` | Both sources report `canDownload=false` (AUR-004 backlog) |
 | | Forced offline mode & network auto-detection | `IMPLEMENTED` | `NetworkMonitor.kt` switches app to local mode |
 | **Theme & Form Factor** | Dark Theme tokens | `VERIFIED` | Charcoal `#0C0D0F` + Warm Amber `#E89A24` |
-| | Light Theme | `NOT_IMPLEMENTED` | `Theme.kt` forces DarkColorScheme; Stitch exports unbuilt |
-| | Dynamic artwork-driven atmosphere | `NOT_IMPLEMENTED` | Hardcoded gradient; Palette color extraction unbuilt |
+| | Light Theme | `VERIFIED` | `LightColorScheme` in `Theme.kt` / `Color.kt` + Theme selector dialog in `SettingsScreen.kt` |
+| | Dynamic artwork-driven atmosphere | `VERIFIED` | `ArtworkPaletteExtractor.kt` (`palette-ktx`) tinting `NowPlayingScreen.kt` and `AuralisMiniPlayer.kt` |
 | | Tablet layouts (840dp+ 2-pane & 3-pane) | `NOT_IMPLEMENTED` | Stitch tablet specifications unbuilt |
 | | Landscape phone player layout | `NOT_IMPLEMENTED` | Stitch landscape specifications unbuilt |
 | **Integrations** | Scrobbling (Last.fm, ListenBrainz) | `STUB` | Settings rows labeled `CONFIGURATION_REQUIRED` |

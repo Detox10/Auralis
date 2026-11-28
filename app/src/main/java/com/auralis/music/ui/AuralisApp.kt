@@ -44,6 +44,7 @@ fun AuralisApp(viewModel: MainViewModel) {
 
     val currentSong by viewModel.currentSong.collectAsState()
     val isPlaying by viewModel.isPlaying.collectAsState()
+    val dynamicArtwork by viewModel.dynamicArtwork.collectAsState()
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -54,7 +55,8 @@ fun AuralisApp(viewModel: MainViewModel) {
                             currentSong = currentSong,
                             isPlaying = isPlaying,
                             onPlayPause = { viewModel.togglePlayPause() },
-                            onClick = { navController.navigate(Screen.NowPlaying.name) }
+                            onClick = { navController.navigate(Screen.NowPlaying.name) },
+                            dynamicArtworkEnabled = dynamicArtwork
                         )
                         AuralisBottomBar(
                             currentRoute = currentRoute,

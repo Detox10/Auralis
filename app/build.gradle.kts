@@ -90,5 +90,6 @@ dependencies {
     // Navigation and Image Loading for Phase F UI
     implementation("androidx.navigation:navigation-compose:2.7.7")
     implementation("io.coil-kt:coil-compose:2.6.0")
+    implementation("androidx.palette:palette-ktx:1.0.0")
     implementation("androidx.compose.material:material-icons-extended")
 }

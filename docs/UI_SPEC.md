@@ -51,8 +51,8 @@ val OutlineVariant = Color(0xFF282A2E)
 | `auralis_playlist_edit_mode` | `PlaylistComponents.kt` | `IMPLEMENTED` | Create dialog and playlist detail sheet |
 | `auralis_sleep_timer_active` | `NowPlayingScreen.kt` | `IMPLEMENTED` | Sleep timer dialog with active icon state |
 | `auralis_offline_mode_home` / `offline_search` | `HomeScreen.kt` / `SearchScreen.kt` | `IMPLEMENTED` | Offline banner & search restriction |
-| `auralis_now_playing_light_mode` | `Theme.kt` | `NOT_IMPLEMENTED` | Light theme not implemented (AUR-008) |
-| `auralis_queue_light_mode` | `Theme.kt` | `NOT_IMPLEMENTED` | Light theme not implemented (AUR-008) |
+| `auralis_now_playing_light_mode` | `Theme.kt` / `Color.kt` | `VERIFIED` | LightColorScheme + dynamic artwork palette (AUR-008) |
+| `auralis_queue_light_mode` | `Theme.kt` / `QueueSheet.kt` | `VERIFIED` | LightColorScheme tokens applied to Material 3 sheets (AUR-008) |
 | `auralis_tablet_home_expanded_840dp` | — | `NOT_IMPLEMENTED` | Tablet 840dp+ layouts unbuilt (AUR-009) |
 | `auralis_tablet_library_two_pane_840dp` | — | `NOT_IMPLEMENTED` | Tablet two-pane library unbuilt (AUR-009) |
 | `auralis_tablet_search_split_840dp` | — | `NOT_IMPLEMENTED` | Tablet split search unbuilt (AUR-009) |

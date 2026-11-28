@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.auralis.music.domain.Song
+import com.auralis.music.ui.theme.rememberArtworkPalette
 
 @Composable
 fun AuralisMiniPlayer(
@@ -30,9 +31,15 @@ fun AuralisMiniPlayer(
     isPlaying: Boolean,
     onPlayPause: () -> Unit,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    dynamicArtworkEnabled: Boolean = true
 ) {
     if (currentSong == null) return
+
+    val artworkPalette = rememberArtworkPalette(
+        artworkUrl = currentSong.artworkUrl,
+        dynamicArtworkEnabled = dynamicArtworkEnabled
+    )
 
     Box(
         modifier = modifier
@@ -40,7 +47,14 @@ fun AuralisMiniPlayer(
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .height(56.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.95f))
+            .background(
+                Brush.horizontalGradient(
+                    colors = listOf(
+                        artworkPalette.dominantColor.copy(alpha = 0.35f),
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.95f)
+                    )
+                )
+            )
             .clickable(onClick = onClick)
     ) {
         Row(

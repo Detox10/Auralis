@@ -28,3 +28,35 @@ val SurfaceContainerLow = Color(0xFF121315)
 val SurfaceContainer = Color(0xFF15171A)
 val SurfaceContainerHigh = Color(0xFF1C1E22)
 val SurfaceContainerHighest = Color(0xFF24262B)
+
+// Stitch Light Mode Tokens (auralis_now_playing_light_mode / auralis_home_light_mode)
+val LightPrimary = Color(0xFF804700)
+val LightOnPrimary = Color(0xFFFFFFFF)
+val LightPrimaryContainer = Color(0xFFFFDCC0)
+val LightOnPrimaryContainer = Color(0xFF2D1600)
+
+val LightSecondary = Color(0xFF855400)
+val LightSecondaryContainer = Color(0xFFFFAD38)
+val LightOnSecondaryContainer = Color(0xFF2A1700)
+
+val LightBackground = Color(0xFFFBF9F6)
+val LightOnBackground = Color(0xFF1B1C1A)
+
+val LightSurface = Color(0xFFFBF9F6)
+val LightOnSurface = Color(0xFF1B1C1A)
+val LightSurfaceVariant = Color(0xFFE4E2DF)
+val LightOnSurfaceVariant = Color(0xFF534437)
+
+val LightOutline = Color(0xFF867465)
+val LightOutlineVariant = Color(0xFFD9C2B2)
+
+val LightError = Color(0xFFBA1A1A)
+val LightOnError = Color(0xFFFFFFFF)
+val LightErrorContainer = Color(0xFFFFDAD6)
+val LightOnErrorContainer = Color(0xFF410002)
+
+val LightSurfaceContainerLowest = Color(0xFFFFFFFF)
+val LightSurfaceContainerLow = Color(0xFFF5F3F0)
+val LightSurfaceContainer = Color(0xFFEFEEEB)
+val LightSurfaceContainerHigh = Color(0xFFEAE8E5)
+val LightSurfaceContainerHighest = Color(0xFFE4E2DF)

@@ -169,6 +169,23 @@
   - Installed and launched cleanly on Motorola Edge 50 Neo (`ZD222Q29LX`, Android 16).
 - **Result:** AUR-007 complete. Awaiting user approval for AUR-008.
 
+## 2026-11-28 (AUR-008 Light Theme & Dynamic Artwork Palette)
+
+- **Material 3 Light Theme (Stitch Spec):**
+  - Added Stitch light mode color tokens (`#FBF9F6` warm cream background, `#804700` amber-brown primary, `#1B1C1A` on-background, and surface containers) in `Color.kt` and `LightColorScheme` in `Theme.kt`.
+  - Updated `AuralisTheme` with `resolveDarkTheme(themeMode, isSystemInDarkTheme())` and automatic `isAppearanceLightStatusBars` switching.
+  - Wired `viewModel.theme` in `MainActivity.kt` and added an interactive `"App Theme"` selector dialog (`System Default`, `Dark`, `Light`) in `SettingsScreen.kt`.
+- **Dynamic Artwork Palette (`androidx.palette:palette-ktx:1.0.0`):**
+  - Added `androidx.palette:palette-ktx:1.0.0` in `app/build.gradle.kts`.
+  - Created `ArtworkPaletteExtractor.kt` (`ArtworkPaletteSelector` + `rememberArtworkPalette`) extracting 128px software bitmaps via Coil on `Dispatchers.IO` and animating dominant/accent colors via `animateColorAsState`.
+  - Wired dynamic artwork background gradients into `NowPlayingScreen.kt` and `AuralisMiniPlayer.kt` (via `AuralisApp.kt`), gated by `dynamicArtworkFlow`.
+- **Automated Unit Tests & Verification:**
+  - Added `ThemeAndPaletteTest` (3 tests) covering theme mode resolution and light/dark palette swatch prioritization + fallback.
+  - All 93 automated unit tests across 11 test classes passing with 100% pass rate.
+  - Debug APK built and measured: 24,490,411 bytes (~24.49 MB / 23.36 MiB).
+  - Installed and launched cleanly on Motorola Edge 50 Neo (`ZD222Q29LX`, Android 16).
+- **Result:** AUR-008 complete. Awaiting user approval for AUR-009.
+
 ## Future entries
 
 Every meaningful project change should add:

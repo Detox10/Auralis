@@ -22,6 +22,7 @@ import androidx.media3.common.Player
 import com.auralis.music.ui.components.QueueSheet
 import com.auralis.music.ui.components.AddToPlaylistSheet
 import com.auralis.music.ui.components.CreatePlaylistDialog
+import com.auralis.music.ui.theme.rememberArtworkPalette
 
 @Composable
 fun NowPlayingScreen(
@@ -39,6 +40,11 @@ fun NowPlayingScreen(
     val favorites by viewModel.favorites.collectAsState()
     val queue by viewModel.queue.collectAsState()
     val playlists by viewModel.playlists.collectAsState()
+    val dynamicArtwork by viewModel.dynamicArtwork.collectAsState()
+    val artworkPalette = rememberArtworkPalette(
+        artworkUrl = currentSong?.artworkUrl,
+        dynamicArtworkEnabled = dynamicArtwork
+    )
     
     val isFavorite = currentSong?.let { song -> favorites.any { it.songId == song.id } } ?: false
 
@@ -114,14 +120,15 @@ fun NowPlayingScreen(
         )
     }
 
-    // Immersive background (simulated with a gradient)
+    // Immersive background driven by dynamic artwork palette when enabled
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
+                        artworkPalette.dominantColor.copy(alpha = 0.65f),
+                        artworkPalette.accentColor.copy(alpha = 0.25f),
                         MaterialTheme.colorScheme.background
                     )
                 )
