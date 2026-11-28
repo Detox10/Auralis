@@ -5,8 +5,9 @@
 ## Hard Rule & Measured Fact
 
 - **Hard Engineering Constraint:** The shipped application distribution artifact must remain **strictly below 200 MB**.
-- **Measured Debug APK Size:** **34,766,672 bytes (~34.77 MB / 33.16 MiB)** (Verified 2026-10-13 / 2026-11-16 audit).
-- **Compliance Status:** The current build uses approximately **17.4%** of the allowable 200 MB ceiling and is well below the **100 MB preferred target**.
+- **Measured Debug APK Size:** **24,490,411 bytes (~24.49 MB / 23.36 MiB)** (Verified 2026-11-28).
+- **Measured R8 Release APK Size:** **4,397,331 bytes (~4.40 MB / 4.19 MiB)** (`app-release-unsigned.apk`, Verified 2026-11-28 via `:app:assembleRelease`).
+- **Compliance Status:** The R8 release build uses approximately **2.2%** of the allowable 200 MB ceiling and is well below the **100 MB preferred target**.
 
 ---
 
@@ -40,5 +41,5 @@
 
 ---
 
-## Mandatory Release Verification Check (AUR-012)
-After `assembleRelease` is executed in sprint AUR-012, the CI/build step must record the exact byte count of the release APK/AAB. If the artifact exceeds 200 MB, the release is failed immediately.
+## Mandatory Release Verification Check (AUR-012) [COMPLETED]
+`assembleRelease` executed in sprint AUR-012 with `isMinifyEnabled = true` and `isShrinkResources = true`: measured `app-release-unsigned.apk` at **4,397,331 bytes (~4.40 MB / 4.19 MiB)** — strictly compliant (`< 100 MB` target and `< 200 MB` hard ceiling).

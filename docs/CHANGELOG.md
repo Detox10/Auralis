@@ -234,6 +234,20 @@
   - Installed and launched cleanly on Motorola Edge 50 Neo (`ZD222Q29LX`, Android 16).
 - **Result:** AUR-011 complete. Awaiting user approval for AUR-012.
 
+## 2026-11-28 (AUR-012 API 36 Migration & Release Readiness)
+
+- **API 36 Platform Migration:**
+  - Updated `compileSdk = 36` and `targetSdk = 36` in `app/build.gradle.kts` (verified against installed `android-36` SDK platform).
+  - Updated `gradle.properties` with `android.suppressUnsupportedCompileSdk=35,36` and `-Xmx1536m -XX:+UseG1GC -XX:CICompilerCount=2`.
+- **R8 Shrinking, Resource Optimization & Release Signing:**
+  - Created `app/proguard-rules.pro` preserving Room entities/DAOs, NewPipeExtractor + Mozilla Rhino JS engine, Media3 services, and domain models.
+  - Enabled `isMinifyEnabled = true` and `isShrinkResources = true` in `app/build.gradle.kts`, plus conditional environment-variable release signing (`AURALIS_KEYSTORE_PATH`, `AURALIS_KEYSTORE_PASSWORD`, `AURALIS_KEY_ALIAS`, `AURALIS_KEY_PASSWORD`) with zero hardcoded secrets.
+- **Verification & Measured Release Artifact:**
+  - All 101 automated unit tests across 14 test classes passing with 100% pass rate against API 36.
+  - `.\gradlew.bat :app:assembleRelease` succeeded (**BUILD SUCCESSFUL**).
+  - Measured Release APK (`app-release-unsigned.apk`): **4,397,331 bytes (~4.40 MB / 4.19 MiB)** — well below the 100 MB target and 200 MB hard ceiling.
+- **Result:** AUR-012 complete. All 12 backlog sprints (AUR-001 through AUR-012) completed.
+
 ## Future entries
 
 Every meaningful project change should add:

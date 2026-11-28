@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace = "com.auralis.music"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.auralis.music"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
@@ -21,10 +21,27 @@ android {
         }
     }
 
+    signingConfigs {
+        val keystorePath = System.getenv("AURALIS_KEYSTORE_PATH")
+        if (!keystorePath.isNullOrBlank() && file(keystorePath).exists()) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("AURALIS_KEYSTORE_PASSWORD") ?: ""
+                keyAlias = System.getenv("AURALIS_KEY_ALIAS") ?: ""
+                keyPassword = System.getenv("AURALIS_KEY_PASSWORD") ?: ""
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            val releaseSigning = signingConfigs.findByName("release")
+            if (releaseSigning != null) {
+                signingConfig = releaseSigning
+            }
         }
     }
     compileOptions {
