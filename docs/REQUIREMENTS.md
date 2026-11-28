@@ -63,8 +63,8 @@
 | | Dynamic artwork-driven atmosphere | `VERIFIED` | `ArtworkPaletteExtractor.kt` (`palette-ktx`) tinting `NowPlayingScreen.kt` and `AuralisMiniPlayer.kt` |
 | | Tablet layouts (840dp+ 2-pane & 3-pane) | `VERIFIED` | `WindowLayoutSpec.kt` + `NavigationRail` + expanded Home, split Search, 3-pane NowPlaying |
 | | Landscape phone player layout | `VERIFIED` | 2-pane landscape `NowPlayingScreen.kt` (`LANDSCAPE_PHONE_TWO_PANE`) |
-| **Integrations** | Scrobbling (Last.fm, ListenBrainz) | `STUB` | Settings rows labeled `CONFIGURATION_REQUIRED` |
-| | Discord Rich Presence | `STUB` | Settings row labeled `CONFIGURATION_REQUIRED` |
+| **Integrations** | Scrobbling (Last.fm, ListenBrainz) | `VERIFIED` | `ScrobblePolicy.kt` + `ScrobblerManager.kt` + `SecureCredentialStore.kt` + `IntegrationsScreen.kt` |
+| | Discord Rich Presence | `IMPLEMENTED` | HTTPS webhook bridge in `IntegrationsScreen.kt` & `ScrobblerManager.kt` |
 | | Storage management (cache clearing) | `IMPLEMENTED` | `StorageScreen.kt` |
 
 ---

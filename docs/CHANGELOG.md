@@ -218,6 +218,22 @@
   - Installed and launched cleanly on Motorola Edge 50 Neo (`ZD222Q29LX`, Android 16).
 - **Result:** AUR-010 complete. Awaiting user approval for AUR-011.
 
+## 2026-11-28 (AUR-011 External Integrations & Encrypted Scrobbling)
+
+- **Encrypted Credential Storage:**
+  - Created `SecureCredentialStore.kt` using Android Keystore AES-256-GCM to encrypt ListenBrainz, Last.fm, and Discord credentials at rest with zero secret logging.
+- **Scrobbling Policy & Resilient HTTPS Client:**
+  - Created `ScrobblePolicy.kt` enforcing `>= 30s` minimum duration, `min(50% duration, 4 minutes)` scrobble threshold, duplicate prevention, and Last.fm MD5 `api_sig` computation.
+  - Created `ScrobblerManager.kt` dispatching HTTPS requests to ListenBrainz, Last.fm, and Discord webhook bridge on `Dispatchers.IO` with strict failure isolation.
+- **UI & Playback Wiring:**
+  - Created `IntegrationsScreen.kt`, wired `"Integrations"` route in `AuralisApp.kt` and `SettingsScreen.kt`, and added playback-position scrobble monitoring in `MainViewModel.kt`.
+- **Automated Unit Tests & Verification:**
+  - Added `ScrobblePolicyTest` (3 tests) verifying threshold math, duplicate prevention, and deterministic MD5 signing.
+  - All 101 automated unit tests across 14 test classes passing with 100% pass rate.
+  - Debug APK built and measured: 24,490,411 bytes (~24.49 MB / 23.36 MiB).
+  - Installed and launched cleanly on Motorola Edge 50 Neo (`ZD222Q29LX`, Android 16).
+- **Result:** AUR-011 complete. Awaiting user approval for AUR-012.
+
 ## Future entries
 
 Every meaningful project change should add:

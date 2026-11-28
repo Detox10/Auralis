@@ -27,6 +27,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     
     val app = application as AuralisApplication
     private val playerManager = PlayerManager(application, app.queueRepository, app.settingsRepository, viewModelScope)
+    val scrobblerManager = com.auralis.music.data.remote.ScrobblerManager(application)
+    private var lastScrobbledSongId: String? = null
     private val _searchResults = MutableStateFlow<List<Song>>(emptyList())
     val searchResults: StateFlow<List<Song>> = _searchResults.asStateFlow()
 
@@ -142,6 +144,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             )
                         )
                     }
+                }
+            }
+        }
+
+        // Scrobble dispatch at 50% duration or 4 minutes playback (isolated background failure)
+        viewModelScope.launch {
+            playerManager.currentPosition.collectLatest { positionMs ->
+                val song = currentSong.value
+                if (!isEffectivelyOffline.value &&
+                    com.auralis.music.data.remote.ScrobblePolicy.shouldScrobble(song, positionMs, lastScrobbledSongId)
+                ) {
+                    lastScrobbledSongId = song!!.id
+                    scrobblerManager.scrobble(song)
                 }
             }
         }

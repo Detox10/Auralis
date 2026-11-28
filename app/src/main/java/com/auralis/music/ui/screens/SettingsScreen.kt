@@ -144,9 +144,9 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
         }
         
         item { SettingsSectionTitle("Integrations") }
-        item { SettingsSwitchRow("Last.fm Scrobbling", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
-        item { SettingsSwitchRow("ListenBrainz Scrobbling", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
-        item { SettingsSwitchRow("Discord Rich Presence", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
+        item { SettingsActionRow("Last.fm Scrobbling", ">", onClick = { onNavigate("Integrations") }) }
+        item { SettingsActionRow("ListenBrainz Scrobbling", ">", onClick = { onNavigate("Integrations") }) }
+        item { SettingsActionRow("Discord Rich Presence", ">", onClick = { onNavigate("Integrations") }) }
         item { SettingsSwitchRow("Google Account", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
         item { SettingsSwitchRow("Listen Together", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
 
