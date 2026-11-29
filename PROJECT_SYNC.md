@@ -3,12 +3,12 @@
 > **Master Source of Truth:** This file is the primary authoritative snapshot of the Auralis Android project. Read this file before proposing architecture, changing core behavior, or evaluating progress.
 
 **Audit Date:** 2026-11-30  
-**Audit Sprint:** AUR-015 (Remaining Workable Features & Zero Dead Settings Stubs)  
+**Audit Sprint:** AUR-016 (840dp+ Tablet 2-Pane Library & Automated On-Device `androidTest` Suite)  
 **Project:** Auralis  
 **Platform:** Native Android (Kotlin + Jetpack Compose + Material 3)  
-**Overall Core Implementation Estimate:** 100% (Phase 1 `AUR-001`–`AUR-012` Complete; Phase 2 `AUR-013`–`AUR-015` Complete)  
+**Overall Core Implementation Estimate:** 100% (Phase 1 `AUR-001`–`AUR-012` Complete; Phase 2 `AUR-013`–`AUR-016` Complete)  
 **Measured Debug APK Size:** 24,490,411 bytes (~24.49 MB / 23.36 MiB)  
-**Measured Release APK Size (Signed R8 Minified):** 6,445,026 bytes (~6.45 MB / 6.15 MiB)  
+**Measured Release APK Size (Signed R8 Minified):** 6,477,794 bytes (~6.48 MB / 6.18 MiB)  
 **Storage Ceiling:** < 200 MB (Hard constraint) | **Target:** < 100 MB  
 
 ---
@@ -316,10 +316,15 @@ AUR-006 (Crossfade)           AUR-007 (Automix)
   - Physical device (`ZD222Q29LX`, Android 16) R8 verification: Launch PASS (PID `14419`), `SEARCH_RENDERED=True`, `SMART_PLAYLISTS_RENDERED=True`, `ZERO_STUBS=True`, `STATS_RENDERED=True`, zero AndroidRuntime crashes.
 - **Status:** **COMPLETE**
 
-### AUR-016: Open-Source Legal & GitHub Release Preparation (LICENSE, README, `v1.0.0` Tag)
-- **Description:** Add root `LICENSE` (GNU GPLv3), finalize `README.md` build/signing/contribution guide, add `androidTest` Compose UI smoke tests if needed, and prepare GitHub Release workflow.
-- **Status:** `PENDING` (Awaiting `AURALIS_APPROVAL: AUR-016`)
+### AUR-016: Complete 840dp+ Tablet 2-Pane Library & Automated On-Device `androidTest` Suite [COMPLETED]
+- **Description:** Implemented responsive 840dp+ 2-pane master-detail `LibraryScreen.kt` (260dp left category rail with icons, active highlight, and real counts + right detail pane with adaptive multi-column grids for Albums, Artists, and Playlists, and `rememberSaveable` state preservation), and added 3 deterministic on-device instrumentation test suites (`AuralisDatabaseAndBackupTest`, `AuralisUiSmokeTest`, `PlaybackServiceIntegrationTest`).
+- **Verification:**
+  - `.\gradlew.bat :app:testDebugUnitTest "-Pkotlin.compiler.execution.strategy=in-process" --no-daemon --max-workers=2`: **118/118 passing** across 17 suites (`FAIL=0`, `ERR=0`, `SKIP=0`).
+  - `.\gradlew.bat :app:connectedDebugAndroidTest "-Pkotlin.compiler.execution.strategy=in-process" --no-daemon --max-workers=2` on `ZD222Q29LX` (Android 16): **7/7 passing** (`AuralisDatabaseAndBackupTest` 1/1, `AuralisUiSmokeTest` 5/5, `PlaybackServiceIntegrationTest` 1/1; `FAIL=0`, `ERR=0`, `SKIP=0`).
+  - `.\gradlew.bat :app:assembleRelease "-Pkotlin.compiler.execution.strategy=in-process" --no-daemon --max-workers=2` (with external keystore): **BUILD SUCCESSFUL**, `app-release.apk` = **6,477,794 bytes (~6.48 MB / 6.18 MiB)**.
+  - Physical device (`ZD222Q29LX`, Android 16) R8 verification: Launch PASS (`PID=28739`), `LIBRARY_RENDERED=True`, `CRASH_LINES=0`.
+- **Status:** **COMPLETE**
 
-### AUR-017: `v1.0.0` Signed Release Tag & GitHub Publication
-- **Description:** Tag `v1.0.0`, publish signed R8 release APK via GitHub Releases, and verify final release checksums.
-- **Status:** `PENDING`
+### AUR-017: Open-Source Legal, GitHub Release Prep & `v1.0.0` Tag
+- **Description:** Add root `LICENSE` (GNU GPLv3), finalize `README.md` build/signing/contribution guide, tag `v1.0.0`, and publish signed R8 release APK via GitHub Releases.
+- **Status:** `PENDING` (Awaiting `AURALIS_APPROVAL: AUR-017`)

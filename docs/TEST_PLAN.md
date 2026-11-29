@@ -45,3 +45,16 @@
 | MediaSession Notification | PASS | Foreground media notification active with transport controls |
 | Media Button Key Events | PASS | `KEYCODE_MEDIA_PAUSE` and `KEYCODE_MEDIA_PLAY` responsive |
 | Equalizer OEM Error Handling | PASS | Hardware HAL status `-3` caught gracefully without crashing player |
+
+---
+
+## Automated On-Device `androidTest` Suite & 840dp+ Library Coverage (AUR-016)
+
+| Instrumentation Test Class | Test Count | Status | Coverage |
+|---|:---:|:---:|---|
+| `AuralisDatabaseAndBackupTest` | 1 | `VERIFIED` | Real SQLite v2 DB creation (`FrameworkSQLiteOpenHelperFactory`), `MIGRATION_2_3` + `MIGRATION_3_4` to v4 preserving all rows, `SyncedYouTube` & `SearchHistory` tables, `BackupRestoreManager` export → clear → restore round-trip, and zero-secret leakage verification. |
+| `AuralisUiSmokeTest` | 5 | `VERIFIED` | `LibraryScreen` Compact (`390.dp`) vs Expanded 2-pane (`900.dp`) master-detail switching, `SettingsScreen` active sections & zero dead stubs (`JioSaavn`, `Listen Together`, `NOT_IMPLEMENTED`, `CONFIGURATION_REQUIRED`), `ListeningStatsScreen`, and `SearchScreen`. |
+| `PlaybackServiceIntegrationTest` | 1 | `VERIFIED` | Local 1s 44.1kHz PCM `.wav` playback via Media3 `MediaController`, `STATE_READY` / playing transition, pause & seek, and `SoftwareEqualizerAudioProcessor` + crossfade application without errors. |
+
+- **Latest `connectedDebugAndroidTest` Run (`ZD222Q29LX`, Android 16):** `7/7` passing (`FAIL=0`, `ERR=0`, `SKIP=0`).
+- **Latest JVM Unit Test Run (`:app:testDebugUnitTest`):** `118/118` passing across `17` suites (`FAIL=0`, `ERR=0`, `SKIP=0`).
