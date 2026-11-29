@@ -31,9 +31,14 @@ fun LibraryScreen(viewModel: MainViewModel, modifier: Modifier = Modifier) {
     val favorites by viewModel.favorites.collectAsState()
     val history by viewModel.history.collectAsState()
     val playlists by viewModel.playlists.collectAsState()
+    val syncedPlaylists by viewModel.syncedYouTubePlaylists.collectAsState()
+    val isSyncingYouTube by viewModel.isSyncingYouTube.collectAsState()
+    val youTubeSyncMessage by viewModel.youTubeSyncMessage.collectAsState()
+    val googleStatus by viewModel.googleAccountStatus.collectAsState()
     
     var showCreateDialog by remember { mutableStateOf(false) }
     var selectedPlaylist by remember { mutableStateOf<Playlist?>(null) }
+    var selectedSyncedPlaylist by remember { mutableStateOf<com.auralis.music.data.local.room.entity.SyncedYouTubePlaylistEntity?>(null) }
     var selectedAlbum by remember { mutableStateOf<String?>(null) }
     var selectedArtist by remember { mutableStateOf<String?>(null) }
 
@@ -84,6 +89,7 @@ fun LibraryScreen(viewModel: MainViewModel, modifier: Modifier = Modifier) {
                         selectedAlbum = null
                         selectedArtist = null
                         selectedPlaylist = null
+                        selectedSyncedPlaylist = null
                     },
                     text = { Text(title) }
                 )
@@ -300,30 +306,148 @@ fun LibraryScreen(viewModel: MainViewModel, modifier: Modifier = Modifier) {
                 }
             }
             3 -> {
-                // Playlists Tab
-                Box(modifier = Modifier.weight(1f).fillMaxSize()) {
-                    if (playlists.isNotEmpty()) {
-                        LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                            items(playlists) { playlist ->
-                                ListItem(
-                                    headlineContent = { Text(playlist.name) },
-                                    modifier = Modifier.clickable {
-                                        selectedPlaylist = playlist
-                                    }
-                                )
+                // Playlists Tab (Local Playlists + Synced YouTube Likes & Playlists)
+                val activeSynced = selectedSyncedPlaylist
+                if (activeSynced != null) {
+                    val syncedTracks by viewModel.getSyncedYouTubeTracks(activeSynced.playlistId).collectAsState(initial = emptyList())
+                    Column(modifier = Modifier.weight(1f).fillMaxSize()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconButton(onClick = { selectedSyncedPlaylist = null }) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            }
+                            Text(activeSynced.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            TextButton(onClick = {
+                                viewModel.importYouTubePlaylistToLocal(activeSynced.playlistId, activeSynced.title)
+                            }) {
+                                Text("Import Local")
                             }
                         }
-                    } else {
-                        AuralisEmptyState(
-                            message = "No playlists found.",
-                            modifier = Modifier.fillMaxSize()
-                        )
+                        if (youTubeSyncMessage != null) {
+                            Text(
+                                text = youTubeSyncMessage!!,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                            )
+                        }
+                        if (syncedTracks.isNotEmpty()) {
+                            val songs = syncedTracks.map { t ->
+                                Song(
+                                    id = t.songId,
+                                    title = t.title,
+                                    artist = t.artist,
+                                    artworkUrl = t.artworkUrl,
+                                    durationMs = t.durationMs,
+                                    source = t.source,
+                                    sourceId = t.sourceId
+                                )
+                            }
+                            Row(modifier = Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(onClick = {
+                                    viewModel.clearQueue()
+                                    viewModel.playSong(songs.first())
+                                    songs.drop(1).forEach { viewModel.enqueue(it) }
+                                }) { Text("Play All") }
+                                TextButton(onClick = {
+                                    val shuffled = songs.shuffled()
+                                    viewModel.clearQueue()
+                                    viewModel.playSong(shuffled.first())
+                                    shuffled.drop(1).forEach { viewModel.enqueue(it) }
+                                }) { Text("Shuffle") }
+                            }
+                            LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+                                items(songs) { song -> SongRowWithMenu(song) }
+                            }
+                        } else {
+                            AuralisEmptyState(message = "No tracks in this synced playlist.", modifier = Modifier.weight(1f))
+                        }
                     }
-                    FloatingActionButton(
-                        onClick = { showCreateDialog = true },
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = "Create Playlist")
+                } else {
+                    Box(modifier = Modifier.weight(1f).fillMaxSize()) {
+                        LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                            if (googleStatus.isConnected || syncedPlaylists.isNotEmpty()) {
+                                item {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            "YouTube Synced",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        TextButton(
+                                            onClick = { viewModel.syncYouTubeAccount() },
+                                            enabled = !isSyncingYouTube
+                                        ) {
+                                            Text(if (isSyncingYouTube) "Syncing..." else "Refresh")
+                                        }
+                                    }
+                                }
+                                if (youTubeSyncMessage != null) {
+                                    item {
+                                        Text(
+                                            text = youTubeSyncMessage!!,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(bottom = 8.dp)
+                                        )
+                                    }
+                                }
+                                items(syncedPlaylists) { ytPlaylist ->
+                                    ListItem(
+                                        headlineContent = { Text(ytPlaylist.title) },
+                                        supportingContent = { Text("${ytPlaylist.itemCount} tracks • YouTube") },
+                                        trailingContent = {
+                                            TextButton(onClick = {
+                                                viewModel.importYouTubePlaylistToLocal(ytPlaylist.playlistId, ytPlaylist.title)
+                                            }) {
+                                                Text("Import")
+                                            }
+                                        },
+                                        modifier = Modifier.clickable { selectedSyncedPlaylist = ytPlaylist }
+                                    )
+                                }
+                                item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
+                            }
+
+                            item {
+                                Text(
+                                    "Local Playlists",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(vertical = 4.dp)
+                                )
+                            }
+
+                            if (playlists.isNotEmpty()) {
+                                items(playlists) { playlist ->
+                                    ListItem(
+                                        headlineContent = { Text(playlist.name) },
+                                        modifier = Modifier.clickable {
+                                            selectedPlaylist = playlist
+                                        }
+                                    )
+                                }
+                            } else {
+                                item {
+                                    AuralisEmptyState(
+                                        message = "No local playlists found.",
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp)
+                                    )
+                                }
+                            }
+                        }
+                        FloatingActionButton(
+                            onClick = { showCreateDialog = true },
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = "Create Playlist")
+                        }
                     }
                 }
             }

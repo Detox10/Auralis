@@ -75,6 +75,13 @@ object LicenseRegistry {
             license = "Apache License 2.0",
             upstream = "Google / AndroidX",
             purpose = "Dynamic artwork color extraction"
+        ),
+        OpenSourceDependency(
+            name = "AppAuth for Android",
+            version = "0.11.1",
+            license = "Apache License 2.0",
+            upstream = "https://github.com/openid/AppAuth-Android",
+            purpose = "OAuth 2.0 PKCE authentication for Google / YouTube account sync"
         )
     )
 }

@@ -34,3 +34,7 @@
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn javax.annotation.**
 -dontwarn org.codehaus.mojo.animal_sniffer.**
+
+# AppAuth OAuth 2.0 PKCE
+-keep class net.openid.appauth.** { *; }
+-dontwarn net.openid.appauth.**

@@ -3,12 +3,12 @@
 > **Master Source of Truth:** This file is the primary authoritative snapshot of the Auralis Android project. Read this file before proposing architecture, changing core behavior, or evaluating progress.
 
 **Audit Date:** 2026-11-30  
-**Audit Sprint:** AUR-013 (R8 Release On-Device Verification & Audio Engine Hardening)  
+**Audit Sprint:** AUR-014 (Google OAuth 2.0 PKCE & YouTube Likes / Playlists Sync)  
 **Project:** Auralis  
 **Platform:** Native Android (Kotlin + Jetpack Compose + Material 3)  
-**Overall Core Implementation Estimate:** 100% (Phase 1 `AUR-001`–`AUR-012` Complete; Phase 2 `AUR-013` Complete)  
+**Overall Core Implementation Estimate:** 100% (Phase 1 `AUR-001`–`AUR-012` Complete; Phase 2 `AUR-013`–`AUR-014` Complete)  
 **Measured Debug APK Size:** 24,490,411 bytes (~24.49 MB / 23.36 MiB)  
-**Measured Release APK Size (Signed R8 Minified):** 4,409,619 bytes (~4.41 MB / 4.21 MiB)  
+**Measured Release APK Size (Signed R8 Minified):** 5,003,496 bytes (~5.00 MB / 4.77 MiB)  
 **Storage Ceiling:** < 200 MB (Hard constraint) | **Target:** < 100 MB  
 
 ---
@@ -52,7 +52,7 @@ All technical configuration items have been directly verified against repository
 ## 3. Current Verification State & Environment Diagnostics (2026-11-28)
 
 ### Current Audit Environment Diagnostics
-- **Gradle Execution & Test Suite:** `.\gradlew.bat :app:testDebugUnitTest "-Pkotlin.compiler.execution.strategy=in-process" --no-daemon --max-workers=2` executed with **BUILD SUCCESSFUL**. Zero failures across 106 unit tests (100% pass rate).
+- **Gradle Execution & Test Suite:** `.\gradlew.bat :app:testDebugUnitTest "-Pkotlin.compiler.execution.strategy=in-process" --no-daemon --max-workers=2` executed with **BUILD SUCCESSFUL**. Zero failures across 112 unit tests (100% pass rate).
 - **Daemon Memory Diagnostic:** On 7GB RAM host, Gradle daemon C2 compiler thread arena exhaustion was resolved by running `--max-workers=2`.
 - **ADB & Connected Device:** Android SDK `platform-tools` located at `C:\Users\bawan\AppData\Local\Android\Sdk\platform-tools\adb.exe`. Physical device attached and detected: Motorola Edge 50 Neo (Android 16, serial `ZD222Q29LX`).
 - **Verification Rule:** Code inspection alone supports `IMPLEMENTED`, not `VERIFIED`. Only direct successful test execution or captured physical device output qualifies as `VERIFIED`.
@@ -114,7 +114,7 @@ Status Terminology:
 | Source Health Diagnostics | `VERIFIED` | Tested in `SourceRegistryTest` (crash isolation) |
 | Additional Sources (JioSaavn, SMB) | `STUB` | Labeled `CONFIGURATION_REQUIRED` in settings |
 | **Data Persistence & Settings** | | |
-| Room Database (v2, 7 entities) | `VERIFIED` | Tested in `PersistenceRepositoryTest` |
+| Room Database (v3, 9 entities) | `VERIFIED` | Explicit `MIGRATION_2_3` (`synced_youtube_playlists`, `synced_youtube_tracks`); tested in `PersistenceRepositoryTest` & `GoogleAuthPolicyTest` |
 | Persistent Queue & Restoration | `VERIFIED` | Tested in `PersistenceRepositoryTest` & `PlaybackQueueLogicTest` |
 | Listening History & Most Played | `VERIFIED` | Tested in `PersistenceRepositoryTest` (duplicates & ranking) |
 | Favorites CRUD & Play All | `VERIFIED` | Tested in `PersistenceRepositoryTest` |
@@ -145,7 +145,7 @@ Status Terminology:
 | Landscape Phone Layout | `VERIFIED` | 2-pane `NowPlayingScreen.kt` (`LANDSCAPE_PHONE_TWO_PANE`); verified in `WindowLayoutClassifierTest` |
 | **Integrations & Miscellaneous** | | |
 | Scrobbling (Last.fm, ListenBrainz) | `VERIFIED` | `ScrobblePolicy.kt`, `SecureCredentialStore.kt` (Android Keystore AES-256-GCM), `ScrobblerManager.kt`, `IntegrationsScreen.kt`; verified in `ScrobblePolicyTest` |
-| Discord RPC / Google Account | `PARTIAL` | Discord HTTPS webhook bridge implemented in `IntegrationsScreen.kt`; Google Account remains `CONFIGURATION_REQUIRED` |
+| Discord RPC / Google Account | `VERIFIED` | Discord HTTPS webhook bridge & Google OAuth 2.0 PKCE (`GoogleAuthManager.kt` + `YouTubeAccountSyncClient.kt` + `SyncedYouTubeRepository.kt`); verified in `GoogleAuthPolicyTest` & `YouTubeAccountSyncTest` |
 | Listen Together | `STUB` | Labeled `CONFIGURATION_REQUIRED` in settings |
 | Storage Management Screen | `IMPLEMENTED` | Cache calculation and deletion in `StorageScreen.kt` |
 | Backup/Restore & Privacy Screen | `VERIFIED` | `BackupRestoreManager.kt` + `PrivacyAndBackupScreen.kt` (JSON SAF export/import, clear history/all data); verified in `BackupAndLicensesTest` |
@@ -300,13 +300,17 @@ AUR-006 (Crossfade)           AUR-007 (Automix)
   - Physical device (`ZD222Q29LX`, Android 16) R8 smoke test: Verified app launch (PID `14518`), YouTube discovery/search (`SEARCH_SUCCESS count=15`, `DISCOVERY_SUCCESS count=9`), YouTube stream extraction (`EXTRACTION_SUCCESS network=wifi ceiling=Highest bitrate=160`), and live playback (`READY`, `PLAY_STARTED`) with zero R8 crashes.
 - **Status:** **COMPLETE**
 
-### AUR-014: Settings & UI Polish for `v1.0.0` (Stub Cleanup & Tablet Library 2-Pane)
-- **Description:** Clean up or hide remaining `NOT_IMPLEMENTED` / `CONFIGURATION_REQUIRED` stub rows in `SettingsScreen.kt` and upgrade `LibraryScreen.kt` to a 2-pane master-detail layout on `840dp+` tablets.
-- **Status:** `PENDING` (Awaiting `AURALIS_APPROVAL: AUR-014`)
+### AUR-014: Google OAuth 2.0 (PKCE) & YouTube Likes / Playlists Sync [COMPLETED]
+- **Description:** Integrated `net.openid:appauth:0.11.1` PKCE OAuth (`GoogleAuthManager.kt`), encrypted token storage in `SecureCredentialStore`, YouTube Data API v3 sync (`YouTubeAccountSyncClient.kt`), Room v2→v3 `MIGRATION_2_3` (`SyncedYouTubePlaylistEntity`, `SyncedYouTubeTrackEntity`, `SyncedYouTubeRepository.kt`), Google Account UI (`IntegrationsScreen.kt`, `SettingsScreen.kt`), Library YouTube Synced playlists + one-tap "Import to Local Playlist" (`LibraryScreen.kt`), `AppAuth` license entry, and `docs/GOOGLE_OAUTH_SETUP.md`.
+- **Verification:**
+  - `.\gradlew.bat :app:testDebugUnitTest` (`--max-workers=2`): **112/112 passing** across 16 suites (including `YouTubeAccountSyncTest` 3/3 and `GoogleAuthPolicyTest` 3/3).
+  - `.\gradlew.bat :app:assembleRelease` (`--max-workers=2`): **BUILD SUCCESSFUL**, `app-release.apk` = **5,003,496 bytes (~5.00 MB)**.
+  - Physical device (`ZD222Q29LX`, Android 16) R8 launch & UI verification: Verified launch (PID `30120`, zero crashes), `SettingsScreen` `"Google / YouTube Account"` row, `IntegrationsScreen` `"Connect Google Account"` UI, and `LibraryScreen` Playlists tab.
+- **Status:** **COMPLETE**
 
-### AUR-015: Instrumented Compose UI & Media3 Service Tests (`androidTest`)
-- **Description:** Add automated `androidTest` Compose UI smoke tests and `PlaybackService` lifecycle tests on `ZD222Q29LX`.
-- **Status:** `PENDING`
+### AUR-015: Settings & UI Polish for `v1.0.0` & Instrumented Tests (`androidTest`)
+- **Description:** Clean up or hide remaining `NOT_IMPLEMENTED` / `CONFIGURATION_REQUIRED` stub rows in `SettingsScreen.kt`, upgrade `LibraryScreen.kt` to a 2-pane master-detail layout on `840dp+` tablets, and add `androidTest` Compose UI smoke tests.
+- **Status:** `PENDING` (Awaiting `AURALIS_APPROVAL: AUR-015`)
 
 ### AUR-016: Open-Source Legal & GitHub Release Preparation
 - **Description:** Add root `LICENSE` (GNU GPLv3), finalize `README.md` build/signing/contribution guide, and prepare GitHub Release workflow.

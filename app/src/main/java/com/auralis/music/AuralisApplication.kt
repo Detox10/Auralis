@@ -43,6 +43,12 @@ class AuralisApplication : Application() {
     lateinit var downloadRepository: com.auralis.music.data.repository.DownloadRepository
         private set
 
+    lateinit var googleAuthManager: com.auralis.music.data.remote.GoogleAuthManager
+        private set
+
+    lateinit var syncedYouTubeRepository: com.auralis.music.data.repository.SyncedYouTubeRepository
+        private set
+
     override fun onCreate() {
         super.onCreate()
         
@@ -50,7 +56,7 @@ class AuralisApplication : Application() {
             this,
             AuralisDatabase::class.java,
             "auralis_db"
-        ).fallbackToDestructiveMigration().build()
+        ).addMigrations(AuralisDatabase.MIGRATION_2_3).build()
         
         queueRepository = QueueRepository(database.queueDao())
         settingsRepository = SettingsRepository(this)
@@ -87,6 +93,11 @@ class AuralisApplication : Application() {
         }
         
         downloadRepository = com.auralis.music.data.repository.DownloadRepository(this)
+        googleAuthManager = com.auralis.music.data.remote.GoogleAuthManager(this)
+        syncedYouTubeRepository = com.auralis.music.data.repository.SyncedYouTubeRepository(
+            syncedYouTubeDao = database.syncedYouTubeDao(),
+            playlistDao = database.playlistDao()
+        )
 
         NewPipe.init(AppDownloader())
     }

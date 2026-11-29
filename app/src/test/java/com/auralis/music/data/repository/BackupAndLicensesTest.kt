@@ -17,13 +17,16 @@ class BackupAndLicensesTest {
     }
 
     @Test
-    fun `license registry includes NewPipeExtractor GPLv3 and Media3 Apache 2`() {
+    fun `license registry includes NewPipeExtractor GPLv3, Media3 Apache 2, and AppAuth Apache 2`() {
         val deps = LicenseRegistry.dependencies
-        assertEquals(8, deps.size)
+        assertEquals(9, deps.size)
         val newPipe = deps.firstOrNull { it.name.contains("NewPipeExtractor") }
         assertTrue(newPipe != null && newPipe.license.contains("GPLv3"))
 
         val media3 = deps.firstOrNull { it.name.contains("Media3") }
         assertTrue(media3 != null && media3.license.contains("Apache"))
+
+        val appAuth = deps.firstOrNull { it.name.contains("AppAuth") }
+        assertTrue(appAuth != null && appAuth.license.contains("Apache"))
     }
 }

@@ -60,6 +60,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val audioStats = playerManager.audioStats
     val shuffleModeEnabled = playerManager.shuffleModeEnabled
     val repeatMode = playerManager.repeatMode
+
+    private val _googleAccountStatus = MutableStateFlow(app.googleAuthManager.getAccountStatus())
+    val googleAccountStatus: StateFlow<com.auralis.music.data.remote.GoogleAccountStatus> = _googleAccountStatus.asStateFlow()
+
+    private val _isSyncingYouTube = MutableStateFlow(false)
+    val isSyncingYouTube: StateFlow<Boolean> = _isSyncingYouTube.asStateFlow()
+
+    private val _youTubeSyncMessage = MutableStateFlow<String?>(null)
+    val youTubeSyncMessage: StateFlow<String?> = _youTubeSyncMessage.asStateFlow()
+
+    val syncedYouTubePlaylists = app.syncedYouTubeRepository.getSyncedPlaylists()
+        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    fun getSyncedYouTubeTracks(playlistId: String) =
+        app.syncedYouTubeRepository.getTracksForPlaylist(playlistId)
     
     val queue = app.queueRepository.getQueue().stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
     val favorites = app.favoriteRepository.getFavorites().stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
@@ -448,6 +463,71 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun clearAllUserData() {
         viewModelScope.launch {
             com.auralis.music.data.repository.BackupRestoreManager.clearAllUserData(app, app.database)
+        }
+    }
+
+    fun saveGoogleClientId(clientId: String) {
+        app.googleAuthManager.saveCustomClientId(clientId)
+        _googleAccountStatus.value = app.googleAuthManager.getAccountStatus()
+    }
+
+    fun buildGoogleAuthIntent(): Result<android.content.Intent> =
+        app.googleAuthManager.buildAuthIntent()
+
+    fun handleGoogleAuthResult(data: android.content.Intent?) {
+        viewModelScope.launch {
+            _isSyncingYouTube.value = true
+            _youTubeSyncMessage.value = null
+            val authRes = app.googleAuthManager.handleAuthResponseIntent(data)
+            _googleAccountStatus.value = app.googleAuthManager.getAccountStatus()
+            if (authRes.isFailure) {
+                _youTubeSyncMessage.value = authRes.exceptionOrNull()?.message ?: "Google sign-in failed."
+                _isSyncingYouTube.value = false
+                return@launch
+            }
+            val syncRes = app.syncedYouTubeRepository.syncFromAuthManager(app.googleAuthManager)
+            _googleAccountStatus.value = app.googleAuthManager.getAccountStatus()
+            _youTubeSyncMessage.value = syncRes.fold(
+                onSuccess = { s -> "Synced ${s.likedCount} liked videos and ${s.playlistsCount} playlists." },
+                onFailure = { e -> e.message ?: "YouTube sync failed." }
+            )
+            _isSyncingYouTube.value = false
+        }
+    }
+
+    fun syncYouTubeAccount() {
+        viewModelScope.launch {
+            if (_isSyncingYouTube.value) return@launch
+            _isSyncingYouTube.value = true
+            _youTubeSyncMessage.value = null
+            val syncRes = app.syncedYouTubeRepository.syncFromAuthManager(app.googleAuthManager)
+            _googleAccountStatus.value = app.googleAuthManager.getAccountStatus()
+            _youTubeSyncMessage.value = syncRes.fold(
+                onSuccess = { s -> "Synced ${s.likedCount} liked videos and ${s.playlistsCount} playlists." },
+                onFailure = { e -> e.message ?: "YouTube sync failed." }
+            )
+            _isSyncingYouTube.value = false
+        }
+    }
+
+    fun disconnectGoogleAccount(clearSyncedCache: Boolean = true) {
+        viewModelScope.launch {
+            app.googleAuthManager.signOutAndRevoke()
+            if (clearSyncedCache) {
+                app.syncedYouTubeRepository.clearSyncedData()
+            }
+            _googleAccountStatus.value = app.googleAuthManager.getAccountStatus()
+            _youTubeSyncMessage.value = "Google account disconnected."
+        }
+    }
+
+    fun importYouTubePlaylistToLocal(remotePlaylistId: String, localName: String) {
+        viewModelScope.launch {
+            val res = app.syncedYouTubeRepository.importToLocalPlaylist(remotePlaylistId, localName)
+            _youTubeSyncMessage.value = res.fold(
+                onSuccess = { count -> "Imported $count tracks into \"$localName\"." },
+                onFailure = { e -> e.message ?: "Import failed." }
+            )
         }
     }
     fun setYoutubeEnabled(e: Boolean) { viewModelScope.launch { app.settingsRepository.setYoutubeEnabled(e) } }

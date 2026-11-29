@@ -32,6 +32,7 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
     val isOffline by viewModel.isOfflineMode.collectAsState()
     val wifiCeiling by viewModel.wifiCeiling.collectAsState()
     val mobileCeiling by viewModel.mobileCeiling.collectAsState()
+    val googleStatus by viewModel.googleAccountStatus.collectAsState()
 
     var qualityDialogTarget by remember { mutableStateOf<String?>(null) }
     var showCrossfadeDialog by remember { mutableStateOf(false) }
@@ -147,7 +148,13 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
         item { SettingsActionRow("Last.fm Scrobbling", ">", onClick = { onNavigate("Integrations") }) }
         item { SettingsActionRow("ListenBrainz Scrobbling", ">", onClick = { onNavigate("Integrations") }) }
         item { SettingsActionRow("Discord Rich Presence", ">", onClick = { onNavigate("Integrations") }) }
-        item { SettingsSwitchRow("Google Account", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
+        item {
+            SettingsActionRow(
+                title = "Google / YouTube Account",
+                actionText = if (googleStatus.isConnected) "Connected >" else "Setup >",
+                onClick = { onNavigate("Integrations") }
+            )
+        }
         item { SettingsSwitchRow("Listen Together", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
 
         item { SettingsSectionTitle("Data & Privacy") }

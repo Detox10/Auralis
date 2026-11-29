@@ -28,6 +28,14 @@ class SecureCredentialStore(context: Context) {
         const val KEY_LASTFM_API_SECRET = "lastfm_api_secret"
         const val KEY_LASTFM_SESSION_KEY = "lastfm_session_key"
         const val KEY_DISCORD_WEBHOOK_URL = "discord_webhook_url"
+
+        const val KEY_GOOGLE_CLIENT_ID = "google_oauth_client_id"
+        const val KEY_GOOGLE_ACCESS_TOKEN = "google_access_token"
+        const val KEY_GOOGLE_REFRESH_TOKEN = "google_refresh_token"
+        const val KEY_GOOGLE_EXPIRES_AT_MS = "google_expires_at_ms"
+        const val KEY_GOOGLE_ACCOUNT_EMAIL = "google_account_email"
+        const val KEY_GOOGLE_ACCOUNT_NAME = "google_account_name"
+        const val KEY_GOOGLE_LAST_SYNC_MS = "google_last_sync_ms"
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

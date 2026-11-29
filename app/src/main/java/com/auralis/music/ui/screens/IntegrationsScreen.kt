@@ -1,5 +1,7 @@
 package com.auralis.music.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -13,6 +15,8 @@ import androidx.compose.ui.unit.dp
 import com.auralis.music.MainViewModel
 import com.auralis.music.data.local.SecureCredentialStore
 import com.auralis.music.data.remote.ScrobblerManager
+import java.text.DateFormat
+import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -21,6 +25,18 @@ fun IntegrationsScreen(
     onBack: () -> Unit
 ) {
     val store = viewModel.scrobblerManager.credentialStore
+    val googleStatus by viewModel.googleAccountStatus.collectAsState()
+    val isSyncingYouTube by viewModel.isSyncingYouTube.collectAsState()
+    val syncMessage by viewModel.youTubeSyncMessage.collectAsState()
+
+    var customClientId by remember(googleStatus.customClientId) { mutableStateOf(googleStatus.customClientId) }
+    var googleError by remember { mutableStateOf<String?>(null) }
+
+    val googleAuthLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        viewModel.handleGoogleAuthResult(result.data)
+    }
 
     var lbEnabled by remember { mutableStateOf(store.isEnabled(ScrobblerManager.TOGGLE_LISTENBRAINZ)) }
     var lbToken by remember { mutableStateOf(store.getSecret(SecureCredentialStore.KEY_LISTENBRAINZ_TOKEN)) }
@@ -52,18 +68,99 @@ fun IntegrationsScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            if (savedBanner != null) {
+            if (savedBanner != null || googleError != null || syncMessage != null) {
                 item {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (googleError != null) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
+                        ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = savedBanner!!,
+                            text = googleError ?: syncMessage ?: savedBanner!!,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = if (googleError != null) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.padding(16.dp)
                         )
+                    }
+                }
+            }
+
+            item {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Google / YouTube Account", style = MaterialTheme.typography.titleMedium)
+                        val statusText = if (googleStatus.isConnected) {
+                            val identity = googleStatus.email.ifBlank { googleStatus.displayName.ifBlank { "Connected Account" } }
+                            val syncInfo = if (googleStatus.lastSyncMs > 0L) {
+                                " • Last synced: ${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(googleStatus.lastSyncMs))}"
+                            } else ""
+                            "Connected as $identity$syncInfo"
+                        } else {
+                            "Disconnected — connect to sync YouTube Likes & Playlists"
+                        }
+                        Text(
+                            text = statusText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (googleStatus.isConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        OutlinedTextField(
+                            value = customClientId,
+                            onValueChange = { customClientId = it },
+                            label = { Text("Android OAuth Client ID (see docs/GOOGLE_OAUTH_SETUP.md)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(
+                                onClick = {
+                                    viewModel.saveGoogleClientId(customClientId)
+                                    googleError = null
+                                    savedBanner = "Google OAuth Client ID saved."
+                                }
+                            ) {
+                                Text("Save Client ID")
+                            }
+                            if (!googleStatus.isConnected) {
+                                Button(
+                                    onClick = {
+                                        viewModel.saveGoogleClientId(customClientId)
+                                        googleError = null
+                                        val intentRes = viewModel.buildGoogleAuthIntent()
+                                        intentRes.fold(
+                                            onSuccess = { googleAuthLauncher.launch(it) },
+                                            onFailure = { err -> googleError = err.message }
+                                        )
+                                    },
+                                    enabled = !isSyncingYouTube
+                                ) {
+                                    Text("Connect Google Account")
+                                }
+                            } else {
+                                Button(
+                                    onClick = {
+                                        googleError = null
+                                        viewModel.syncYouTubeAccount()
+                                    },
+                                    enabled = !isSyncingYouTube
+                                ) {
+                                    Text(if (isSyncingYouTube) "Syncing..." else "Sync Now")
+                                }
+                            }
+                        }
+
+                        if (googleStatus.isConnected) {
+                            TextButton(
+                                onClick = {
+                                    googleError = null
+                                    viewModel.disconnectGoogleAccount(clearSyncedCache = true)
+                                }
+                            ) {
+                                Text("Disconnect & Revoke", color = MaterialTheme.colorScheme.error)
+                            }
+                        }
                     }
                 }
             }
