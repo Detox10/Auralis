@@ -11,6 +11,13 @@ object CrossfadeCalculator {
 
     const val MIN_CROSSFADE_SECONDS = 0
     const val MAX_CROSSFADE_SECONDS = 12
+    const val MAX_INCOMING_BUFFER_WAIT_MS = 2500L
+
+    enum class CrossfadeReadinessAction {
+        PROCEED_CROSSFADE,
+        HOLD_OUTGOING_WAIT,
+        FALLBACK_STANDARD_TRANSITION
+    }
 
     data class FadeGains(
         val fadeOutVolume: Float,
@@ -59,5 +66,36 @@ object CrossfadeCalculator {
         if (fadeMs <= 0L) return false
         val remainingMs = durationMs - positionMs
         return remainingMs in 1L..fadeMs
+    }
+
+    /**
+     * Evaluates whether the incoming player is ready for the crossfade volume ramp,
+     * whether to hold the outgoing track while buffering, or whether to fall back cleanly.
+     */
+    fun evaluateIncomingReadiness(
+        incomingReady: Boolean,
+        waitedMs: Long,
+        maxWaitMs: Long = MAX_INCOMING_BUFFER_WAIT_MS,
+        remainingOutgoingMs: Long
+    ): CrossfadeReadinessAction {
+        if (incomingReady) return CrossfadeReadinessAction.PROCEED_CROSSFADE
+        if (remainingOutgoingMs <= 500L || waitedMs >= maxWaitMs) {
+            return CrossfadeReadinessAction.FALLBACK_STANDARD_TRANSITION
+        }
+        return CrossfadeReadinessAction.HOLD_OUTGOING_WAIT
+    }
+
+    /**
+     * When crossfade/automix is active alongside EQ, both players must share the software
+     * DSP processor so the outgoing track does not lose EQ during the transition.
+     */
+    fun shouldUseSoftwareEq(
+        hardwareEqAvailable: Boolean,
+        eqEnabled: Boolean,
+        crossfadeSeconds: Int,
+        automixEnabled: Boolean
+    ): Boolean {
+        if (!hardwareEqAvailable) return true
+        return eqEnabled && (crossfadeSeconds > 0 || automixEnabled)
     }
 }

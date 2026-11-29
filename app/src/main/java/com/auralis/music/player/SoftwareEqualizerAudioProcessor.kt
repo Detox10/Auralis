@@ -61,6 +61,7 @@ class SoftwareEqualizerAudioProcessor : BaseAudioProcessor() {
     private var states: Array<Array<ChannelState>> = emptyArray()
     private var activeSampleRate: Int = 44100
     private var activeChannelCount: Int = 2
+    private var activeEncoding: Int = C.ENCODING_PCM_16BIT
 
     fun setEnabled(enabled: Boolean) {
         this.enabled = enabled
@@ -127,16 +128,40 @@ class SoftwareEqualizerAudioProcessor : BaseAudioProcessor() {
     }
 
     override fun onConfigure(inputAudioFormat: AudioFormat): AudioFormat {
-        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) {
+        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT &&
+            inputAudioFormat.encoding != C.ENCODING_PCM_FLOAT
+        ) {
             return AudioFormat.NOT_SET
         }
         activeSampleRate = inputAudioFormat.sampleRate
         activeChannelCount = inputAudioFormat.channelCount
+        activeEncoding = inputAudioFormat.encoding
         synchronized(this) {
             ensureStates(activeChannelCount)
             recomputeCoeffs(activeSampleRate)
         }
         return inputAudioFormat
+    }
+
+    private fun processSampleBiquad(
+        inputSample: Double,
+        channel: Int,
+        currentCoeffs: Array<BiquadCoeffs>
+    ): Double {
+        var sample = inputSample
+        for (band in 0 until NUM_BANDS) {
+            val c = currentCoeffs[band]
+            if (!c.isIdentity) {
+                val st = states[band][channel]
+                val y = c.b0 * sample + c.b1 * st.x1 + c.b2 * st.x2 - c.a1 * st.y1 - c.a2 * st.y2
+                st.x2 = st.x1
+                st.x1 = sample
+                st.y2 = st.y1
+                st.y1 = y
+                sample = y
+            }
+        }
+        return sample
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
@@ -157,23 +182,20 @@ class SoftwareEqualizerAudioProcessor : BaseAudioProcessor() {
         val channels = activeChannelCount.coerceAtLeast(1)
         var channel = 0
 
-        while (inputBuffer.remaining() >= 2) {
-            var sample = inputBuffer.short.toDouble()
-            for (band in 0 until NUM_BANDS) {
-                val c = currentCoeffs[band]
-                if (!c.isIdentity) {
-                    val st = states[band][channel]
-                    val y = c.b0 * sample + c.b1 * st.x1 + c.b2 * st.x2 - c.a1 * st.y1 - c.a2 * st.y2
-                    st.x2 = st.x1
-                    st.x1 = sample
-                    st.y2 = st.y1
-                    st.y1 = y
-                    sample = y
-                }
+        if (activeEncoding == C.ENCODING_PCM_FLOAT) {
+            while (inputBuffer.remaining() >= 4) {
+                val processed = processSampleBiquad(inputBuffer.float.toDouble(), channel, currentCoeffs)
+                val clamped = processed.coerceIn(-1.0, 1.0).toFloat()
+                outBuffer.putFloat(clamped)
+                channel = (channel + 1) % channels
             }
-            val clamped = sample.toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
-            outBuffer.putShort(clamped)
-            channel = (channel + 1) % channels
+        } else {
+            while (inputBuffer.remaining() >= 2) {
+                val processed = processSampleBiquad(inputBuffer.short.toDouble(), channel, currentCoeffs)
+                val clamped = processed.toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+                outBuffer.putShort(clamped)
+                channel = (channel + 1) % channels
+            }
         }
         while (inputBuffer.hasRemaining()) {
             outBuffer.put(inputBuffer.get())

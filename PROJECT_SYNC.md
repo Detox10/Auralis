@@ -2,13 +2,13 @@
 
 > **Master Source of Truth:** This file is the primary authoritative snapshot of the Auralis Android project. Read this file before proposing architecture, changing core behavior, or evaluating progress.
 
-**Audit Date:** 2026-11-28  
-**Audit Sprint:** AUR-012 (API 36 Migration & Release Readiness)  
+**Audit Date:** 2026-11-30  
+**Audit Sprint:** AUR-013 (R8 Release On-Device Verification & Audio Engine Hardening)  
 **Project:** Auralis  
 **Platform:** Native Android (Kotlin + Jetpack Compose + Material 3)  
-**Overall Core Implementation Estimate:** 100% (Core Backlog AUR-001 through AUR-012 Complete)  
+**Overall Core Implementation Estimate:** 100% (Phase 1 `AUR-001`–`AUR-012` Complete; Phase 2 `AUR-013` Complete)  
 **Measured Debug APK Size:** 24,490,411 bytes (~24.49 MB / 23.36 MiB)  
-**Measured Release APK Size (R8 Minified):** 4,397,331 bytes (~4.40 MB / 4.19 MiB)  
+**Measured Release APK Size (Signed R8 Minified):** 4,409,619 bytes (~4.41 MB / 4.21 MiB)  
 **Storage Ceiling:** < 200 MB (Hard constraint) | **Target:** < 100 MB  
 
 ---
@@ -52,7 +52,7 @@ All technical configuration items have been directly verified against repository
 ## 3. Current Verification State & Environment Diagnostics (2026-11-28)
 
 ### Current Audit Environment Diagnostics
-- **Gradle Execution & Test Suite:** `.\gradlew.bat :app:testDebugUnitTest --no-daemon --max-workers=1` executed with **BUILD SUCCESSFUL**. Zero failures across 101 unit tests (100% pass rate).
+- **Gradle Execution & Test Suite:** `.\gradlew.bat :app:testDebugUnitTest "-Pkotlin.compiler.execution.strategy=in-process" --no-daemon --max-workers=2` executed with **BUILD SUCCESSFUL**. Zero failures across 106 unit tests (100% pass rate).
 - **Daemon Memory Diagnostic:** On 7GB RAM host, Gradle daemon C2 compiler thread arena exhaustion was resolved by running `--max-workers=2`.
 - **ADB & Connected Device:** Android SDK `platform-tools` located at `C:\Users\bawan\AppData\Local\Android\Sdk\platform-tools\adb.exe`. Physical device attached and detected: Motorola Edge 50 Neo (Android 16, serial `ZD222Q29LX`).
 - **Verification Rule:** Code inspection alone supports `IMPLEMENTED`, not `VERIFIED`. Only direct successful test execution or captured physical device output qualifies as `VERIFIED`.
@@ -99,11 +99,11 @@ Status Terminology:
 | Playback Speed Control | `VERIFIED` | Tested in `SettingsRepositoryTest` (0.5x–2.0x) |
 | Skip Silence | `VERIFIED` | Tested in `SettingsRepositoryTest` |
 | Stats for Nerds | `IMPLEMENTED` | Real-time audio format extraction (codec, bitrate, sample rate, channels) |
-| Crossfade | `VERIFIED` | Dual-ExoPlayer equal-power fade in `PlaybackService.kt` + `CrossfadeCalculator.kt` (0–12s) + `SettingsScreen.kt` slider; verified in `CrossfadeCalculatorTest` |
+| Crossfade | `VERIFIED` | Dual-ExoPlayer equal-power fade in `PlaybackService.kt` + `CrossfadeCalculator.kt` (0–12s) with incoming `STATE_READY` buffer-wait/fallback & shared software EQ consistency; verified in `CrossfadeCalculatorTest` (7/7) |
 | Automix | `VERIFIED` | `AutomixAudioProcessor.kt` + `AutomixEngine.kt` + `PlaybackService.kt` + `SettingsScreen.kt` toggle; verified in `AutomixEngineTest` |
 | Gapless Playback | `UNKNOWN` | Requires formal gapless transition test verification |
 | Hardware Equalizer | `PARTIAL` | `EqualizerUtil.kt` & `EqualizerScreen.kt`; OEM HAL -3 fallback verified |
-| Software Equalizer Fallback | `VERIFIED` | `SoftwareEqualizerAudioProcessor.kt` (5-band biquad PCM DSP) attached to `DefaultAudioSink` in `PlaybackService.kt`; verified in `SoftwareEqualizerTest` |
+| Software Equalizer Fallback | `VERIFIED` | `SoftwareEqualizerAudioProcessor.kt` (5-band biquad DSP supporting `PCM_16BIT` and `PCM_FLOAT`) attached to both primary & fade-out `DefaultAudioSink`s in `PlaybackService.kt`; verified in `SoftwareEqualizerTest` (7/7) |
 | Audio Quality Ceilings (Wi-Fi / Mobile) | `VERIFIED` | `AudioQualitySelector.kt`, `NetworkMonitor.isWifiConnected()`, `YouTubeMusicSource.kt`, and `SettingsScreen.kt` quality dialogs; verified in `QualitySelectionTest` and on device (`ZD222Q29LX`) |
 | **Music Sources & Remote Extraction** | | |
 | Source Abstraction (`MusicSource`) | `VERIFIED` | Tested in `SourceRegistryTest` |
@@ -287,3 +287,31 @@ AUR-006 (Crossfade)           AUR-007 (Automix)
   - Measured R8 release APK (`app-release-unsigned.apk`): **4,397,331 bytes (~4.40 MB / 4.19 MiB)** — strictly < 100 MB target and < 200 MB hard ceiling.
   - 101/101 unit tests passing against API 36.
 - **Status:** **COMPLETE** (Verified via 101 unit tests and R8 `assembleRelease`).
+
+---
+
+## Phase 2 Backlog (GitHub Open-Source `v1.0.0` Release — No Play Store Target)
+
+### AUR-013: R8 Release On-Device Verification & Audio Engine Hardening [COMPLETED]
+- **Description:** Added `C.ENCODING_PCM_FLOAT` support to `SoftwareEqualizerAudioProcessor.kt`, unified software EQ routing across both primary and fade-out players during crossfade, added incoming `STATE_READY` readiness-hold & graceful fallback in `PlaybackService.kt`, and built/installed a signed R8 release APK on `ZD222Q29LX`.
+- **Verification:**
+  - `.\gradlew.bat :app:testDebugUnitTest` (`--max-workers=2`): **106/106 passing** (including 7 tests in `SoftwareEqualizerTest` and 7 tests in `CrossfadeCalculatorTest`).
+  - `.\gradlew.bat :app:assembleRelease` (`--max-workers=2` with external keystore): **BUILD SUCCESSFUL**, `app-release.apk` = **4,409,619 bytes (~4.41 MB)**.
+  - Physical device (`ZD222Q29LX`, Android 16) R8 smoke test: Verified app launch (PID `14518`), YouTube discovery/search (`SEARCH_SUCCESS count=15`, `DISCOVERY_SUCCESS count=9`), YouTube stream extraction (`EXTRACTION_SUCCESS network=wifi ceiling=Highest bitrate=160`), and live playback (`READY`, `PLAY_STARTED`) with zero R8 crashes.
+- **Status:** **COMPLETE**
+
+### AUR-014: Settings & UI Polish for `v1.0.0` (Stub Cleanup & Tablet Library 2-Pane)
+- **Description:** Clean up or hide remaining `NOT_IMPLEMENTED` / `CONFIGURATION_REQUIRED` stub rows in `SettingsScreen.kt` and upgrade `LibraryScreen.kt` to a 2-pane master-detail layout on `840dp+` tablets.
+- **Status:** `PENDING` (Awaiting `AURALIS_APPROVAL: AUR-014`)
+
+### AUR-015: Instrumented Compose UI & Media3 Service Tests (`androidTest`)
+- **Description:** Add automated `androidTest` Compose UI smoke tests and `PlaybackService` lifecycle tests on `ZD222Q29LX`.
+- **Status:** `PENDING`
+
+### AUR-016: Open-Source Legal & GitHub Release Preparation
+- **Description:** Add root `LICENSE` (GNU GPLv3), finalize `README.md` build/signing/contribution guide, and prepare GitHub Release workflow.
+- **Status:** `PENDING`
+
+### AUR-017: `v1.0.0` Signed Release Tag & GitHub Publication
+- **Description:** Tag `v1.0.0`, publish signed R8 release APK via GitHub Releases, and verify final release checksums.
+- **Status:** `PENDING`

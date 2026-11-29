@@ -199,6 +199,7 @@ class PlaybackService : MediaSessionService() {
         serviceScope.launch {
             settings.crossfadeSecondsFlow.collect { seconds ->
                 crossfadeSeconds = CrossfadeCalculator.clampCrossfadeSeconds(seconds)
+                syncEqualizerMode()
                 if (crossfadeSeconds <= 0 && !automixEnabled) {
                     cancelCrossfade()
                     crossfadeMonitorJob?.cancel()
@@ -215,6 +216,7 @@ class PlaybackService : MediaSessionService() {
         serviceScope.launch {
             settings.automixEnabledFlow.collect { enabled ->
                 automixEnabled = enabled
+                syncEqualizerMode()
                 if (!enabled && crossfadeSeconds <= 0) {
                     cancelCrossfade()
                     crossfadeMonitorJob?.cancel()
@@ -230,11 +232,7 @@ class PlaybackService : MediaSessionService() {
         serviceScope.launch {
             settings.equalizerEnabledFlow.collect { enabled ->
                 eqEnabled = enabled
-                if (useSoftwareEq) {
-                    softwareEqProcessor.setEnabled(enabled)
-                } else {
-                    try { equalizer?.enabled = enabled } catch (e: Exception) { }
-                }
+                syncEqualizerMode()
             }
         }
 
@@ -311,21 +309,34 @@ class PlaybackService : MediaSessionService() {
                     try {
                         equalizer?.release()
                         equalizer = Equalizer(0, audioSessionId)
-                        useSoftwareEq = false
-                        softwareEqProcessor.setEnabled(false)
-                        equalizer?.enabled = eqEnabled
-                        applyEqualizerBands()
-                        Log.d("AURALIS_PLAYER", "Equalizer bound to audio session: $audioSessionId")
+                        syncEqualizerMode()
+                        Log.d("AURALIS_PLAYER", "Equalizer bound to audio session: $audioSessionId (software=$useSoftwareEq)")
                     } catch (e: Exception) {
                         equalizer = null
-                        useSoftwareEq = true
-                        softwareEqProcessor.setEnabled(eqEnabled)
-                        applyEqualizerBands()
+                        syncEqualizerMode()
                         Log.w("AURALIS_PLAYER", "Hardware Equalizer failed (${e.message}); falling back to Software DSP EQ.")
                     }
                 }
             }
         })
+    }
+
+    private fun syncEqualizerMode() {
+        val preferSoftware = CrossfadeCalculator.shouldUseSoftwareEq(
+            hardwareEqAvailable = equalizer != null,
+            eqEnabled = eqEnabled,
+            crossfadeSeconds = crossfadeSeconds,
+            automixEnabled = automixEnabled
+        )
+        useSoftwareEq = preferSoftware
+        if (preferSoftware) {
+            try { equalizer?.enabled = false } catch (_: Exception) { }
+            softwareEqProcessor.setEnabled(eqEnabled)
+        } else {
+            softwareEqProcessor.setEnabled(false)
+            try { equalizer?.enabled = eqEnabled } catch (_: Exception) { }
+        }
+        applyEqualizerBands()
     }
 
     private fun applyEqualizerBands() {
@@ -413,6 +424,7 @@ class PlaybackService : MediaSessionService() {
 
         isCrossfading = true
         ignoreNextTransitionCancel = true
+        syncEqualizerMode()
         Log.d("AURALIS_PLAYER", "CROSSFADE_START durationMs=$fadeDurationMs outgoing=${outgoingItem.mediaId}")
 
         fadeOutPlayer.stop()
@@ -428,11 +440,35 @@ class PlaybackService : MediaSessionService() {
 
         crossfadeTransitionJob?.cancel()
         crossfadeTransitionJob = serviceScope.launch {
-            val startTime = System.currentTimeMillis()
+            val waitStart = System.currentTimeMillis()
             try {
+                // Wait for incoming stream readiness while holding outgoing track at full volume
+                while (true) {
+                    val incomingReady = player.playbackState == androidx.media3.common.Player.STATE_READY
+                    val waitedMs = System.currentTimeMillis() - waitStart
+                    val outDuration = fadeOutPlayer.duration
+                    val remainingOut = if (outDuration > 0L) (outDuration - fadeOutPlayer.currentPosition).coerceAtLeast(0L) else fadeDurationMs
+                    when (CrossfadeCalculator.evaluateIncomingReadiness(
+                        incomingReady = incomingReady,
+                        waitedMs = waitedMs,
+                        remainingOutgoingMs = remainingOut
+                    )) {
+                        CrossfadeCalculator.CrossfadeReadinessAction.PROCEED_CROSSFADE -> break
+                        CrossfadeCalculator.CrossfadeReadinessAction.FALLBACK_STANDARD_TRANSITION -> {
+                            Log.w("AURALIS_PLAYER", "CROSSFADE_FALLBACK_STANDARD waitedMs=$waitedMs")
+                            return@launch
+                        }
+                        CrossfadeCalculator.CrossfadeReadinessAction.HOLD_OUTGOING_WAIT -> delay(50L)
+                    }
+                }
+
+                val outDuration = fadeOutPlayer.duration
+                val remainingOut = if (outDuration > 0L) (outDuration - fadeOutPlayer.currentPosition).coerceAtLeast(500L) else fadeDurationMs
+                val actualFadeMs = minOf(fadeDurationMs, remainingOut)
+                val startTime = System.currentTimeMillis()
                 while (true) {
                     val elapsed = System.currentTimeMillis() - startTime
-                    val progress = (elapsed.toFloat() / fadeDurationMs.toFloat()).coerceIn(0f, 1f)
+                    val progress = (elapsed.toFloat() / actualFadeMs.toFloat()).coerceIn(0f, 1f)
                     val gains = CrossfadeCalculator.computeFadeGains(progress)
                     fadeOutPlayer.volume = gains.fadeOutVolume
                     player.volume = gains.fadeInVolume

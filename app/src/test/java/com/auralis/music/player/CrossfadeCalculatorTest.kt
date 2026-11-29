@@ -72,4 +72,52 @@ class CrossfadeCalculatorTest {
         assertFalse(CrossfadeCalculator.shouldTriggerCrossfade(true, 5, 120_000L, 117_000L, true, true, false))
         assertFalse(CrossfadeCalculator.shouldTriggerCrossfade(true, 5, 120_000L, 117_000L, true, false, true))
     }
+
+    @Test
+    fun `evaluateIncomingReadiness holds outgoing while buffering and falls back on timeout`() {
+        assertEquals(
+            CrossfadeCalculator.CrossfadeReadinessAction.PROCEED_CROSSFADE,
+            CrossfadeCalculator.evaluateIncomingReadiness(
+                incomingReady = true,
+                waitedMs = 200L,
+                maxWaitMs = 2500L,
+                remainingOutgoingMs = 4000L
+            )
+        )
+        assertEquals(
+            CrossfadeCalculator.CrossfadeReadinessAction.HOLD_OUTGOING_WAIT,
+            CrossfadeCalculator.evaluateIncomingReadiness(
+                incomingReady = false,
+                waitedMs = 400L,
+                maxWaitMs = 2500L,
+                remainingOutgoingMs = 3000L
+            )
+        )
+        assertEquals(
+            CrossfadeCalculator.CrossfadeReadinessAction.FALLBACK_STANDARD_TRANSITION,
+            CrossfadeCalculator.evaluateIncomingReadiness(
+                incomingReady = false,
+                waitedMs = 2600L,
+                maxWaitMs = 2500L,
+                remainingOutgoingMs = 3000L
+            )
+        )
+        assertEquals(
+            CrossfadeCalculator.CrossfadeReadinessAction.FALLBACK_STANDARD_TRANSITION,
+            CrossfadeCalculator.evaluateIncomingReadiness(
+                incomingReady = false,
+                waitedMs = 100L,
+                maxWaitMs = 2500L,
+                remainingOutgoingMs = 300L
+            )
+        )
+    }
+
+    @Test
+    fun `shouldUseSoftwareEq routes both players through software DSP when crossfade or automix is active`() {
+        assertTrue(CrossfadeCalculator.shouldUseSoftwareEq(hardwareEqAvailable = false, eqEnabled = true, crossfadeSeconds = 0, automixEnabled = false))
+        assertFalse(CrossfadeCalculator.shouldUseSoftwareEq(hardwareEqAvailable = true, eqEnabled = true, crossfadeSeconds = 0, automixEnabled = false))
+        assertTrue(CrossfadeCalculator.shouldUseSoftwareEq(hardwareEqAvailable = true, eqEnabled = true, crossfadeSeconds = 5, automixEnabled = false))
+        assertTrue(CrossfadeCalculator.shouldUseSoftwareEq(hardwareEqAvailable = true, eqEnabled = true, crossfadeSeconds = 0, automixEnabled = true))
+    }
 }
