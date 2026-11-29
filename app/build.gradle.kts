@@ -30,6 +30,10 @@ android {
             ?: localProps.getProperty("AURALIS_GOOGLE_CLIENT_ID")
             ?: ""
         buildConfigField("String", "GOOGLE_OAUTH_CLIENT_ID", "\"${googleOAuthClientId.replace("\"", "\\\"")}\"")
+        val githubRepo: String = System.getenv("AURALIS_GITHUB_REPO")
+            ?: localProps.getProperty("AURALIS_GITHUB_REPO")
+            ?: ""
+        buildConfigField("String", "GITHUB_REPO", "\"${githubRepo.replace("\"", "\\\"")}\"")
         manifestPlaceholders["appAuthRedirectScheme"] = "com.auralis.music"
     }
 
@@ -74,6 +78,8 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "/META-INF/DEPENDENCIES"
+            excludes += "/META-INF/INDEX.LIST"
         }
     }
 }
@@ -123,5 +129,6 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.6.0")
     implementation("androidx.palette:palette-ktx:1.0.0")
     implementation("net.openid:appauth:0.11.1")
+    implementation("com.hierynomus:smbj:0.13.0")
     implementation("androidx.compose.material:material-icons-extended")
 }

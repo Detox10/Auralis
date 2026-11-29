@@ -1,10 +1,13 @@
 package com.auralis.music.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,17 +32,32 @@ fun SearchScreen(
     val windowSpec = rememberAuralisWindowSpec()
     val isExpanded = windowSpec.widthClass == AuralisWidthClass.EXPANDED
     var query by remember { mutableStateOf("") }
-    var searchLocal by remember { mutableStateOf(false) }
+    var searchTarget by remember { mutableStateOf("youtube") } // "youtube", "local", "smb"
 
     val searchResults by viewModel.searchResults.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
     val isOffline by viewModel.isEffectivelyOffline.collectAsState()
+    val smbEnabled by viewModel.smbEnabled.collectAsState()
+    val searchHistory by viewModel.searchHistory.collectAsState()
     
     // Force local search if offline
     LaunchedEffect(isOffline) {
-        if (isOffline) {
-            searchLocal = true
+        if (isOffline && searchTarget == "youtube") {
+            searchTarget = "local"
+        }
+    }
+
+    val executeSearch: (String) -> Unit = { targetQuery ->
+        val q = targetQuery.trim()
+        if (q.isNotBlank()) {
+            query = q
+            viewModel.recordSearchQuery(q)
+            when (searchTarget) {
+                "smb" -> viewModel.searchSmb(q)
+                "local" -> viewModel.search(q, true)
+                else -> viewModel.search(q, false)
+            }
         }
     }
 
@@ -83,19 +101,26 @@ fun SearchScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 FilterChip(
-                    selected = !searchLocal,
-                    onClick = { if (!isOffline) searchLocal = false },
+                    selected = searchTarget == "youtube",
+                    onClick = { if (!isOffline) searchTarget = "youtube" },
                     label = { Text("YouTube") },
                     enabled = !isOffline
                 )
                 FilterChip(
-                    selected = searchLocal,
-                    onClick = { searchLocal = true },
-                    label = { Text("Local Music") }
+                    selected = searchTarget == "local",
+                    onClick = { searchTarget = "local" },
+                    label = { Text("Local") }
                 )
+                if (smbEnabled) {
+                    FilterChip(
+                        selected = searchTarget == "smb",
+                        onClick = { searchTarget = "smb" },
+                        label = { Text("SMB") }
+                    )
+                }
                 Spacer(modifier = Modifier.weight(1f))
                 Button(
-                    onClick = { viewModel.search(query, searchLocal) },
+                    onClick = { executeSearch(query) },
                     enabled = query.isNotBlank() && !isLoading
                 ) {
                     Text("Search")
@@ -151,7 +176,38 @@ fun SearchScreen(
                         }
                     }
                 }
-                else -> AuralisEmptyState(message = "What do you want to listen to?")
+                else -> {
+                    if (searchHistory.isNotEmpty() && query.isBlank()) {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("Recent Searches", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                                TextButton(onClick = { viewModel.clearSearchHistory() }) {
+                                    Text("Clear History")
+                                }
+                            }
+                            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                                items(searchHistory) { item ->
+                                    ListItem(
+                                        leadingContent = { Icon(Icons.Default.History, contentDescription = null) },
+                                        headlineContent = { Text(item.query) },
+                                        trailingContent = {
+                                            IconButton(onClick = { viewModel.deleteSearchHistory(item.normalizedQuery) }) {
+                                                Icon(Icons.Default.Close, contentDescription = "Remove")
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth().clickable { executeSearch(item.query) }
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        AuralisEmptyState(message = "What do you want to listen to?")
+                    }
+                }
             }
         }
     }

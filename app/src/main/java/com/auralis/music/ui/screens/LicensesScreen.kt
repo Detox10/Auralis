@@ -82,6 +82,13 @@ object LicenseRegistry {
             license = "Apache License 2.0",
             upstream = "https://github.com/openid/AppAuth-Android",
             purpose = "OAuth 2.0 PKCE authentication for Google / YouTube account sync"
+        ),
+        OpenSourceDependency(
+            name = "SMBJ",
+            version = "0.13.0",
+            license = "Apache License 2.0",
+            upstream = "https://github.com/hierynomus/smbj",
+            purpose = "Read-only SMB2/3 LAN network music source"
         )
     )
 }

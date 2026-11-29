@@ -73,6 +73,39 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val syncedYouTubePlaylists = app.syncedYouTubeRepository.getSyncedPlaylists()
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
+    val searchHistory = app.database.searchHistoryDao().getRecentSearches(30)
+        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    val smartPlaylistsEnabled = app.settingsRepository.smartPlaylistsEnabledFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
+
+    val lyricsTranslationEnabled = app.settingsRepository.lyricsTranslationEnabledFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
+    val lyricsTargetLang = app.settingsRepository.lyricsTargetLangFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, "en")
+    val lyricsTranslateEndpoint = app.settingsRepository.lyricsTranslateEndpointFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, "")
+
+    private val translationClient = com.auralis.music.data.remote.LyricsTranslationClient()
+    private val _translatedLyrics = MutableStateFlow<List<com.auralis.music.data.model.LyricLine>?>(null)
+    val translatedLyrics: StateFlow<List<com.auralis.music.data.model.LyricLine>?> = _translatedLyrics.asStateFlow()
+    private val _lyricsTranslating = MutableStateFlow(false)
+    val lyricsTranslating: StateFlow<Boolean> = _lyricsTranslating.asStateFlow()
+    private val _lyricsTranslationError = MutableStateFlow<String?>(null)
+    val lyricsTranslationError: StateFlow<String?> = _lyricsTranslationError.asStateFlow()
+
+    val githubUpdateRepo = app.settingsRepository.githubUpdateRepoFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, "")
+
+    val smbEnabled = app.settingsRepository.smbEnabledFlow.stateIn(viewModelScope, SharingStarted.Lazily, false)
+    val smbHost = app.settingsRepository.smbHostFlow.stateIn(viewModelScope, SharingStarted.Lazily, "")
+    val smbShare = app.settingsRepository.smbShareFlow.stateIn(viewModelScope, SharingStarted.Lazily, "")
+    val smbBasePath = app.settingsRepository.smbBasePathFlow.stateIn(viewModelScope, SharingStarted.Lazily, "")
+    val smbUsername = app.settingsRepository.smbUsernameFlow.stateIn(viewModelScope, SharingStarted.Lazily, "")
+    val smbGuestMode = app.settingsRepository.smbGuestModeFlow.stateIn(viewModelScope, SharingStarted.Lazily, true)
+
+    private val updateChecker = com.auralis.music.data.remote.UpdateChecker()
+
     fun getSyncedYouTubeTracks(playlistId: String) =
         app.syncedYouTubeRepository.getTracksForPlaylist(playlistId)
     
@@ -463,6 +496,143 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun clearAllUserData() {
         viewModelScope.launch {
             com.auralis.music.data.repository.BackupRestoreManager.clearAllUserData(app, app.database)
+        }
+    }
+
+    fun recordSearchQuery(query: String) {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            app.database.searchHistoryDao().recordQuery(query)
+        }
+    }
+
+    fun deleteSearchHistory(normalizedQuery: String) {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            app.database.searchHistoryDao().deleteByNormalizedQuery(normalizedQuery)
+        }
+    }
+
+    fun clearSearchHistory() {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            app.database.searchHistoryDao().clearAll()
+        }
+    }
+
+    fun setSmartPlaylistsEnabled(enabled: Boolean) {
+        viewModelScope.launch { app.settingsRepository.setSmartPlaylistsEnabled(enabled) }
+    }
+
+    fun setLyricsTranslationEnabled(enabled: Boolean) {
+        viewModelScope.launch { app.settingsRepository.setLyricsTranslationEnabled(enabled) }
+    }
+
+    fun setLyricsTargetLang(lang: String) {
+        viewModelScope.launch {
+            app.settingsRepository.setLyricsTargetLang(lang)
+            _translatedLyrics.value = null
+        }
+    }
+
+    fun setLyricsTranslateEndpoint(endpoint: String) {
+        viewModelScope.launch {
+            app.settingsRepository.setLyricsTranslateEndpoint(endpoint)
+            _translatedLyrics.value = null
+        }
+    }
+
+    fun getLyricsTranslateApiKey(): String =
+        scrobblerManager.credentialStore.getSecret(com.auralis.music.data.local.SecureCredentialStore.KEY_TRANSLATE_API_KEY)
+
+    fun saveLyricsTranslateApiKey(key: String) {
+        scrobblerManager.credentialStore.putSecret(com.auralis.music.data.local.SecureCredentialStore.KEY_TRANSLATE_API_KEY, key.trim())
+    }
+
+    fun translateCurrentLyrics() {
+        val current = lyrics.value ?: return
+        val song = currentSong.value ?: return
+        viewModelScope.launch {
+            _lyricsTranslating.value = true
+            _lyricsTranslationError.value = null
+            val res = translationClient.translateLyrics(
+                trackKey = song.id,
+                lyrics = current,
+                targetLang = lyricsTargetLang.value,
+                libreTranslateEndpoint = lyricsTranslateEndpoint.value,
+                apiKey = getLyricsTranslateApiKey()
+            )
+            res.fold(
+                onSuccess = { _translatedLyrics.value = it },
+                onFailure = { _lyricsTranslationError.value = it.message ?: "Translation failed." }
+            )
+            _lyricsTranslating.value = false
+        }
+    }
+
+    fun clearTranslatedLyrics() {
+        _translatedLyrics.value = null
+        _lyricsTranslationError.value = null
+    }
+
+    fun setGithubUpdateRepo(repo: String) {
+        viewModelScope.launch { app.settingsRepository.setGithubUpdateRepo(repo) }
+    }
+
+    suspend fun checkForUpdates(overrideRepo: String? = null): Result<com.auralis.music.data.remote.ReleaseUpdateInfo> {
+        val slug = (overrideRepo ?: githubUpdateRepo.value).trim().ifBlank { BuildConfig.GITHUB_REPO.trim() }
+        return updateChecker.checkLatestRelease(slug, BuildConfig.VERSION_NAME)
+    }
+
+    fun getSmbPassword(): String =
+        scrobblerManager.credentialStore.getSecret(com.auralis.music.data.local.SecureCredentialStore.KEY_SMB_PASSWORD)
+
+    fun saveSmbSettings(
+        enabled: Boolean,
+        host: String,
+        share: String,
+        basePath: String,
+        username: String,
+        password: String,
+        guestMode: Boolean
+    ) {
+        viewModelScope.launch {
+            app.settingsRepository.saveSmbConfig(enabled, host, share, basePath, username, guestMode)
+            scrobblerManager.credentialStore.putSecret(com.auralis.music.data.local.SecureCredentialStore.KEY_SMB_PASSWORD, password)
+        }
+    }
+
+    suspend fun testSmbConnection(
+        host: String,
+        share: String,
+        basePath: String,
+        username: String,
+        password: String,
+        guestMode: Boolean
+    ): Result<Int> {
+        return app.smbMusicSource.testConnection(
+            com.auralis.music.source.SmbConnectionConfig(
+                enabled = true,
+                host = host.trim(),
+                shareName = share.trim(),
+                basePath = basePath.trim().trim('/'),
+                username = username.trim(),
+                guestMode = guestMode,
+                password = password
+            )
+        )
+    }
+
+    fun searchSmb(query: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = null
+            try {
+                val res = app.sourceRegistry.searchSource("smb", query)
+                _searchResults.value = res.getOrDefault(emptyList())
+                if (res.isFailure) {
+                    _error.value = res.exceptionOrNull()?.message ?: "SMB search failed."
+                }
+            } finally {
+                _isLoading.value = false
+            }
         }
     }
 

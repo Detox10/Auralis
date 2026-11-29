@@ -9,6 +9,7 @@ import com.auralis.music.data.local.room.dao.FavoriteDao
 import com.auralis.music.data.local.room.dao.PlaybackHistoryDao
 import com.auralis.music.data.local.room.dao.PlaylistDao
 import com.auralis.music.data.local.room.dao.QueueDao
+import com.auralis.music.data.local.room.dao.SearchHistoryDao
 import com.auralis.music.data.local.room.dao.SourceConfigDao
 import com.auralis.music.data.local.room.dao.SyncedYouTubeDao
 import com.auralis.music.data.local.room.entity.DownloadRecord
@@ -17,6 +18,7 @@ import com.auralis.music.data.local.room.entity.PlaybackHistory
 import com.auralis.music.data.local.room.entity.Playlist
 import com.auralis.music.data.local.room.entity.PlaylistSong
 import com.auralis.music.data.local.room.entity.QueueItem
+import com.auralis.music.data.local.room.entity.SearchHistoryEntity
 import com.auralis.music.data.local.room.entity.SourceConfig
 import com.auralis.music.data.local.room.entity.SyncedYouTubePlaylistEntity
 import com.auralis.music.data.local.room.entity.SyncedYouTubeTrackEntity
@@ -31,9 +33,10 @@ import com.auralis.music.data.local.room.entity.SyncedYouTubeTrackEntity
         DownloadRecord::class,
         SourceConfig::class,
         SyncedYouTubePlaylistEntity::class,
-        SyncedYouTubeTrackEntity::class
+        SyncedYouTubeTrackEntity::class,
+        SearchHistoryEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AuralisDatabase : RoomDatabase() {
@@ -44,6 +47,7 @@ abstract class AuralisDatabase : RoomDatabase() {
     abstract fun downloadRecordDao(): DownloadRecordDao
     abstract fun sourceConfigDao(): SourceConfigDao
     abstract fun syncedYouTubeDao(): SyncedYouTubeDao
+    abstract fun searchHistoryDao(): SearchHistoryDao
 
     companion object {
         val MIGRATION_2_3 = object : Migration(2, 3) {
@@ -79,6 +83,24 @@ abstract class AuralisDatabase : RoomDatabase() {
                 )
                 db.execSQL(
                     "CREATE INDEX IF NOT EXISTS `index_synced_youtube_tracks_playlistId` ON `synced_youtube_tracks` (`playlistId`)"
+                )
+            }
+        }
+
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `search_history` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `query` TEXT NOT NULL,
+                        `normalizedQuery` TEXT NOT NULL,
+                        `timestampMs` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_search_history_normalizedQuery` ON `search_history` (`normalizedQuery`)"
                 )
             }
         }

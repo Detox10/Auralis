@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,6 +25,17 @@ fun LyricsScreen(
     val lyrics by viewModel.lyrics.collectAsState()
     val isLoading by viewModel.lyricsLoading.collectAsState()
     val currentPosition by viewModel.currentPosition.collectAsState()
+    val translationEnabled by viewModel.lyricsTranslationEnabled.collectAsState()
+    val translatedLines by viewModel.translatedLyrics.collectAsState()
+    val isTranslating by viewModel.lyricsTranslating.collectAsState()
+    val translationError by viewModel.lyricsTranslationError.collectAsState()
+    var showBilingual by remember(translationEnabled) { mutableStateOf(translationEnabled) }
+
+    LaunchedEffect(showBilingual, lyrics) {
+        if (showBilingual && lyrics != null && translatedLines == null && !isTranslating) {
+            viewModel.translateCurrentLyrics()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -32,6 +44,22 @@ fun LyricsScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    if (lyrics != null && lyrics!!.lines.isNotEmpty()) {
+                        IconButton(onClick = {
+                            showBilingual = !showBilingual
+                            if (showBilingual && translatedLines == null) {
+                                viewModel.translateCurrentLyrics()
+                            }
+                        }) {
+                            Icon(
+                                Icons.Default.Translate,
+                                contentDescription = "Toggle Bilingual Translation",
+                                tint = if (showBilingual) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
                 }
             )
@@ -67,12 +95,38 @@ fun LyricsScreen(
                             val color = if (isActive) MaterialTheme.colorScheme.primary 
                                         else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
 
-                            Text(
-                                text = line.text,
-                                style = style,
-                                color = color,
-                                modifier = Modifier.padding(vertical = 8.dp)
-                            )
+                            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                                Text(
+                                    text = line.text,
+                                    style = style,
+                                    color = color
+                                )
+                                if (showBilingual) {
+                                    val trText = translatedLines?.getOrNull(index)?.text
+                                    if (!trText.isNullOrBlank() && trText != line.text) {
+                                        Text(
+                                            text = trText,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = if (isActive) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(top = 2.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (isTranslating) {
+                            item {
+                                LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                            }
+                        } else if (showBilingual && translationError != null) {
+                            item {
+                                Text(
+                                    text = "Translation fallback: $translationError",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.padding(top = 8.dp)
+                                )
+                            }
                         }
                     }
                 } else {

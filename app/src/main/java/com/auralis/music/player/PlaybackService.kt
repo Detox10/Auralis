@@ -109,8 +109,16 @@ class PlaybackService : MediaSessionService() {
             dataSpec
         }
 
+        val app = application as AuralisApplication
+        val routingDataSourceFactory = androidx.media3.datasource.DataSource.Factory {
+            SmbRoutingDataSource(
+                smbDataSource = SmbDataSource(app.smbMusicSource),
+                fallbackDataSource = resolvingDataSourceFactory.createDataSource()
+            )
+        }
+
         val mediaSourceFactory = DefaultMediaSourceFactory(this)
-            .setDataSourceFactory(resolvingDataSourceFactory)
+            .setDataSourceFactory(routingDataSourceFactory)
 
         val primaryRenderersFactory = @OptIn(UnstableApi::class) object : DefaultRenderersFactory(this) {
             override fun buildAudioSink(

@@ -124,9 +124,9 @@ auralis://<source>/?id=<encoded_track_id>
 ExoPlayer uses a `ResolvingDataSource.Factory` in `PlaybackService.kt`. When playback of an item begins, the data source intercepts the `auralis://` URI and resolves it dynamically via `SourceRegistry.getStream()`.
 
 ### 3. Persistence Layer
-- **Room Database (`AuralisDatabase` v3, 9 entities):**
-  - Manages `QueueItem`, `PlaybackHistory`, `Favorite`, `Playlist`, `PlaylistSong`, `DownloadRecord`, `SourceConfig`, `SyncedYouTubePlaylistEntity`, and `SyncedYouTubeTrackEntity`.
-  - Uses explicit schema migrations (`MIGRATION_2_3`) rather than destructive migration.
+- **Room Database (`AuralisDatabase` v4, 10 entities):**
+  - Manages `QueueItem`, `PlaybackHistory`, `Favorite`, `Playlist`, `PlaylistSong`, `DownloadRecord`, `SourceConfig`, `SyncedYouTubePlaylistEntity`, `SyncedYouTubeTrackEntity`, and `SearchHistoryEntity`.
+  - Uses explicit schema migrations (`MIGRATION_2_3`, `MIGRATION_3_4`) rather than destructive migration.
 - **Preferences DataStore:**
   - Persists non-relational settings: active theme, playback speed, skip silence, source toggles, offline mode, equalizer bands, shuffle/repeat modes, queue active index and seek position, and sleep timer epoch.
 

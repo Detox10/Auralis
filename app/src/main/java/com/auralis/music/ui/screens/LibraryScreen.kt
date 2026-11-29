@@ -35,10 +35,24 @@ fun LibraryScreen(viewModel: MainViewModel, modifier: Modifier = Modifier) {
     val isSyncingYouTube by viewModel.isSyncingYouTube.collectAsState()
     val youTubeSyncMessage by viewModel.youTubeSyncMessage.collectAsState()
     val googleStatus by viewModel.googleAccountStatus.collectAsState()
+    val smartPlaylistsEnabled by viewModel.smartPlaylistsEnabled.collectAsState()
+
+    val smartPlaylists = remember(history, localMusic, smartPlaylistsEnabled) {
+        if (smartPlaylistsEnabled) {
+            com.auralis.music.data.repository.SmartPlaylistEngine.generateSmartPlaylists(
+                history = history,
+                localSongs = localMusic,
+                cachedPredicate = { viewModel.isSongCached(it) }
+            )
+        } else {
+            emptyList()
+        }
+    }
     
     var showCreateDialog by remember { mutableStateOf(false) }
     var selectedPlaylist by remember { mutableStateOf<Playlist?>(null) }
     var selectedSyncedPlaylist by remember { mutableStateOf<com.auralis.music.data.local.room.entity.SyncedYouTubePlaylistEntity?>(null) }
+    var selectedSmartPlaylist by remember { mutableStateOf<com.auralis.music.data.repository.SmartPlaylist?>(null) }
     var selectedAlbum by remember { mutableStateOf<String?>(null) }
     var selectedArtist by remember { mutableStateOf<String?>(null) }
 
@@ -90,6 +104,7 @@ fun LibraryScreen(viewModel: MainViewModel, modifier: Modifier = Modifier) {
                         selectedArtist = null
                         selectedPlaylist = null
                         selectedSyncedPlaylist = null
+                        selectedSmartPlaylist = null
                     },
                     text = { Text(title) }
                 )
@@ -306,9 +321,45 @@ fun LibraryScreen(viewModel: MainViewModel, modifier: Modifier = Modifier) {
                 }
             }
             3 -> {
-                // Playlists Tab (Local Playlists + Synced YouTube Likes & Playlists)
+                // Playlists Tab (Smart Playlists + Synced YouTube + Local Playlists)
                 val activeSynced = selectedSyncedPlaylist
-                if (activeSynced != null) {
+                val activeSmart = selectedSmartPlaylist
+                if (activeSmart != null) {
+                    Column(modifier = Modifier.weight(1f).fillMaxSize()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconButton(onClick = { selectedSmartPlaylist = null }) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            }
+                            Text(activeSmart.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        }
+                        if (activeSmart.songs.isNotEmpty()) {
+                            Row(modifier = Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(onClick = {
+                                    viewModel.clearQueue()
+                                    viewModel.playSong(activeSmart.songs.first())
+                                    activeSmart.songs.drop(1).forEach { viewModel.enqueue(it) }
+                                }) { Text("Play All") }
+                                TextButton(onClick = {
+                                    val shuffled = activeSmart.songs.shuffled()
+                                    viewModel.clearQueue()
+                                    viewModel.playSong(shuffled.first())
+                                    shuffled.drop(1).forEach { viewModel.enqueue(it) }
+                                }) { Text("Shuffle") }
+                                TextButton(onClick = {
+                                    activeSmart.songs.forEach { viewModel.enqueue(it) }
+                                }) { Text("Queue") }
+                            }
+                            LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+                                items(activeSmart.songs) { song -> SongRowWithMenu(song) }
+                            }
+                        } else {
+                            AuralisEmptyState(message = "No tracks match ${activeSmart.title} yet.", modifier = Modifier.weight(1f))
+                        }
+                    }
+                } else if (activeSynced != null) {
                     val syncedTracks by viewModel.getSyncedYouTubeTracks(activeSynced.playlistId).collectAsState(initial = emptyList())
                     Column(modifier = Modifier.weight(1f).fillMaxSize()) {
                         Row(
@@ -410,6 +461,25 @@ fun LibraryScreen(viewModel: MainViewModel, modifier: Modifier = Modifier) {
                                             }
                                         },
                                         modifier = Modifier.clickable { selectedSyncedPlaylist = ytPlaylist }
+                                    )
+                                }
+                                item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
+                            }
+
+                            if (smartPlaylistsEnabled && smartPlaylists.isNotEmpty()) {
+                                item {
+                                    Text(
+                                        "Smart Playlists",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(vertical = 4.dp)
+                                    )
+                                }
+                                items(smartPlaylists) { sp ->
+                                    ListItem(
+                                        headlineContent = { Text(sp.title) },
+                                        supportingContent = { Text(sp.subtitle) },
+                                        modifier = Modifier.clickable { selectedSmartPlaylist = sp }
                                     )
                                 }
                                 item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }

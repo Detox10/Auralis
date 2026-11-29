@@ -36,6 +36,9 @@ class SecureCredentialStore(context: Context) {
         const val KEY_GOOGLE_ACCOUNT_EMAIL = "google_account_email"
         const val KEY_GOOGLE_ACCOUNT_NAME = "google_account_name"
         const val KEY_GOOGLE_LAST_SYNC_MS = "google_last_sync_ms"
+
+        const val KEY_TRANSLATE_API_KEY = "lyrics_translate_api_key"
+        const val KEY_SMB_PASSWORD = "smb_password"
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

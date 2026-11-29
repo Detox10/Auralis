@@ -165,6 +165,12 @@ fun AuralisApp(viewModel: MainViewModel) {
                         onBack = { navController.popBackStack() }
                     )
                 }
+                composable("ListeningStats") {
+                    com.auralis.music.ui.screens.ListeningStatsScreen(
+                        viewModel = viewModel,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
                 composable(Screen.NowPlaying.name) {
                     NowPlayingScreen(
                         viewModel = viewModel,

@@ -14,13 +14,23 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import com.auralis.music.BuildConfig
 import com.auralis.music.MainViewModel
+import com.auralis.music.data.remote.LyricsTranslationClient
+import com.auralis.music.data.remote.ReleaseUpdateInfo
 import com.auralis.music.player.CrossfadeCalculator
 import com.auralis.music.source.AudioQualitySelector
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
     val theme by viewModel.theme.collectAsState()
     val dynamicArtwork by viewModel.dynamicArtwork.collectAsState()
     val skipSilence by viewModel.skipSilence.collectAsState()
@@ -33,10 +43,29 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
     val wifiCeiling by viewModel.wifiCeiling.collectAsState()
     val mobileCeiling by viewModel.mobileCeiling.collectAsState()
     val googleStatus by viewModel.googleAccountStatus.collectAsState()
+    val sleepTimerEpoch by viewModel.sleepTimerEndEpochMs.collectAsState()
+    val smartPlaylistsEnabled by viewModel.smartPlaylistsEnabled.collectAsState()
+    val lyricsTranslationEnabled by viewModel.lyricsTranslationEnabled.collectAsState()
+    val lyricsTargetLang by viewModel.lyricsTargetLang.collectAsState()
+    val lyricsTranslateEndpoint by viewModel.lyricsTranslateEndpoint.collectAsState()
+    val githubUpdateRepo by viewModel.githubUpdateRepo.collectAsState()
+    val smbEnabled by viewModel.smbEnabled.collectAsState()
+    val smbHost by viewModel.smbHost.collectAsState()
+    val smbShare by viewModel.smbShare.collectAsState()
+    val smbBasePath by viewModel.smbBasePath.collectAsState()
+    val smbUsername by viewModel.smbUsername.collectAsState()
+    val smbGuestMode by viewModel.smbGuestMode.collectAsState()
 
     var qualityDialogTarget by remember { mutableStateOf<String?>(null) }
     var showCrossfadeDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
+    var showSpeedDialog by remember { mutableStateOf(false) }
+    var showSleepTimerDialog by remember { mutableStateOf(false) }
+    var showTranslationDialog by remember { mutableStateOf(false) }
+    var showSmbDialog by remember { mutableStateOf(false) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
+    var updateCheckResult by remember { mutableStateOf<Result<ReleaseUpdateInfo>?>(null) }
+    var isCheckingUpdate by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -53,7 +82,7 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
 
         item { SettingsSectionTitle("Playback") }
         item { SettingsActionRow("Equalizer", ">", onClick = { onNavigate("Equalizer") }) }
-        item { SettingsActionRow("Playback Speed", "${playbackSpeed}x >") }
+        item { SettingsActionRow("Playback Speed", "${playbackSpeed}x >", onClick = { showSpeedDialog = true }) }
         item { 
             SettingsSwitchRow(
                 title = "Skip Silence", 
@@ -68,7 +97,13 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
                 onClick = { showCrossfadeDialog = true }
             )
         }
-        item { SettingsSwitchRow("Sleep Timer", false, enabled = false, subtitle = "NOT_IMPLEMENTED") }
+        item {
+            SettingsActionRow(
+                title = "Sleep Timer",
+                actionText = if (sleepTimerEpoch > System.currentTimeMillis()) "Active >" else "Off >",
+                onClick = { showSleepTimerDialog = true }
+            )
+        }
 
         item { SettingsSectionTitle("Audio Quality") }
         item {
@@ -87,8 +122,14 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
         }
 
         item { SettingsSectionTitle("Lyrics") }
-        item { SettingsSwitchRow("Lyrics Provider", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
-        item { SettingsSwitchRow("Lyrics Translation", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
+        item { SettingsActionRow("Lyrics Provider", "LRCLIB (Active)") }
+        item {
+            SettingsActionRow(
+                title = "Lyrics Translation",
+                actionText = if (lyricsTranslationEnabled) "${lyricsTargetLang.uppercase()} >" else "Off >",
+                onClick = { showTranslationDialog = true }
+            )
+        }
 
         item { SettingsSectionTitle("Sources") }
         item { 
@@ -105,9 +146,13 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
                 onCheckedChange = { viewModel.setLocalEnabled(it) }
             ) 
         }
-        item { SettingsSwitchRow("JioSaavn", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
-        item { SettingsSwitchRow("Network/SMB", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
-        item { SettingsSwitchRow("Module/Addon Sources", false, enabled = false, subtitle = "NOT_IMPLEMENTED") }
+        item {
+            SettingsActionRow(
+                title = "Network / SMB",
+                actionText = if (smbEnabled && smbHost.isNotBlank()) "$smbHost >" else "Setup >",
+                onClick = { showSmbDialog = true }
+            )
+        }
 
         item { SettingsSectionTitle("Downloads & Offline") }
         item { SettingsActionRow("Downloads", ">", onClick = { onNavigate("Downloads") }) }
@@ -129,12 +174,17 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
                 onCheckedChange = { viewModel.setDynamicArtwork(it) }
             ) 
         }
-        item { SettingsSwitchRow("Canvas / Animated Artwork", false, enabled = false, subtitle = "NOT_IMPLEMENTED") }
 
         item { SettingsSectionTitle("Library & Stats") }
-        item { SettingsActionRow("Listening Statistics", "NOT_IMPLEMENTED", onClick = null) }
-        item { SettingsActionRow("History", "NOT_IMPLEMENTED", onClick = null) }
-        item { SettingsActionRow("Smart Playlists", "NOT_IMPLEMENTED", onClick = null) }
+        item { SettingsActionRow("Listening Statistics", ">", onClick = { onNavigate("ListeningStats") }) }
+        item { SettingsActionRow("History", ">", onClick = { onNavigate("Library") }) }
+        item {
+            SettingsSwitchRow(
+                title = "Smart Playlists",
+                checked = smartPlaylistsEnabled,
+                onCheckedChange = { viewModel.setSmartPlaylistsEnabled(it) }
+            )
+        }
         item {
             SettingsSwitchRow(
                 title = "Automix",
@@ -155,15 +205,14 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
                 onClick = { onNavigate("Integrations") }
             )
         }
-        item { SettingsSwitchRow("Listen Together", false, enabled = false, subtitle = "CONFIGURATION_REQUIRED") }
 
         item { SettingsSectionTitle("Data & Privacy") }
         item { SettingsActionRow("Backup/Restore", ">", onClick = { onNavigate("BackupPrivacy") }) }
         item { SettingsActionRow("Privacy Settings", ">", onClick = { onNavigate("BackupPrivacy") }) }
 
         item { SettingsSectionTitle("System") }
-        item { SettingsActionRow("Version", "1.0.0 (Alpha)") }
-        item { SettingsActionRow("Check for Updates", ">", onClick = {}) }
+        item { SettingsActionRow("Version", BuildConfig.VERSION_NAME) }
+        item { SettingsActionRow("Check for Updates", ">", onClick = { showUpdateDialog = true }) }
         item { SettingsActionRow("Diagnostics (Dev)", ">", onClick = { onNavigate("Diagnostics") }) }
         item { SettingsActionRow("About & Open Source", ">", onClick = { onNavigate("Licenses") }) }
     }
@@ -297,6 +346,249 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigate: (String) -> Unit, modif
                     Text("Cancel")
                 }
             }
+        )
+    }
+
+    if (showSpeedDialog) {
+        val speeds = listOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f)
+        AlertDialog(
+            onDismissRequest = { showSpeedDialog = false },
+            title = { Text("Playback Speed") },
+            text = {
+                Column {
+                    speeds.forEach { sp ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                viewModel.setPlaybackSpeed(sp)
+                                showSpeedDialog = false
+                            }.padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(selected = playbackSpeed == sp, onClick = {
+                                viewModel.setPlaybackSpeed(sp)
+                                showSpeedDialog = false
+                            })
+                            Spacer(Modifier.width(8.dp))
+                            Text("${sp}x")
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showSpeedDialog = false }) { Text("Cancel") } }
+        )
+    }
+
+    if (showSleepTimerDialog) {
+        val options = listOf(0 to "Off", 15 to "15 minutes", 30 to "30 minutes", 60 to "60 minutes")
+        AlertDialog(
+            onDismissRequest = { showSleepTimerDialog = false },
+            title = { Text("Sleep Timer") },
+            text = {
+                Column {
+                    options.forEach { (mins, label) ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                val epoch = if (mins == 0) 0L else System.currentTimeMillis() + mins * 60_000L
+                                viewModel.setSleepTimerEndEpochMs(epoch)
+                                showSleepTimerDialog = false
+                            }.padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(label, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showSleepTimerDialog = false }) { Text("Close") } }
+        )
+    }
+
+    if (showTranslationDialog) {
+        var enabledInput by remember(lyricsTranslationEnabled) { mutableStateOf(lyricsTranslationEnabled) }
+        var langInput by remember(lyricsTargetLang) { mutableStateOf(lyricsTargetLang) }
+        var endpointInput by remember(lyricsTranslateEndpoint) { mutableStateOf(lyricsTranslateEndpoint) }
+        var apiKeyInput by remember { mutableStateOf(viewModel.getLyricsTranslateApiKey()) }
+        AlertDialog(
+            onDismissRequest = { showTranslationDialog = false },
+            title = { Text("Lyrics Translation") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Enable Translation")
+                        Switch(checked = enabledInput, onCheckedChange = { enabledInput = it })
+                    }
+                    Text("Target Language", style = MaterialTheme.typography.labelMedium)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        LyricsTranslationClient.SUPPORTED_LANGUAGES.take(4).forEach { (code, _) ->
+                            FilterChip(
+                                selected = langInput == code,
+                                onClick = { langInput = code },
+                                label = { Text(code.uppercase()) }
+                            )
+                        }
+                    }
+                    OutlinedTextField(
+                        value = endpointInput,
+                        onValueChange = { endpointInput = it },
+                        label = { Text("LibreTranslate HTTPS URL (optional)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = apiKeyInput,
+                        onValueChange = { apiKeyInput = it },
+                        label = { Text("LibreTranslate API Key (optional)") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.setLyricsTranslationEnabled(enabledInput)
+                    viewModel.setLyricsTargetLang(langInput)
+                    viewModel.setLyricsTranslateEndpoint(endpointInput)
+                    viewModel.saveLyricsTranslateApiKey(apiKeyInput)
+                    showTranslationDialog = false
+                }) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { showTranslationDialog = false }) { Text("Cancel") } }
+        )
+    }
+
+    if (showSmbDialog) {
+        var enabledIn by remember(smbEnabled) { mutableStateOf(smbEnabled) }
+        var hostIn by remember(smbHost) { mutableStateOf(smbHost) }
+        var shareIn by remember(smbShare) { mutableStateOf(smbShare) }
+        var pathIn by remember(smbBasePath) { mutableStateOf(smbBasePath) }
+        var userIn by remember(smbUsername) { mutableStateOf(smbUsername) }
+        var passIn by remember { mutableStateOf(viewModel.getSmbPassword()) }
+        var guestIn by remember(smbGuestMode) { mutableStateOf(smbGuestMode) }
+        var smbTestStatus by remember { mutableStateOf<String?>(null) }
+
+        AlertDialog(
+            onDismissRequest = { showSmbDialog = false },
+            title = { Text("Network / SMB2/3 Share") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Enable SMB Source")
+                        Switch(checked = enabledIn, onCheckedChange = { enabledIn = it })
+                    }
+                    OutlinedTextField(value = hostIn, onValueChange = { hostIn = it }, label = { Text("Host / LAN IP") }, singleLine = true)
+                    OutlinedTextField(value = shareIn, onValueChange = { shareIn = it }, label = { Text("Share Name") }, singleLine = true)
+                    OutlinedTextField(value = pathIn, onValueChange = { pathIn = it }, label = { Text("Subfolder (optional)") }, singleLine = true)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Guest Mode")
+                        Switch(checked = guestIn, onCheckedChange = { guestIn = it })
+                    }
+                    if (!guestIn) {
+                        OutlinedTextField(value = userIn, onValueChange = { userIn = it }, label = { Text("Username") }, singleLine = true)
+                        OutlinedTextField(
+                            value = passIn,
+                            onValueChange = { passIn = it },
+                            label = { Text("Password (Encrypted)") },
+                            visualTransformation = PasswordVisualTransformation(),
+                            singleLine = true
+                        )
+                    }
+                    OutlinedButton(onClick = {
+                        smbTestStatus = "Testing connection..."
+                        scope.launch {
+                            val res = viewModel.testSmbConnection(hostIn, shareIn, pathIn, userIn, passIn, guestIn)
+                            smbTestStatus = res.fold(
+                                onSuccess = { count -> "Connected! Indexed $count audio files." },
+                                onFailure = { err -> "Failed: ${err.message}" }
+                            )
+                        }
+                    }) { Text("Test Connection") }
+                    if (smbTestStatus != null) {
+                        Text(smbTestStatus!!, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.saveSmbSettings(enabledIn, hostIn, shareIn, pathIn, userIn, passIn, guestIn)
+                    showSmbDialog = false
+                }) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    viewModel.saveSmbSettings(false, "", "", "", "", "", true)
+                    showSmbDialog = false
+                }) { Text("Disconnect") }
+            }
+        )
+    }
+
+    if (showUpdateDialog) {
+        var repoInput by remember(githubUpdateRepo) {
+            mutableStateOf(githubUpdateRepo.ifBlank { BuildConfig.GITHUB_REPO })
+        }
+        AlertDialog(
+            onDismissRequest = { showUpdateDialog = false },
+            title = { Text("Check for Updates") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Installed version: ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(
+                        value = repoInput,
+                        onValueChange = { repoInput = it },
+                        label = { Text("GitHub Repo (owner/repo)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Button(
+                        onClick = {
+                            viewModel.setGithubUpdateRepo(repoInput)
+                            isCheckingUpdate = true
+                            scope.launch {
+                                updateCheckResult = viewModel.checkForUpdates(repoInput)
+                                isCheckingUpdate = false
+                            }
+                        },
+                        enabled = !isCheckingUpdate
+                    ) {
+                        Text(if (isCheckingUpdate) "Checking..." else "Check GitHub Releases")
+                    }
+                    updateCheckResult?.fold(
+                        onSuccess = { info ->
+                            Text(
+                                text = if (info.isUpdateAvailable) {
+                                    "Update available: ${info.latestVersion}"
+                                } else {
+                                    "Up to date (latest: ${info.latestVersion})"
+                                },
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(info.releaseNotes, style = MaterialTheme.typography.bodySmall)
+                            OutlinedButton(onClick = {
+                                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(info.htmlUrl))
+                                context.startActivity(intent)
+                            }) { Text("Open Release on GitHub") }
+                        },
+                        onFailure = { err ->
+                            Text(err.message ?: "Update check failed.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        }
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = { showUpdateDialog = false }) { Text("Close") } }
         )
     }
 }

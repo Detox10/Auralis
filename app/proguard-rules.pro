@@ -38,3 +38,13 @@
 # AppAuth OAuth 2.0 PKCE
 -keep class net.openid.appauth.** { *; }
 -dontwarn net.openid.appauth.**
+
+# SMBJ (Read-only SMB2/3 LAN source)
+-keep class com.hierynomus.smbj.** { *; }
+-dontwarn com.hierynomus.**
+-dontwarn net.engio.mbassy.**
+-dontwarn javax.el.**
+-dontwarn javax.security.auth.kerberos.**
+-dontwarn org.ietf.jgss.**
+-dontwarn javax.naming.**
+-dontwarn org.bouncycastle.**

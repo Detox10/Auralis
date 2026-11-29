@@ -161,7 +161,7 @@ fun PrivacyAndBackupScreen(
                             onClick = { showClearHistoryConfirm = true },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Clear Listening History")
+                            Text("Clear Listening & Search History")
                         }
                         Button(
                             onClick = { showClearAllConfirm = true },
@@ -184,7 +184,8 @@ fun PrivacyAndBackupScreen(
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.clearListeningHistory()
-                    statusMessage = "Listening history cleared."
+                    viewModel.clearSearchHistory()
+                    statusMessage = "Listening and search history cleared."
                     showClearHistoryConfirm = false
                 }) { Text("Clear") }
             },

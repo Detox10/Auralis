@@ -198,4 +198,102 @@ class SettingsRepository(
             preferences[UserPreferencesKeys.EQUALIZER_BANDS] = bands
         }
     }
+
+    val smartPlaylistsEnabledFlow: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[UserPreferencesKeys.SMART_PLAYLISTS_ENABLED] ?: true
+    }
+
+    suspend fun setSmartPlaylistsEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[UserPreferencesKeys.SMART_PLAYLISTS_ENABLED] = enabled
+        }
+    }
+
+    val lyricsTranslationEnabledFlow: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[UserPreferencesKeys.LYRICS_TRANSLATION_ENABLED] ?: false
+    }
+
+    suspend fun setLyricsTranslationEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[UserPreferencesKeys.LYRICS_TRANSLATION_ENABLED] = enabled
+        }
+    }
+
+    val lyricsTargetLangFlow: Flow<String> = dataStore.data.map { preferences ->
+        preferences[UserPreferencesKeys.LYRICS_TARGET_LANG] ?: "en"
+    }
+
+    suspend fun setLyricsTargetLang(lang: String) {
+        dataStore.edit { preferences ->
+            preferences[UserPreferencesKeys.LYRICS_TARGET_LANG] = lang
+        }
+    }
+
+    val lyricsTranslateEndpointFlow: Flow<String> = dataStore.data.map { preferences ->
+        preferences[UserPreferencesKeys.LYRICS_TRANSLATE_ENDPOINT] ?: ""
+    }
+
+    suspend fun setLyricsTranslateEndpoint(endpoint: String) {
+        dataStore.edit { preferences ->
+            preferences[UserPreferencesKeys.LYRICS_TRANSLATE_ENDPOINT] = endpoint.trim()
+        }
+    }
+
+    val githubUpdateRepoFlow: Flow<String> = dataStore.data.map { preferences ->
+        preferences[UserPreferencesKeys.GITHUB_UPDATE_REPO] ?: ""
+    }
+
+    suspend fun setGithubUpdateRepo(repo: String) {
+        dataStore.edit { preferences ->
+            preferences[UserPreferencesKeys.GITHUB_UPDATE_REPO] = repo.trim()
+        }
+    }
+
+    val smbEnabledFlow: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[UserPreferencesKeys.SMB_ENABLED] ?: false
+    }
+
+    suspend fun setSmbEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[UserPreferencesKeys.SMB_ENABLED] = enabled
+        }
+    }
+
+    val smbHostFlow: Flow<String> = dataStore.data.map { preferences ->
+        preferences[UserPreferencesKeys.SMB_HOST] ?: ""
+    }
+
+    val smbShareFlow: Flow<String> = dataStore.data.map { preferences ->
+        preferences[UserPreferencesKeys.SMB_SHARE] ?: ""
+    }
+
+    val smbBasePathFlow: Flow<String> = dataStore.data.map { preferences ->
+        preferences[UserPreferencesKeys.SMB_BASE_PATH] ?: ""
+    }
+
+    val smbUsernameFlow: Flow<String> = dataStore.data.map { preferences ->
+        preferences[UserPreferencesKeys.SMB_USERNAME] ?: ""
+    }
+
+    val smbGuestModeFlow: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[UserPreferencesKeys.SMB_GUEST_MODE] ?: true
+    }
+
+    suspend fun saveSmbConfig(
+        enabled: Boolean,
+        host: String,
+        share: String,
+        basePath: String,
+        username: String,
+        guestMode: Boolean
+    ) {
+        dataStore.edit { preferences ->
+            preferences[UserPreferencesKeys.SMB_ENABLED] = enabled
+            preferences[UserPreferencesKeys.SMB_HOST] = host.trim()
+            preferences[UserPreferencesKeys.SMB_SHARE] = share.trim()
+            preferences[UserPreferencesKeys.SMB_BASE_PATH] = basePath.trim().trim('/')
+            preferences[UserPreferencesKeys.SMB_USERNAME] = username.trim()
+            preferences[UserPreferencesKeys.SMB_GUEST_MODE] = guestMode
+        }
+    }
 }

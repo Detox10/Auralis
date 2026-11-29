@@ -13,6 +13,9 @@
 | **DataStore** | `1.2.1` | Apache 2.0 | Google / AndroidX | Key-value settings storage |
 | **Coil** | `2.6.0` | Apache 2.0 | Coil-kt | Asynchronous image loading |
 | **Jetpack Compose** | BOM `2024.06.00` | Apache 2.0 | Google / AndroidX | Declarative UI toolkit |
+| **AndroidX Palette** | `1.0.0` | Apache 2.0 | Google / AndroidX | Dynamic album art color extraction |
+| **AppAuth for Android** | `0.11.1` | Apache 2.0 | OpenID Foundation | OAuth 2.0 PKCE authentication |
+| **SMBJ** | `0.13.0` | Apache 2.0 | Jeroen van Erp / hierynomus | Read-only SMB2/3 LAN music source |
 
 ---
 

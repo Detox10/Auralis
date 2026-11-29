@@ -49,6 +49,9 @@ class AuralisApplication : Application() {
     lateinit var syncedYouTubeRepository: com.auralis.music.data.repository.SyncedYouTubeRepository
         private set
 
+    lateinit var smbMusicSource: com.auralis.music.source.SmbMusicSource
+        private set
+
     override fun onCreate() {
         super.onCreate()
         
@@ -56,7 +59,10 @@ class AuralisApplication : Application() {
             this,
             AuralisDatabase::class.java,
             "auralis_db"
-        ).addMigrations(AuralisDatabase.MIGRATION_2_3).build()
+        ).addMigrations(
+            AuralisDatabase.MIGRATION_2_3,
+            AuralisDatabase.MIGRATION_3_4
+        ).build()
         
         queueRepository = QueueRepository(database.queueDao())
         settingsRepository = SettingsRepository(this)
@@ -66,7 +72,8 @@ class AuralisApplication : Application() {
 
         val localSource = com.auralis.music.source.LocalMusicSource(this)
         val youtubeSource = com.auralis.music.source.YouTubeMusicSource(this, settingsRepository)
-        sourceRegistry = com.auralis.music.source.SourceRegistry(localSource, youtubeSource)
+        smbMusicSource = com.auralis.music.source.SmbMusicSource(this, settingsRepository)
+        sourceRegistry = com.auralis.music.source.SourceRegistry(localSource, youtubeSource, smbMusicSource)
 
         lyricsRepository = com.auralis.music.data.repository.LyricsRepository(
             listOf(com.auralis.music.data.remote.LrcLibLyricsProvider())

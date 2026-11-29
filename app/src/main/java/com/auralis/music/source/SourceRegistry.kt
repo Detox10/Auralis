@@ -10,12 +10,16 @@ class SourceRegistry(
 ) {
     constructor(
         localMusicSource: LocalMusicSource,
-        youTubeMusicSource: YouTubeMusicSource
+        youTubeMusicSource: YouTubeMusicSource,
+        smbMusicSource: SmbMusicSource? = null
     ) : this(
-        mapOf(
-            localMusicSource.id to localMusicSource,
-            youTubeMusicSource.id to youTubeMusicSource
-        )
+        buildMap {
+            put(localMusicSource.id, localMusicSource)
+            put(youTubeMusicSource.id, youTubeMusicSource)
+            if (smbMusicSource != null) {
+                put(smbMusicSource.id, smbMusicSource)
+            }
+        }
     )
 
     private val _enabledSources = MutableStateFlow(sources.keys)

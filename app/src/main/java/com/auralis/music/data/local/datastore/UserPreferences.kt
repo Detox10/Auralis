@@ -28,4 +28,17 @@ object UserPreferencesKeys {
     val REPEAT_MODE = intPreferencesKey("repeat_mode")
     val EQUALIZER_ENABLED = booleanPreferencesKey("equalizer_enabled")
     val EQUALIZER_BANDS = stringPreferencesKey("equalizer_bands")
+
+    val SMART_PLAYLISTS_ENABLED = booleanPreferencesKey("smart_playlists_enabled")
+    val LYRICS_TRANSLATION_ENABLED = booleanPreferencesKey("lyrics_translation_enabled")
+    val LYRICS_TARGET_LANG = stringPreferencesKey("lyrics_target_lang")
+    val LYRICS_TRANSLATE_ENDPOINT = stringPreferencesKey("lyrics_translate_endpoint")
+    val GITHUB_UPDATE_REPO = stringPreferencesKey("github_update_repo")
+
+    val SMB_ENABLED = booleanPreferencesKey("smb_enabled")
+    val SMB_HOST = stringPreferencesKey("smb_host")
+    val SMB_SHARE = stringPreferencesKey("smb_share")
+    val SMB_BASE_PATH = stringPreferencesKey("smb_base_path")
+    val SMB_USERNAME = stringPreferencesKey("smb_username")
+    val SMB_GUEST_MODE = booleanPreferencesKey("smb_guest_mode")
 }
