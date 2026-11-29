@@ -1,0 +1,46 @@
+Auralis
+Copyright (C) 2026 Auralis Contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This product includes or depends on the following third-party software components:
+
+1. NewPipeExtractor (v0.26.5)
+   License: GNU General Public License v3.0 (GPLv3)
+   Project: https://github.com/TeamNewPipe/NewPipeExtractor
+
+2. AndroidX & Jetpack Libraries
+   - AndroidX Core KTX, Lifecycle, Activity Compose, Navigation Compose
+   - Jetpack Compose (BOM 2024.06.00) & Material 3
+   - AndroidX Media3 (ExoPlayer, MediaSession, WorkManager) (1.4.1)
+   - AndroidX Room (2.6.1) & DataStore Preferences (1.2.1)
+   - AndroidX Palette KTX (1.0.0) & WorkManager (2.9.1)
+   License: Apache License 2.0
+   Copyright: The Android Open Source Project
+
+3. Kotlin Standard Library & KotlinX Coroutines
+   License: Apache License 2.0
+   Copyright: JetBrains s.r.o. and Kotlin Programming Language contributors
+
+4. OkHttp
+   License: Apache License 2.0
+   Copyright: Square, Inc.
+
+5. Coil (2.6.0)
+   License: Apache License 2.0
+   Copyright: Coil Contributors
+
+6. AppAuth for Android (0.11.1)
+   License: Apache License 2.0
+   Copyright: OpenID Foundation / AppAuth Contributors
+
+7. SMBJ (0.13.0)
+   License: Apache License 2.0
+   Copyright: Jeroen van Erp (hierynomus)
+
+8. LRCLIB Lyrics API
+   Synced and plain lyrics metadata fetched over HTTPS from https://lrclib.net.
+   Lyrics content remains the property of its respective rights holders.

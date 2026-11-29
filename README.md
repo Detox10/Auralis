@@ -1,77 +1,103 @@
 # Auralis
 
-Auralis is a native Android music application developed in Kotlin, featuring Jetpack Compose, Material 3, AndroidX Media3 (ExoPlayer), Room persistence, and pluggable music sources.
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026--36)-3DDC84.svg)](app/build.gradle.kts)
+[![Kotlin](https://img.shields.io/badge/Kotlin-1.9.24-7F52FF.svg)](build.gradle.kts)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4.svg)](app/build.gradle.kts)
 
-Inspired by the visual density and music-first ergonomics of modern music players, Auralis is an original application built from the ground up to operate under a strict **200 MB maximum release artifact constraint** (currently measured at ~34.77 MB debug APK).
-
----
-
-## Technical Stack
-
-- **Platform:** Native Android (`minSdk: 26`, `compileSdk: 35`, `targetSdk: 35`)
-- **Language:** Kotlin `1.9.24` / Java 17
-- **UI Framework:** Jetpack Compose with Material 3 (BOM `2024.06.00`)
-- **Audio Engine:** AndroidX Media3 `1.4.1` (ExoPlayer + MediaSessionService)
-- **Persistence:** Room `2.6.1` (7 DAOs/Entities, schema v2)
-- **Preferences:** Jetpack DataStore Preferences `1.2.1`
-- **Network / Remote Extraction:** NewPipeExtractor `v0.26.5` (isolated behind `MusicSource`)
-- **Image Loading:** Coil `2.6.0`
+**Auralis** is a native Android music player built from the ground up in **Kotlin**, **Jetpack Compose (Material 3)**, and **AndroidX Media3 (ExoPlayer)**, engineered for responsive playback, clean modular architecture, and a strict **< 200 MB** release artifact budget (~6.48 MB signed R8 release APK).
 
 ---
 
-## Architectural Principles
+## Verified Features (`v1.0.0`)
 
-1. **Kotlin & Compose First:** Native implementation with zero web/hybrid frameworks.
-2. **Layered Decoupling:**
-   ```text
-   Compose UI  ──>  MainViewModel  ──>  Repositories  ──>  SourceRegistry / Room
-                                                                  │
-                                                          PlayerManager
-                                                                  │
-                                                         Media3 PlaybackService
-   ```
-3. **Remote Isolation:** Failures in external sources (e.g. YouTube) never affect local playback.
-4. **Storage Discipline:** Strict release package budget (< 200 MB hard ceiling, < 100 MB preferred target).
-5. **No Hallucination Policy:** All platform features, API behaviors, and metrics must be verified through recorded tests.
-
----
-
-## Project Documentation Map
-
-| Document | Purpose |
-|---|---|
-| [PROJECT_SYNC.md](file:///c:/Projects/Auralis/PROJECT_SYNC.md) | **Master Source of Truth:** Current status, verified metrics, and backlog |
-| [AGENTS.md](file:///c:/Projects/Auralis/AGENTS.md) | Engineering constraints, approval gate, and development rules |
-| [docs/ANTIGRAVITY_EXECUTION.md](file:///c:/Projects/Auralis/docs/ANTIGRAVITY_EXECUTION.md) | Agent execution protocol and live device test loops |
-| [docs/REQUIREMENTS.md](file:///c:/Projects/Auralis/docs/REQUIREMENTS.md) | Prioritized requirements (P0 / P1 / P2) with current status tags |
-| [docs/ARCHITECTURE.md](file:///c:/Projects/Auralis/docs/ARCHITECTURE.md) | Detailed subsystem architecture and data flows |
-| [docs/UI_SPEC.md](file:///c:/Projects/Auralis/docs/UI_SPEC.md) | Design tokens, typography, and component specifications |
-| [docs/TEST_PLAN.md](file:///c:/Projects/Auralis/docs/TEST_PLAN.md) | Test suites, acceptance criteria, and device verification records |
-| [docs/DECISIONS.md](file:///c:/Projects/Auralis/docs/DECISIONS.md) | Architecture Decision Records (ADRs) |
-| [docs/STORAGE_BUDGET.md](file:///c:/Projects/Auralis/docs/STORAGE_BUDGET.md) | Artifact size budget and storage policies |
-| [docs/SOURCE_AND_LICENSES.md](file:///c:/Projects/Auralis/docs/SOURCE_AND_LICENSES.md) | Third-party dependency register and license compliance |
-| [docs/REFERENCE_REPO.md](file:///c:/Projects/Auralis/docs/REFERENCE_REPO.md) | High-level notes on reference repositories |
-| [docs/CHANGELOG.md](file:///c:/Projects/Auralis/docs/CHANGELOG.md) | Chronological development and audit history |
-| [docs/FEATURE_PARITY.md](file:///c:/Projects/Auralis/docs/FEATURE_PARITY.md) | Feature parity and implementation checklist |
+- **Multi-Source Playback:**
+  - **YouTube Streaming:** Search, discovery, and audio streaming via `NewPipeExtractor v0.26.5` isolated behind `MusicSource` with Wi-Fi / Mobile bitrate ceilings (`AudioQualitySelector`).
+  - **Local Library:** Fast `MediaStore` indexing and playback that remains fully functional offline.
+  - **SMB2/3 LAN Shares:** Read-only network share indexing and streaming via `SMBJ 0.13.0` (`SmbMusicSource` + `SmbDataSource`).
+- **Audio Engine & DSP:**
+  - **Media3 Foreground Service:** `MediaSessionService`, just-in-time `ResolvingDataSource`, persistent queue restoration, playback speed (`0.5x–2.0x`), skip silence, sleep timer, and Stats for Nerds.
+  - **200 MB LRU Stream Cache:** Transient `SimpleCache` offline stream caching with storage management.
+  - **5-Band Equalizer:** Hardware `Equalizer` with automatic fallback to 5-band biquad `SoftwareEqualizerAudioProcessor` (`PCM_16BIT` & `PCM_FLOAT`).
+  - **Crossfade & Automix:** Dual-ExoPlayer equal-power crossfade (`0–12s`) with incoming `STATE_READY` readiness-hold, plus RMS/beat-aligned Automix.
+- **Discovery, Lyrics & Personalization:**
+  - **Synced Lyrics & Translation:** LRCLIB synced LRC lyrics with timestamp-preserving bilingual translation (`MyMemory` / optional `LibreTranslate`).
+  - **Google OAuth 2.0 (PKCE) Sync:** Optional YouTube Liked Videos & Playlists sync (`AppAuth 0.11.1` + YouTube Data API v3) with one-tap local playlist import.
+  - **Smart Playlists & Listening Stats:** Most Played, Heavy Rotation, Recently Played, and Offline Ready playlists; Listening Statistics (`7 Days`, `30 Days`, `All Time`); Search Query History.
+- **Adaptive Material 3 UI:**
+  - Dark & Light themes with AndroidX `Palette` dynamic artwork gradients.
+  - Compact/Medium phone layouts and **840dp+ Tablet** `NavigationRail`, 2-pane master-detail `LibraryScreen`, split `SearchScreen`, and 3-pane `NowPlayingScreen`.
+- **Privacy, Integrations & Updates:**
+  - Encrypted scrobbling (ListenBrainz, Last.fm, Discord webhook) via **Android Keystore AES-256-GCM**.
+  - Portable SAF JSON Backup/Restore (strictly excluding all credentials/secrets).
+  - HTTPS GitHub Releases SemVer update checker.
 
 ---
 
-## Development & Execution Rules
+## Architecture
 
-### Approval Gate Protocol
-Engineering changes follow a strict sequential backlog. Autonomous progression between backlog tasks is prohibited. A task may only begin when explicitly approved in the following format:
 ```text
-AURALIS_APPROVAL: AUR-XXX
+Compose UI (Material 3)
+   │
+   ▼
+MainViewModel
+   │
+   ├──> Repositories (Room v4, DataStore, SecureCredentialStore)
+   ├──> SourceRegistry ──> MusicSource (Local / YouTube / SMB)
+   └──> PlayerManager ───> Media3 PlaybackService (ExoPlayer + Software EQ + Crossfade)
 ```
 
-### Build & Verification Commands
-```powershell
-# Run unit tests
-.\gradlew.bat test
+---
+
+## Build from Source
+
+### Prerequisites
+- **JDK 17** (Temurin 17 recommended)
+- **Android SDK** (`compileSdk 36`, `minSdk 26`)
+
+### Debug Build & Tests
+```bash
+# Run JVM unit tests (118 tests)
+./gradlew :app:testDebugUnitTest --no-daemon --max-workers=2
+
+# Run on-device instrumentation tests (requires connected ADB device)
+./gradlew :app:connectedDebugAndroidTest --no-daemon --max-workers=2
 
 # Build debug APK
-.\gradlew.bat assembleDebug
-
-# Install on physical device via ADB
-.\gradlew.bat installDebug
+./gradlew :app:assembleDebug --no-daemon --max-workers=2
 ```
+
+### Signed Release Build (R8 Minified)
+Supply signing credentials via environment variables (never commit keystores or secrets):
+
+```bash
+export AURALIS_KEYSTORE_PATH="/path/to/auralis-release.jks"
+export AURALIS_KEYSTORE_PASSWORD="<store_password>"
+export AURALIS_KEY_ALIAS="<key_alias>"
+export AURALIS_KEY_PASSWORD="<key_password>"
+# Optional:
+export AURALIS_GITHUB_REPO="owner/Auralis"
+export AURALIS_GOOGLE_CLIENT_ID="<oauth_client_id>"
+
+./gradlew :app:assembleRelease --no-daemon --max-workers=2
+```
+
+---
+
+## Documentation
+
+- [Google OAuth 2.0 Setup](docs/GOOGLE_OAUTH_SETUP.md)
+- [System Architecture](docs/ARCHITECTURE.md)
+- [Third-Party Sources & Licenses](docs/SOURCE_AND_LICENSES.md)
+- [Security Policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)
+- [Contributing Guide](CONTRIBUTING.md)
+
+---
+
+## License & Disclaimer
+
+Auralis is licensed under the **GNU General Public License v3.0 (GPLv3)** — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+- **No Google Play Distribution:** Auralis is distributed exclusively as open-source software and GitHub Releases builds.
+- **Third-Party Services:** YouTube streaming, LRCLIB lyrics, scrobblers, and optional Google OAuth sync rely on third-party APIs governed by their respective terms of service. Auralis does not bundle or redistribute copyrighted media files.

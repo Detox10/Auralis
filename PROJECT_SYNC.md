@@ -3,12 +3,13 @@
 > **Master Source of Truth:** This file is the primary authoritative snapshot of the Auralis Android project. Read this file before proposing architecture, changing core behavior, or evaluating progress.
 
 **Audit Date:** 2026-11-30  
-**Audit Sprint:** AUR-016 (840dp+ Tablet 2-Pane Library & Automated On-Device `androidTest` Suite)  
+**Audit Sprint:** AUR-017 (v1.0.0 Open-Source GitHub Release Preparation)  
+**Release Readiness:** `v1.0.0 OPEN-SOURCE RELEASE READY (PENDING OWNER GITHUB PUSH)`  
 **Project:** Auralis  
 **Platform:** Native Android (Kotlin + Jetpack Compose + Material 3)  
-**Overall Core Implementation Estimate:** 100% (Phase 1 `AUR-001`–`AUR-012` Complete; Phase 2 `AUR-013`–`AUR-016` Complete)  
+**Overall Core Implementation Estimate:** 100% (Phase 1 `AUR-001`–`AUR-012` Complete; Phase 2 `AUR-013`–`AUR-017` Complete)  
 **Measured Debug APK Size:** 24,490,411 bytes (~24.49 MB / 23.36 MiB)  
-**Measured Release APK Size (Signed R8 Minified):** 6,477,794 bytes (~6.48 MB / 6.18 MiB)  
+**Measured Release APK Size (Signed R8 Minified):** 6,477,794 bytes (~6.48 MB / 6.18 MiB) | **SHA-256:** `28F185DC29F065C36453D8992F3428499E1CBF49BCBE9F9E0C06635D8E219012`  
 **Storage Ceiling:** < 200 MB (Hard constraint) | **Target:** < 100 MB  
 
 ---
@@ -54,7 +55,7 @@ All technical configuration items have been directly verified against repository
 ### Current Audit Environment Diagnostics
 - **Gradle Execution & Test Suite:** `.\gradlew.bat :app:testDebugUnitTest "-Pkotlin.compiler.execution.strategy=in-process" --no-daemon --max-workers=2` executed with **BUILD SUCCESSFUL**. Zero failures across 118 unit tests (100% pass rate).
 - **Daemon Memory Diagnostic:** On 7GB RAM host, Gradle daemon C2 compiler thread arena exhaustion was resolved by running `--max-workers=2`.
-- **ADB & Connected Device:** Android SDK `platform-tools` located at `C:\Users\bawan\AppData\Local\Android\Sdk\platform-tools\adb.exe`. Physical device attached and detected: Motorola Edge 50 Neo (Android 16, serial `ZD222Q29LX`).
+- **ADB & Connected Device:** Android SDK `platform-tools` (`<ANDROID_SDK_ROOT>\platform-tools\adb.exe`). Physical device attached and detected: Motorola Edge 50 Neo (Android 16, serial `ZD222Q29LX`).
 - **Verification Rule:** Code inspection alone supports `IMPLEMENTED`, not `VERIFIED`. Only direct successful test execution or captured physical device output qualifies as `VERIFIED`.
 - **Version Control:** Git repository initialized on branch `main` with clean `.gitignore` baseline (AUR-002). Baseline commit: `8aaf5ea`.
 - **Test Inventory:** 60 automated unit tests across 5 test classes:
@@ -325,6 +326,11 @@ AUR-006 (Crossfade)           AUR-007 (Automix)
   - Physical device (`ZD222Q29LX`, Android 16) R8 verification: Launch PASS (`PID=28739`), `LIBRARY_RENDERED=True`, `CRASH_LINES=0`.
 - **Status:** **COMPLETE**
 
-### AUR-017: Open-Source Legal, GitHub Release Prep & `v1.0.0` Tag
-- **Description:** Add root `LICENSE` (GNU GPLv3), finalize `README.md` build/signing/contribution guide, tag `v1.0.0`, and publish signed R8 release APK via GitHub Releases.
-- **Status:** `PENDING` (Awaiting `AURALIS_APPROVAL: AUR-017`)
+### AUR-017: Open-Source Legal, GitHub Release Prep & `v1.0.0` Sign-Off [COMPLETED]
+- **Description:** Set `versionName = "1.0.0"` (`versionCode = 1`), added verbatim GNU GPLv3 `LICENSE`, `NOTICE`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.github/` issue/PR templates, production `README.md`, and GitHub Actions `.github/workflows/ci.yml` + `release.yml`. Sanitized personal paths from tracked files, verified `gradlew` executable mode (`100755`), and verified final `v1.0.0` tests and signed R8 release APK.
+- **Verification:**
+  - `.\gradlew.bat :app:testDebugUnitTest "-Pkotlin.compiler.execution.strategy=in-process" --no-daemon --max-workers=2`: **118/118 passing** across 17 suites (`FAIL=0`, `ERR=0`, `SKIP=0`).
+  - `.\gradlew.bat :app:connectedDebugAndroidTest "-Pkotlin.compiler.execution.strategy=in-process" --no-daemon --max-workers=2` on `ZD222Q29LX` (Android 16): **7/7 passing** (`FAIL=0`, `ERR=0`, `SKIP=0`).
+  - `.\gradlew.bat :app:assembleRelease "-Pkotlin.compiler.execution.strategy=in-process" --no-daemon --max-workers=2`: **BUILD SUCCESSFUL**, `app-release.apk` = **6,477,794 bytes**, `SHA-256` = `28F185DC29F065C36453D8992F3428499E1CBF49BCBE9F9E0C06635D8E219012`.
+  - Physical device (`ZD222Q29LX`, Android 16): `versionName=1.0.0` (`versionCode=1`) confirmed via `dumpsys package com.auralis.music`, launch PASS (`PID=12849`), `CRASH_LINES=0`.
+- **Status:** **COMPLETE** — **`v1.0.0 OPEN-SOURCE RELEASE READY (PENDING OWNER GITHUB PUSH)`**
