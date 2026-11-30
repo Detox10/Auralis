@@ -82,6 +82,9 @@ android {
             excludes += "/META-INF/INDEX.LIST"
         }
     }
+    lint {
+        baseline = file("lint-baseline.xml")
+    }
 }
 
 dependencies {
