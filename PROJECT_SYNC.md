@@ -3,11 +3,11 @@
 > **Master Source of Truth:** This file is the primary authoritative snapshot of the Auralis Android project. Read this file before proposing architecture, changing core behavior, or evaluating progress.
 
 **Audit Date:** 2026-11-30  
-**Audit Sprint:** AUR-017 (v1.0.0 Open-Source GitHub Release Preparation)  
-**Release Readiness:** `v1.0.0 OPEN-SOURCE RELEASE READY (PENDING OWNER GITHUB PUSH)`  
+**Audit Sprint:** AUR-018 (Public GitHub Publication, Live CI/CD & Automated `v1.0.0` Release)  
+**Release Readiness:** `v1.0.0 PUBLISHED ON GITHUB (https://github.com/Detox10/Auralis/releases/tag/v1.0.0)`  
 **Project:** Auralis  
 **Platform:** Native Android (Kotlin + Jetpack Compose + Material 3)  
-**Overall Core Implementation Estimate:** 100% (Phase 1 `AUR-001`–`AUR-012` Complete; Phase 2 `AUR-013`–`AUR-017` Complete)  
+**Overall Core Implementation Estimate:** 100% (Phase 1 `AUR-001`–`AUR-012` Complete; Phase 2 `AUR-013`–`AUR-018` Complete)  
 **Measured Debug APK Size:** 24,490,411 bytes (~24.49 MB / 23.36 MiB)  
 **Measured Release APK Size (Signed R8 Minified):** 6,477,794 bytes (~6.48 MB / 6.18 MiB) | **SHA-256:** `28F185DC29F065C36453D8992F3428499E1CBF49BCBE9F9E0C06635D8E219012`  
 **Storage Ceiling:** < 200 MB (Hard constraint) | **Target:** < 100 MB  
@@ -333,4 +333,14 @@ AUR-006 (Crossfade)           AUR-007 (Automix)
   - `.\gradlew.bat :app:connectedDebugAndroidTest "-Pkotlin.compiler.execution.strategy=in-process" --no-daemon --max-workers=2` on `ZD222Q29LX` (Android 16): **7/7 passing** (`FAIL=0`, `ERR=0`, `SKIP=0`).
   - `.\gradlew.bat :app:assembleRelease "-Pkotlin.compiler.execution.strategy=in-process" --no-daemon --max-workers=2`: **BUILD SUCCESSFUL**, `app-release.apk` = **6,477,794 bytes**, `SHA-256` = `28F185DC29F065C36453D8992F3428499E1CBF49BCBE9F9E0C06635D8E219012`.
   - Physical device (`ZD222Q29LX`, Android 16): `versionName=1.0.0` (`versionCode=1`) confirmed via `dumpsys package com.auralis.music`, launch PASS (`PID=12849`), `CRASH_LINES=0`.
-- **Status:** **COMPLETE** — **`v1.0.0 OPEN-SOURCE RELEASE READY (PENDING OWNER GITHUB PUSH)`**
+- **Status:** **COMPLETE**
+
+### AUR-018: Public GitHub Publication, Live CI/CD & Automated `v1.0.0` Release [COMPLETED]
+- **Description:** Created public GitHub repository `https://github.com/Detox10/Auralis`, added `.github/dependabot.yml` (weekly `gradle` & `github-actions` updates), hardened `.github/workflows/ci.yml` (`permissions: contents: read`, `concurrency`, debug APK artifact) and `.github/workflows/release.yml`, set `BuildConfig.GITHUB_REPO` default to `"Detox10/Auralis"`, added `app/lint-baseline.xml` for pre-existing Media3 `@UnstableApi` opt-ins, configured all 4 signing secrets in GitHub Actions, pushed `main`, verified live CI, and published automated `v1.0.0` GitHub Release.
+- **Verification:**
+  - Local JVM unit tests: **118/118 passing** (`:app:testDebugUnitTest`).
+  - Live GitHub Actions `Android CI` (`ci.yml`) run `46426648823`: **`success`** (`testDebugUnitTest`, `lintDebug`, `assembleDebug`, `assembleRelease`, debug APK upload).
+  - Live GitHub Actions `Release APK` (`release.yml`) run `46427655118`: **`success`**.
+  - Published Release: `https://github.com/Detox10/Auralis/releases/tag/v1.0.0` (`Auralis-v1.0.0.apk` = **6,477,794 bytes**, `SHA256SUMS.txt` = **85 bytes**).
+- **Ongoing Update Workflow:** Create feature branch → open PR → auto `Android CI` → merge to `main` → bump `versionCode`/`versionName` in `app/build.gradle.kts` & `CHANGELOG.md` → push `vX.Y.Z` tag → automated `Release APK` publishes signed release.
+- **Status:** **COMPLETE**
