@@ -131,6 +131,6 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.6.0")
     implementation("androidx.palette:palette-ktx:1.0.0")
     implementation("net.openid:appauth:0.11.1")
-    implementation("com.hierynomus:smbj:0.13.0")
+    implementation("com.hierynomus:smbj:0.15.0")
     implementation("androidx.compose.material:material-icons-extended")
 }
