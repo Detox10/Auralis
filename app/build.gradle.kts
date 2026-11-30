@@ -32,7 +32,7 @@ android {
         buildConfigField("String", "GOOGLE_OAUTH_CLIENT_ID", "\"${googleOAuthClientId.replace("\"", "\\\"")}\"")
         val githubRepo: String = System.getenv("AURALIS_GITHUB_REPO")
             ?: localProps.getProperty("AURALIS_GITHUB_REPO")
-            ?: ""
+            ?: "Detox10/Auralis"
         buildConfigField("String", "GITHUB_REPO", "\"${githubRepo.replace("\"", "\\\"")}\"")
         manifestPlaceholders["appAuthRedirectScheme"] = "com.auralis.music"
     }

@@ -1,9 +1,12 @@
 # Auralis
 
+[![Android CI](https://github.com/Detox10/Auralis/actions/workflows/ci.yml/badge.svg)](https://github.com/Detox10/Auralis/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026--36)-3DDC84.svg)](app/build.gradle.kts)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.24-7F52FF.svg)](build.gradle.kts)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4.svg)](app/build.gradle.kts)
+
+**Repository:** [https://github.com/Detox10/Auralis](https://github.com/Detox10/Auralis) • **Releases:** [Latest Release](https://github.com/Detox10/Auralis/releases) • **Issues:** [Report a Bug](https://github.com/Detox10/Auralis/issues)
 
 **Auralis** is a native Android music player built from the ground up in **Kotlin**, **Jetpack Compose (Material 3)**, and **AndroidX Media3 (ExoPlayer)**, engineered for responsive playback, clean modular architecture, and a strict **< 200 MB** release artifact budget (~6.48 MB signed R8 release APK).
 
